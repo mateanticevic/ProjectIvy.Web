@@ -1,11 +1,12 @@
 import AsyncCreatableSelect from 'react-select/async-creatable';
-import React from 'react';
+import React, { useContext } from 'react';
 import { Col, FormLabel, FormControl, FormGroup, InputGroup, Row, Tab, Tabs, Badge, Form } from 'react-bootstrap';
 
 import ExpenseFormFilesTab from './expense-form-files-tab';
 import ExpenseTransactions from './expense-transactions';
 import Select from 'components/select';
 import { DateFormElement } from 'components';
+import { UserContext } from 'contexts/user-context';
 import { SelectOption } from 'types/common';
 import { components } from 'types/ivy-types';
 import { vendorLoader } from 'utils/select-loaders';
@@ -36,6 +37,7 @@ interface Props {
 }
 
 const ExpenseForm = ({ cards, currencies, deleteFile, descriptionSuggestions, expense, fileTypes, files, types, onChange, paymentTypes, uploadFile, vendorPois, linkFile }: Props) => {
+    const { defaultCurrency } = useContext(UserContext);
     const reactSelectStyles = useReactSelectStyles();
     const selectedVendor = expense.vendor
         ? { value: expense.vendor.id ?? '', label: expense.vendor.name ?? '' }
@@ -199,10 +201,11 @@ const ExpenseForm = ({ cards, currencies, deleteFile, descriptionSuggestions, ex
                         <FormGroup>
                             <FormLabel>Parent currency</FormLabel>
                             <Select
-                                selected={expense.parentCurrency?.id}
+                                selected={expense.parentCurrency?.id ?? ''}
                                 options={currencies}
+                                defaultOptionId=""
                                 defaultOptionValue="No parent currency"
-                                onChange={parentCurrencyId => onChange({ parentCurrency: { id: parentCurrencyId } })}
+                                onChange={parentCurrencyId => onChange({ parentCurrency: parentCurrencyId ? { id: parentCurrencyId } : undefined })}
                             />
                         </FormGroup>
                         <FormGroup className="mt-3">
@@ -219,9 +222,16 @@ const ExpenseForm = ({ cards, currencies, deleteFile, descriptionSuggestions, ex
                             <FormLabel>Amount</FormLabel>
                             <InputGroup>
                                 <FormControl
-                                    onChange={(x) => onChange({ parentAmount: x.target.value })}
+                                    onChange={event => {
+                                        const parentAmount = event.target.value;
+                                        if (parentAmount !== '' && !expense.parentCurrency?.id) {
+                                            onChange({ parentAmount, parentCurrency: defaultCurrency });
+                                        } else {
+                                            onChange({ parentAmount });
+                                        }
+                                    }}
                                     type="number"
-                                    value={expense.parentAmount}
+                                    value={expense.parentAmount ?? ''}
                                 />
                                 <InputGroup.Text id="basic-addon2">{expense.parentCurrency?.id}</InputGroup.Text>
                             </InputGroup>
