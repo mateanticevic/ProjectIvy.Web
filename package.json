@@ -45,7 +45,7 @@
     "react-infinite-scroll-component": "^7.2.1",
     "react-loading-skeleton": "^3.3.1",
     "react-markdown": "^10.1.0",
-    "react-router-dom": "^7.18.1",
+    "react-router-dom": "^7.18.7",
     "react-select": "^5.10.2",
     "recharts": "^3.9.2",
     "rehype-sanitize": "^6.0.0",
