@@ -29,7 +29,8 @@ const ExpenseTransactions = ({ expense, onChange }: Props) => {
     const styles = useReactSelectStyles();
     const [search, setSearch] = useState<{ date: string; items: Transaction[]; failed?: boolean }>();
     const [retry, setRetry] = useState(0);
-    const date = expense.date && moment(expense.date).isValid() ? moment(expense.date).format('YYYY-MM-DD') : '';
+    const matchDate = expense.datePaid || expense.date;
+    const date = matchDate && moment(matchDate).isValid() ? moment(matchDate).format('YYYY-MM-DD') : '';
     const result = search?.date === date ? search : undefined;
 
     useEffect(() => {
@@ -46,14 +47,16 @@ const ExpenseTransactions = ({ expense, onChange }: Props) => {
         return () => { ignore = true; };
     }, [date, retry, expense.id]);
 
-    const amount = Number(expense.amount);
+    const parentAmount = String(expense.parentAmount ?? '').trim();
+    const amount = Number(parentAmount || expense.amount);
+    const currency = parentAmount ? expense.parentCurrency ?? expense.currency : expense.currency;
     const ranked = (result?.items ?? []).flatMap(transaction => {
         if (!transaction.id || !transaction.created || !moment(transaction.created).isValid()) return [];
         const dayDistance = Math.abs(moment(transaction.created).startOf('day').diff(moment(date), 'days'));
         if (dayDistance > 3) return [];
         const amountDistance = Number.isFinite(transaction.amount) && Number.isFinite(amount)
             ? Math.abs(Math.abs(transaction.amount!) - Math.abs(amount)) : Infinity;
-        const currencyMatches = !!expense.currency?.id && transaction.account?.currency?.id === expense.currency.id;
+        const currencyMatches = !!currency?.id && transaction.account?.currency?.id === currency.id;
         const exact = dayDistance === 0 && amountDistance < 0.000001 && currencyMatches;
         return [{ option: toOption(transaction, transaction.id), dayDistance, amountDistance, currencyMatches, exact }];
     }).sort((a, b) => Number(b.exact) - Number(a.exact)

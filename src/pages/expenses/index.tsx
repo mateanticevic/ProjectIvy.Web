@@ -420,7 +420,7 @@ class ExpensesPage extends Page<Props, State> {
             expense: {
                 ...expense,
                 date: moment(expense.date).format('YYYY-MM-DD'),
-                datePaid: moment(expense.datePaid).format('YYYY-MM-DD'),
+                datePaid: expense.datePaid ? moment(expense.datePaid).format('YYYY-MM-DD') : undefined,
             },
             files: expense.files,
             isModalOpen: true,

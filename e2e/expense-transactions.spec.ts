@@ -41,6 +41,71 @@ test('groups exact matches, same-date transactions, and other nearby transaction
     await expect(page.getByText('Exact matches', { exact: true })).toHaveCount(0);
 });
 
+for (const parentAmount of [30, 0, null]) {
+    test(`matches transactions using ${parentAmount === null ? 'the expense amount without a parent amount' : `parent amount ${parentAmount}`}`, async ({ page, api }) => {
+        api.useScenario(scenarios.expenses.filter(mock => mock.resource !== 'expense'));
+        await page.route('**/test-api/expense?*', route => route.fulfill({ json: paged({ ...expense, parentAmount }) }));
+        await page.route('**/test-api/transaction?*', route => route.fulfill({ json: { items: [
+            transaction('expense-amount', '2026-10-03T12:00:00', -expense.amount),
+            transaction('parent-amount', '2026-10-03T12:00:00', -(parentAmount ?? 30)),
+        ] } }));
+        await page.goto('/expenses');
+        await api.assertLoaded();
+        await page.getByText(expense.comment, { exact: true }).click();
+        await page.getByRole('tab', { name: 'Transactions', exact: true }).click();
+        await page.getByRole('combobox', { name: 'Transaction', exact: true }).click();
+        await expect(page.getByText('Exact matches', { exact: true })).toBeVisible();
+        await expect(page.getByRole('option').first()).toContainText(parentAmount === null ? 'expense-amount' : 'parent-amount');
+    });
+}
+
+test('matches 0.57 against -0.57 using the parent currency', async ({ page, api }) => {
+    const mainCurrency = { id: 'USD', code: 'USD', name: 'US Dollar' };
+    api.useScenario(scenarios.expenses.filter(mock => mock.resource !== 'expense'));
+    await page.route('**/test-api/expense?*', route => route.fulfill({ json: paged({
+        ...expense, currency: mainCurrency, parentAmount: 0.57, parentCurrency: currency,
+    }) }));
+    await page.route('**/test-api/transaction?*', route => route.fulfill({ json: { items: [
+        { ...transaction('wrong-currency', '2026-10-03T12:00:00', -0.57), account: { currency: mainCurrency } },
+        transaction('parent-currency-match', '2026-10-03T12:00:00', -0.57),
+    ] } }));
+    await page.goto('/expenses');
+    await api.assertLoaded();
+    await page.getByText(expense.comment, { exact: true }).click();
+    await page.getByRole('tab', { name: 'Transactions', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Transaction', exact: true }).click();
+    const exactMatches = page.getByText('Exact matches', { exact: true }).locator('..');
+    await expect(exactMatches.getByRole('option')).toHaveCount(1);
+    await expect(exactMatches.getByRole('option')).toContainText('parent-currency-match');
+    await expect(page.getByText('Same date', { exact: true }).locator('..').getByRole('option')).toContainText('wrong-currency');
+});
+
+for (const datePaid of ['2026-10-10', null, '']) {
+    test(`uses ${datePaid ? 'the paid date' : `the expense date when paid date is ${datePaid === null ? 'null' : 'empty'}`} for transaction matching`, async ({ page, api }) => {
+        const matchDate = datePaid || expense.date;
+        api.useScenario(scenarios.expenses.filter(mock => mock.resource !== 'expense'));
+        await page.route('**/test-api/expense?*', route => route.fulfill({ json: paged({ ...expense, datePaid }) }));
+        await page.route('**/test-api/transaction?*', route => {
+            const query = new URL(route.request().url()).searchParams;
+            expect(query.get('From')).toBe(datePaid ? '2026-10-07' : '2026-09-30');
+            expect(query.get('To')).toBe(datePaid ? '2026-10-13' : '2026-10-06');
+            return route.fulfill({ json: { items: [
+                transaction('matching-date', `${matchDate}T12:00:00`, -expense.amount),
+                transaction('old-date', '2026-10-02T12:00:00', -expense.amount),
+            ] } });
+        });
+        await page.goto('/expenses');
+        await api.assertLoaded();
+        await page.getByText(expense.comment, { exact: true }).click();
+        await page.getByRole('tab', { name: 'Transactions', exact: true }).click();
+        await page.getByRole('combobox', { name: 'Transaction', exact: true }).click();
+        const matches = page.getByText('Exact matches', { exact: true }).locator('..').getByRole('option');
+        await expect(matches).toHaveCount(1);
+        await expect(matches).toContainText('matching-date');
+        await expect(page.getByRole('option')).toHaveCount(datePaid ? 1 : 2);
+    });
+}
+
 test('allows retrying a failed transaction lookup', async ({ page, api }) => {
     api.useScenario(scenarios.expenses);
     let fail = true;
