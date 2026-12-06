@@ -16,6 +16,7 @@ import CarDetailsPage from './pages/car-details';
 import CarFuelingPage from 'pages/car-fueling';
 import CarTimelinePage from './pages/car-timeline';
 import CountriesPage from 'pages/countries';
+import CountryPage from 'pages/country';
 import DashboardPage from './pages/dashboard';
 import ExpenseTypesPage from 'pages/expense-types';
 import ExpensesPage from './pages/expenses';
@@ -162,6 +163,7 @@ export default class Root extends React.Component<{}, State> {
                                     <Route path="/calendar/:year" element={<CalendarYearPage />} />
                                     <Route path="/calls" element={<CallsPage />} />
                                     <Route path="/countries" element={<CountriesPage />} />
+                                    <Route path="/country/:id" element={<CountryPage />} />
                                     <Route path="/car/:id" element={<CarDetailsPage />} />
                                     <Route path="/car/:id/fueling" element={<CarFuelingPage toast={this.toast} />} />
                                     <Route path="/car/:id/timeline" element={<CarTimelinePage />} />

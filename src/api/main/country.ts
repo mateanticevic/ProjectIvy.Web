@@ -4,6 +4,8 @@ import { paths, components } from 'types/ivy-types';
 
 type Country = components['schemas']['Country'];
 type CountryPagedView = components['schemas']['CountryPagedView'];
+type CityPagedView = components['schemas']['CityPagedView'];
+type GetCitiesQuery = paths['/Country/{countryId}/City']['get']['parameters']['query'];
 type CountriesByDay = components['schemas']['DateTimeStringIEnumerableKeyValuePair'];
 type DeleteGeohashQuery = paths['/Country/{countryId}/Geohash']['delete']['parameters']['query'];
 type GetCountryQuery = paths['/Country']['get']['parameters']['query'];
@@ -15,6 +17,10 @@ const deleteGeohashes = (countryId: string, query: DeleteGeohashQuery): Promise<
 const get = (filter?: GetCountryQuery): Promise<CountryPagedView> => api.get('country', filter);
 
 const getAll = (): Promise<Country[]> => api.get('country?pageAll=true');
+
+const getById = (countryId: string): Promise<Country> => api.get(`country/${encodeURIComponent(countryId)}`);
+
+const getCities = (countryId: string, query?: GetCitiesQuery): Promise<CityPagedView> => api.get(`country/${encodeURIComponent(countryId)}/city`, query);
 
 const getGeohashes = (countryId) => api.get(`country/${countryId}/geohash`);
 
@@ -36,6 +42,8 @@ const country = {
     deleteGeohashes,
     get,
     getAll,
+    getById,
+    getCities,
     getGeohashes,
     getGeohashesVisited,
     getListsVisited,

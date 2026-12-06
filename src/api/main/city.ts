@@ -1,4 +1,4 @@
-import { paths } from 'types/ivy-types';
+import { components, paths } from 'types/ivy-types';
 
 import * as api from '../config';
 
@@ -20,7 +20,7 @@ const getGeohashes = (cityId: string) => api.get(`city/${cityId}/geohash`);
 
 const getGeohashesVisited = (cityId: string, query: GetCityGeohashVisitedQuery) => api.get(`city/${cityId}/geohash/visited`, query);
 
-const getVisited = () => api.get('city/visited');
+const getVisited = (): Promise<components['schemas']['City'][]> => api.get('city/visited');
 
 const postGeohashes = (cityId: string, geohashes: string[]): Promise<number> => api.post(`city/${cityId}/geohash`, geohashes);
 

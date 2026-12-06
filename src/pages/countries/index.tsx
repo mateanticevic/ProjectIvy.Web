@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Container, Spinner } from 'react-bootstrap';
 import { FaCheckCircle } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 
 import api from 'api/main';
 import { FlagIcon } from 'components';
@@ -42,15 +43,17 @@ const CountriesPage = () => {
                         : <ul className="countries-grid list-unstyled mb-0">
                             {countries.map(country => (
                                 <li key={country.id} className="text-center">
-                                    <div className="countries-flag position-relative mx-auto mb-2">
-                                        {country.id && <FlagIcon code={country.id} country={country.name ?? country.id} />}
-                                        {country.id && visitedIds.has(country.id.toLowerCase()) &&
-                                            <span role="img" aria-label="Visited" className="countries-visited position-absolute top-0 start-100 translate-middle bg-body rounded-circle text-success d-flex">
-                                                <FaCheckCircle aria-hidden="true" />
-                                            </span>
-                                        }
-                                    </div>
-                                    <span>{country.name ?? country.id}</span>
+                                    <Link to={`/country/${encodeURIComponent(country.id ?? '')}`} className="d-block text-body">
+                                        <div className="countries-flag position-relative mx-auto mb-2">
+                                            {country.id && <FlagIcon code={country.id} country={country.name ?? country.id} />}
+                                            {country.id && visitedIds.has(country.id.toLowerCase()) &&
+                                                <span role="img" aria-label="Visited" className="countries-visited position-absolute top-0 start-100 translate-middle bg-body rounded-circle text-success d-flex">
+                                                    <FaCheckCircle aria-hidden="true" />
+                                                </span>
+                                            }
+                                        </div>
+                                        <span>{country.name ?? country.id}</span>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
