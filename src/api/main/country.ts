@@ -7,6 +7,7 @@ type CountryPagedView = components['schemas']['CountryPagedView'];
 type CountriesByDay = components['schemas']['DateTimeStringIEnumerableKeyValuePair'];
 type DeleteGeohashQuery = paths['/Country/{countryId}/Geohash']['delete']['parameters']['query'];
 type GetCountryQuery = paths['/Country']['get']['parameters']['query'];
+type GetVisitedQuery = paths['/Country/Visited']['get']['parameters']['query'];
 type GetGeohashVisitedQuery = paths['/Country/{countryId}/Geohash/Visited']['get']['parameters']['query'];
 
 const deleteGeohashes = (countryId: string, query: DeleteGeohashQuery): Promise<number> => api.del(`country/${countryId}/geohash`, query);
@@ -23,7 +24,7 @@ const getListsVisited = () => api.get('country/list/visited');
 
 const getSingle = (latitude: number, longitude: number) => api.get('country/single', { latitude, longitude });
 
-const getVisited = (filters) => api.get('country/visited', filters);
+const getVisited = (filters: GetVisitedQuery): Promise<Country[]> => api.get('country/visited', filters);
 
 const getVisitedBoundaries = () => api.get('country/visited/boundaries');
 

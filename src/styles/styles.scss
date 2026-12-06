@@ -159,6 +159,52 @@ body #app {
     }
   }
 
+  .countries-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+    padding-top: 8px;
+
+    > li {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 576px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1200px) {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1400px) {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+    }
+  }
+
+  .countries-flag {
+    width: 64px;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+
+    .flag-icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+      line-height: 1;
+    }
+  }
+
+  .countries-visited {
+    font-size: 20px;
+    padding: 2px;
+  }
+
   .country-flag {
     flex: 0 0 20%;
     line-height: 20px;

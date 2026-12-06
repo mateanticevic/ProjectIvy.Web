@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Container, Nav, Navbar, Offcanvas } from 'react-bootstrap';
-import { FaRegCalendarAlt, FaRoute, FaShapes, FaBook } from 'react-icons/fa';
+import { FaRegCalendarAlt, FaRoute, FaShapes, FaBook, FaGlobe } from 'react-icons/fa';
 import { FiLogOut } from 'react-icons/fi';
 import { GiAirplaneDeparture, GiReceiveMoney, GiPayMoney } from 'react-icons/gi';
 import { MdCall, MdLocalMovies, MdCardTravel, MdAccountBalance, MdInventory } from 'react-icons/md';
@@ -80,6 +80,7 @@ const NavigationBar = ({ identity, theme, onThemeToggle }: Props) => {
                         {identity.pif?.includes(Feature.Tracking) &&
                             <section className="mb-3" aria-label="Travel">
                                 <h2 className="navigation-group-title">Travel</h2>
+                                <Nav.Link as={NavLink} eventKey="/countries" to="/countries"><FaGlobe /> Countries</Nav.Link>
                                 <Nav.Link as={NavLink} eventKey="/flights" to="/flights"><GiAirplaneDeparture /> Flights</Nav.Link>
                                 <Nav.Link as={NavLink} eventKey="/places" to="/places"><TiLocation /> Places</Nav.Link>
                                 <Nav.Link as={NavLink} eventKey="/pois" to="/pois"><TiLocation /> Pois</Nav.Link>
