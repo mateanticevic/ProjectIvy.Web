@@ -83,7 +83,6 @@ const NavigationBar = ({ identity, theme, onThemeToggle }: Props) => {
                                 <Nav.Link as={NavLink} eventKey="/countries" to="/countries"><FaGlobe /> Countries</Nav.Link>
                                 <Nav.Link as={NavLink} eventKey="/flights" to="/flights"><GiAirplaneDeparture /> Flights</Nav.Link>
                                 <Nav.Link as={NavLink} eventKey="/places" to="/places"><TiLocation /> Places</Nav.Link>
-                                <Nav.Link as={NavLink} eventKey="/pois" to="/pois"><TiLocation /> Pois</Nav.Link>
                                 <Nav.Link as={NavLink} eventKey="/tracking" to="/tracking"><FaRoute /> Tracking</Nav.Link>
                                 <Nav.Link as={NavLink} eventKey="/routes" to="/routes"><FaRoute /> Routes</Nav.Link>
                                 <Nav.Link as={NavLink} eventKey="/trips" to="/trips"><MdCardTravel /> Trips</Nav.Link>

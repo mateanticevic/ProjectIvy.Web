@@ -27,7 +27,6 @@ import JournalPage from 'pages/journal';
 import MoviesPage from './pages/movies';
 import NetWorthPage from 'pages/net-worth';
 import PlacesPage from 'pages/places';
-import PoisPage from './pages/pois';
 import RoutesPage from 'pages/routes';
 import SalaryPage from 'pages/salary';
 import TodoPage from 'pages/todo';
@@ -176,7 +175,6 @@ export default class Root extends React.Component<unknown, State> {
                                     <Route path="/inventory" element={<InventoryPage />} />
                                     <Route path="/movies" element={<MoviesPage />} />
                                     <Route path="/places" element={<PlacesPage />} />
-                                    <Route path="/pois" element={<PoisPage />} />
                                     <Route path="/routes" element={<RoutesPage />} />
                                     <Route path="/tracking" element={<TrackingPage />} />
                                     <Route path="/tracking-old" element={<TrackingOldPage />} />

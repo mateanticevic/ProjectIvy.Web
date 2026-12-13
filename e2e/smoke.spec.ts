@@ -51,7 +51,6 @@ const pages: SmokePage[] = [
     { path: '/inventory', scenario: 'inventory', text: 'Test Backpack' },
     { path: '/movies', scenario: 'movies', text: 'Smoke Test Movie' },
     { path: '/places', scenario: 'places', text: 'Geohash precision', map: true },
-    { path: '/pois', scenario: 'pois', text: 'Test Cafe', map: true },
     { path: '/routes', scenario: 'routes', text: 'Choose a start and an end to see routes.' },
     { path: '/tracking', scenario: 'tracking', text: 'Timezone', map: true },
     { path: '/todo', scenario: 'todo', text: 'Smoke Test Task', assert: async page => {

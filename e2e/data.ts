@@ -65,10 +65,6 @@ export const call = {
     id: 'call-1', number: 123456, timestamp: `${date}T12:00:00`, duration: 60,
     file: { id: 'call-file-1' }, person: { id: 'person-1', firstName: 'Test', lastName: 'Caller' },
 } satisfies Call;
-export const poi = {
-    id: 'poi-1', name: 'Test Cafe', category: { id: 'cafe', name: 'Cafe' },
-    location: { latitude: 45.81, longitude: 15.98 }, address: 'Test street',
-} satisfies Schema['Poi'];
 export const todo = {
     id: 'todo-1', name: 'Smoke Test Task', created: `${date}T09:00:00`, dueDate: date,
     isCompleted: false, tags: [], trips: [],

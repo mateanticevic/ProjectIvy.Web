@@ -91,7 +91,6 @@ export const scenarios: Record<string, MockResponse[]> = {
     inventory: [get('inventory/item', data.paged(data.inventoryItem))],
     movies: [movies, get('movie/count/byday', [{ key: data.date, value: 1 }], movies.allowedQuery), get('movie/count/byyear', [{ key: 2026, value: 1 }], movies.allowedQuery)],
     places: [countries],
-    pois: [get('poi', data.paged(data.poi)), get('vendor', data.paged()), get('common/poicategory', [data.poi.category])],
     routes: [locationOptions],
     tracking: [lastLocation, locationOptions, get('route', data.paged()), get('location/types', [{ id: 'home', name: 'Home' }])],
     todo: [
