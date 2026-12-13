@@ -1,4 +1,4 @@
-import { account } from './data';
+import { account, expenseType, paymentType } from './data';
 import { expect, test } from './fixtures';
 import { scenarios } from './scenarios';
 
@@ -107,4 +107,58 @@ test('links a transaction across accounts within one calendar day', async ({ pag
     await expect(page.getByText('Transactions linked.')).toBeVisible();
     await expect(icons).toHaveCount(2);
     expect(requests).toBe(2);
+});
+
+test('creates an expense linked to the selected debit', async ({ page, api }) => {
+    api.useScenario(scenarios.accounts);
+    const debit = { id: 'debit', created: '2026-03-01T18:35:00', description: 'Lunch', amount: -12.5 };
+    const linked = { ...debit, id: 'linked', description: 'Dinner', linkedExpenseId: 'expense-2' };
+    const credit = { ...debit, id: 'credit', description: 'Refund', amount: 12.5 };
+    await page.route(`**/test-api/account/${account.id}/transaction`, route =>
+        route.fulfill({ json: { count: 3, items: [debit, linked, credit] } }));
+    await page.route('**/test-api/expenseType', route => route.fulfill({ json: [expenseType] }));
+    await page.route('**/test-api/common/paymentType', route => route.fulfill({ json: [paymentType] }));
+    await page.route('**/test-api/vendor?*', route => route.fulfill({ json: { items: [{ id: 'cafe', name: 'Cafe' }] } }));
+    const requests: unknown[] = [];
+    await page.route('**/test-api/expense', route => {
+        expect(route.request().method()).toBe('POST');
+        requests.push(route.request().postDataJSON());
+        return requests.length === 1 ? route.fulfill({ status: 500 }) : route.fulfill({ json: 'expense-1' });
+    });
+
+    await page.goto('/accounts');
+    await api.assertLoaded();
+    await page.getByText(account.name).first().click();
+    const expectNoCreateExpense = async (description: string) => {
+        await page.getByRole('button', { name: `Actions for ${description}` }).click();
+        await expect(page.getByRole('button', { name: 'Link', exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Create expense' })).toBeHidden();
+        await page.keyboard.press('Escape');
+    };
+    await expectNoCreateExpense('Dinner');
+    await expectNoCreateExpense('Refund');
+    await page.getByRole('button', { name: 'Actions for Lunch' }).click();
+    await page.getByRole('button', { name: 'Create expense' }).click();
+    const modal = page.getByRole('dialog');
+    await expect(modal.getByText(/2026-03-01.*12.50 EUR/)).toBeVisible();
+    await expect(modal.getByLabel('Comment')).toHaveValue(debit.description);
+    await modal.getByLabel('Comment').fill('Lunch at the cafe');
+    const confirm = modal.getByRole('button', { name: 'Create expense' });
+    await expect(confirm).toBeDisabled();
+    await modal.getByLabel('Expense type').selectOption(expenseType.id);
+    await modal.getByLabel('Vendor').click();
+    await modal.getByRole('option', { name: 'Cafe' }).click();
+    await modal.getByLabel('Payment type').selectOption(paymentType.id);
+    expect(requests).toHaveLength(0);
+    await confirm.click();
+    await expect(modal.getByText(/Could not create/)).toBeVisible();
+    await confirm.click();
+    await expect(modal).toBeHidden();
+    await expect(page.getByText('Expense created and linked to the transaction.')).toBeVisible();
+    await expectNoCreateExpense('Lunch');
+    const payload = {
+        date: '2026-03-01', datePaid: '2026-03-01', currencyId: account.currency.id, amount: 12.5,
+        expenseTypeId: expenseType.id, paymentTypeId: paymentType.id, vendorId: 'cafe', comment: 'Lunch at the cafe', transactionIds: [debit.id],
+    };
+    expect(requests).toEqual([payload, payload]);
 });

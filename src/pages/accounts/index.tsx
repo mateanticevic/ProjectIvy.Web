@@ -11,6 +11,7 @@ import api from 'api/main';
 import { SmartScroll } from 'components';
 import BankAccounts from './bank-accounts';
 import AccountModal from './account-modal';
+import CreateExpenseModal from './create-expense-modal';
 import LinkTransactionModal from './link-transaction-modal';
 import TransactionModal from './transaction-modal';
 import { components } from 'types/ivy-types';
@@ -62,6 +63,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
     });
     const [transactionsPage, setTransactionsPage] = useState(1);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [expenseTransaction, setExpenseTransaction] = useState<components['schemas']['TransactionWithAccount']>();
     const [transactionToLink, setTransactionToLink] = useState<Transaction>();
     const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
     const [newAccount, setNewAccount] = useState<AccountBinding>({
@@ -434,6 +436,15 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                                             disabled={!transaction.id || !transaction.created || !moment(transaction.created).isValid()}
                                         />
                                         <Dropdown.Menu>
+                                            {!transaction.linkedExpenseId && !(transaction.amount > 0) && (
+                                                <Dropdown.Item
+                                                    as="button"
+                                                    disabled={!selectedAccount?.currency?.id || !Number.isFinite(transaction.amount)}
+                                                    onClick={() => setExpenseTransaction({ ...transaction, account: selectedAccount })}
+                                                >
+                                                    Create expense
+                                                </Dropdown.Item>
+                                            )}
                                             <Dropdown.Item as="button" onClick={() => setTransactionToLink(transaction)}>Link</Dropdown.Item>
                                         </Dropdown.Menu>
                                     </Dropdown>
@@ -452,6 +463,20 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                 onSave={onAccountSave}
                 isEditing={!!editingAccountId}
             />
+            {expenseTransaction && (
+                <CreateExpenseModal
+                    transaction={expenseTransaction}
+                    onClose={() => setExpenseTransaction(undefined)}
+                    onCreated={linkedExpenseId => {
+                        setTransactions(current => ({
+                            ...current,
+                            items: current.items.map(item => item.id === expenseTransaction.id ? { ...item, linkedExpenseId } : item),
+                        }));
+                        setExpenseTransaction(undefined);
+                        toast('Success', 'Expense created and linked to the transaction.');
+                    }}
+                />
+            )}
             {transactionToLink && (
                 <LinkTransactionModal
                     transaction={{ ...transactionToLink, account: selectedAccount }}

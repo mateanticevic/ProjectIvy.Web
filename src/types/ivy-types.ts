@@ -13319,6 +13319,7 @@ export interface components {
             created?: string;
             description?: string | null;
             id?: string | null;
+            linkedExpenseId?: string | null;
             linkedTransactionId?: string | null;
         };
         TransactionAccount: {
@@ -13354,6 +13355,7 @@ export interface components {
             created?: string;
             description?: string | null;
             id?: string | null;
+            linkedExpenseId?: string | null;
             linkedTransactionId?: string | null;
             account?: components["schemas"]["TransactionAccount"];
         };
