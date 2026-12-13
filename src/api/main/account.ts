@@ -8,13 +8,14 @@ type GetAccountQuery = paths['/Account']['get']['parameters']['query'];
 type TransactionBinding = components['schemas']['TransactionBinding'];
 type TransactionLinkResult = components['schemas']['TransactionLinkResult'];
 type TransactionPagedView = components['schemas']['TransactionPagedView'];
+type GetTransactionsQuery = paths['/Account/{accountId}/transaction']['get']['parameters']['query'];
 type ImportTransactionsQuery = paths['/Account/{accountId}/transaction/import']['post']['parameters']['query'];
 
 const get = (filters: GetAccountQuery): Promise<AccountPagedView> => api.get('account', filters);
 
 const getTransactions = (
     accountId: string,
-    filters?: { PageAll?: boolean; Page?: number; PageSize?: number; From?: string; To?: string; OrderAscending?: boolean }
+    filters?: GetTransactionsQuery
 ): Promise<TransactionPagedView> => api.get(`account/${accountId}/transaction`, filters);
 
 const postTransaction = (accountId: string, data: TransactionBinding): Promise<number> => api.post(`account/${accountId}/transaction`, data);

@@ -61,6 +61,34 @@ test('re-links an account and reports the result or failure', async ({ page, api
     expect(requests).toBe(2);
 });
 
+test('debounces transaction search and keeps it when loading more', async ({ page, api }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    api.useScenario(scenarios.accounts);
+    const queries: Record<string, string>[] = [];
+    await page.route(`**/test-api/account/${account.id}/transaction*`, route => {
+        const query = Object.fromEntries(new URL(route.request().url()).searchParams);
+        queries.push(query);
+        const description = query.Search ? `Coffee ${query.Page ?? 1}` : 'Lunch';
+        const items = [{ id: description, description, amount: -5, created: '2026-03-01T12:00:00' }];
+        return route.fulfill({ json: { count: query.Search ? 2 : 1, items } });
+    });
+
+    await page.goto('/accounts');
+    await api.assertLoaded();
+    await page.getByText(account.name, { exact: false }).first().click();
+    await expect(page.getByText('Lunch')).toBeVisible();
+    const search = page.getByRole('searchbox', { name: 'Search transactions' });
+    await search.fill('co');
+    await search.fill(' coffee ');
+    await expect(page.getByText('Coffee 1')).toBeVisible();
+    await expect(page.getByText('Lunch')).toBeHidden();
+    await page.getByRole('button', { name: 'Load More' }).click();
+    await expect(page.getByText('Coffee 2')).toBeVisible();
+    await search.clear();
+    await expect(page.getByText('Lunch')).toBeVisible();
+    expect(queries).toEqual([{}, { Search: 'coffee' }, { Search: 'coffee', Page: '2' }, {}]);
+});
+
 test('links a transaction across accounts within one calendar day', async ({ page, api }) => {
     api.useScenario(scenarios.accounts);
     const source = { id: 'source', created: '2026-03-01T12:00:00', description: 'Outgoing transfer', amount: -50 };

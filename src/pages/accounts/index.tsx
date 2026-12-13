@@ -61,6 +61,9 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         count: 0,
         items: [],
     });
+    const [transactionSearch, setTransactionSearch] = useState('');
+    const appliedTransactionSearch = useRef('');
+    const transactionRequestVersion = useRef(0);
     const [transactionsPage, setTransactionsPage] = useState(1);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [expenseTransaction, setExpenseTransaction] = useState<components['schemas']['TransactionWithAccount']>();
@@ -119,17 +122,43 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         return () => { accountRequestVersion.current++; };
     }, [accountFilter, selectedBanks, debouncedSearch]);
 
-    const onAccountSelected = async (account: Account) => {
-        selectedAccountId.current = account.id;
-        const response = await api.account.getTransactions(account.id!);
-        if (selectedAccountId.current !== account.id) return;
-        setSelectedAccount(account);
-        setTransactions({
+    const loadTransactions = async (accountId: string, page = 1) => {
+        if (selectedAccountId.current !== accountId) return;
+        const version = page === 1 ? ++transactionRequestVersion.current : transactionRequestVersion.current;
+        const term = appliedTransactionSearch.current;
+        const filters = {
+            ...(term ? { Search: term } : {}),
+            ...(page > 1 ? { Page: page } : {}),
+        };
+        const response = await api.account.getTransactions(accountId, term || page > 1 ? filters : undefined);
+        if (version !== transactionRequestVersion.current) return;
+        setTransactions(current => ({
             count: response.count ?? 0,
-            items: response.items ?? []
-        });
-        setTransactionsPage(1);
+            items: page === 1 ? response.items ?? [] : [...current.items, ...(response.items ?? [])],
+        }));
+        setTransactionsPage(page);
     };
+
+    const onAccountSelected = (account: Account) => {
+        if (!account.id) return;
+        selectedAccountId.current = account.id;
+        setSelectedAccount(account);
+        setTransactions({ count: 0, items: [] });
+        loadTransactions(account.id).catch(() => toast('Failed', 'Could not load transactions.'));
+    };
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            const term = transactionSearch.trim();
+            if (term === appliedTransactionSearch.current) return;
+            appliedTransactionSearch.current = term;
+            const id = selectedAccountId.current;
+            if (!id) return;
+            setTransactions({ count: 0, items: [] });
+            loadTransactions(id).catch(() => toast('Failed', 'Could not load transactions.'));
+        }, 300);
+        return () => clearTimeout(timeout);
+    }, [transactionSearch]);
 
     const onRelinkTransactions = async (account: Account) => {
         const { id, name } = account;
@@ -144,9 +173,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                 totalTransactionCount == null ? '' : `${totalTransactionCount} total`,
             ].filter(Boolean).join(', ');
             toast('Success', `Transactions re-linked for ${name}.${counts ? ` ${counts}.` : ''}`);
-            if (selectedAccountId.current === id) {
-                await onAccountSelected(account).catch(() => toast('Failed', 'Could not refresh transactions.'));
-            }
+            await loadTransactions(id).catch(() => toast('Failed', 'Could not refresh transactions.'));
         } catch {
             toast('Failed', `Failed to re-link transactions for ${name}.`);
         } finally {
@@ -186,11 +213,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
             }
 
             try {
-                const response = await api.account.getTransactions(accountId);
-                if (selectedAccountId.current === accountId) {
-                    setTransactions({ count: response.count ?? 0, items: response.items ?? [] });
-                    setTransactionsPage(1);
-                }
+                await loadTransactions(accountId);
             } catch {
                 toast('Failed', 'Transactions imported, but the transaction list could not be refreshed.');
             } finally {
@@ -200,16 +223,8 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         onError: () => toast('Failed', 'Failed to read the CSV file.')
     });
 
-    const getNextPage = async () => {
-        if (!selectedAccount?.id) return;
-
-        const nextPage = transactionsPage + 1;
-        const response = await api.account.getTransactions(selectedAccount.id!, { Page: nextPage });
-        setTransactionsPage(nextPage);
-        setTransactions({
-            count: response.count ?? 0,
-            items: [...transactions.items, ...(response.items ?? [])]
-        });
+    const getNextPage = () => {
+        if (selectedAccount?.id) return loadTransactions(selectedAccount.id, transactionsPage + 1);
     };
 
     const getNextAccountsPage = async () => {
@@ -276,13 +291,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                 created: newTransaction.date
             } as Transaction);
 
-            // Refresh transactions after saving
-            const response = await api.account.getTransactions(selectedAccount.id);
-            setTransactions({
-                count: response.count ?? 0,
-                items: response.items ?? []
-            });
-            setTransactionsPage(1);
+            await loadTransactions(selectedAccount.id);
             setIsTransactionModalOpen(false);
             setNewTransaction({
                 amount: '',
@@ -380,14 +389,24 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                 </Col>
                 <Col lg={5}>
                     {selectedAccount && (
-                        <div className="d-flex gap-2 mb-3">
-                            <Button
-                                variant="primary"
-                                className="flex-grow-1"
-                                onClick={() => setIsTransactionModalOpen(true)}
-                            >
-                                New Transaction
-                            </Button>
+                        <div className="d-flex flex-wrap gap-2 mb-3">
+                            <div className="d-flex flex-grow-1 gap-2">
+                                <FormControl
+                                    type="search"
+                                    style={{ minWidth: 0 }}
+                                    aria-label="Search transactions"
+                                    placeholder="Search transactions"
+                                    value={transactionSearch}
+                                    onChange={event => setTransactionSearch(event.target.value)}
+                                />
+                                <Button
+                                    variant="primary"
+                                    className="text-nowrap"
+                                    onClick={() => setIsTransactionModalOpen(true)}
+                                >
+                                    New Transaction
+                                </Button>
+                            </div>
                             {selectedAccount.transactionSource != null && (
                                 <div {...getRootProps()}>
                                     <input {...getInputProps()} />
