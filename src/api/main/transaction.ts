@@ -6,4 +6,9 @@ type TransactionWithAccountPagedView = components['schemas']['TransactionWithAcc
 
 const get = (filters?: GetTransactionQuery): Promise<TransactionWithAccountPagedView> => api.get('transaction', filters);
 
-export default { get };
+type LinkParams = paths['/Transaction/{transactionId}/link/{linkedTransactionId}']['put']['parameters']['path'];
+
+const link = ({ transactionId, linkedTransactionId }: LinkParams): Promise<number> =>
+    api.put(`transaction/${transactionId}/link/${linkedTransactionId}`);
+
+export default { get, link };

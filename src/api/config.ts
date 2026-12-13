@@ -129,7 +129,7 @@ export function postFile(resource: string, file: File, parameters?: object) {
     return fetch(apiPath(resource, parameters), init).then(handleResponse);
 }
 
-export function put(resource: string, json: object) {
+export function put(resource: string, json?: object) {
 
     const headers = new Headers();
     headers.append(httpHeader.CONTENT_TYPE, httpContentType.JSON);

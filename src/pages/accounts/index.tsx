@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { useDropzone } from 'react-dropzone';
 import { getFilesFromEvent } from 'utils/dropzone-helper';
-import { Button, ButtonGroup, Card, Col, Container, FormControl, FormGroup, FormLabel, Row } from 'react-bootstrap';
+import { Button, ButtonGroup, Card, Col, Container, Dropdown, FormControl, FormGroup, FormLabel, Row } from 'react-bootstrap';
+import { FaLink } from 'react-icons/fa';
 import { RiPlayListAddLine } from 'react-icons/ri';
 import AsyncSelect from 'react-select/async';
 
@@ -10,6 +11,7 @@ import api from 'api/main';
 import { SmartScroll } from 'components';
 import BankAccounts from './bank-accounts';
 import AccountModal from './account-modal';
+import LinkTransactionModal from './link-transaction-modal';
 import TransactionModal from './transaction-modal';
 import { components } from 'types/ivy-types';
 import moment from 'moment';
@@ -60,6 +62,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
     });
     const [transactionsPage, setTransactionsPage] = useState(1);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [transactionToLink, setTransactionToLink] = useState<Transaction>();
     const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
     const [newAccount, setNewAccount] = useState<AccountBinding>({
         name: '',
@@ -117,6 +120,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
     const onAccountSelected = async (account: Account) => {
         selectedAccountId.current = account.id;
         const response = await api.account.getTransactions(account.id!);
+        if (selectedAccountId.current !== account.id) return;
         setSelectedAccount(account);
         setTransactions({
             count: response.count ?? 0,
@@ -138,6 +142,9 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                 totalTransactionCount == null ? '' : `${totalTransactionCount} total`,
             ].filter(Boolean).join(', ');
             toast('Success', `Transactions re-linked for ${name}.${counts ? ` ${counts}.` : ''}`);
+            if (selectedAccountId.current === id) {
+                await onAccountSelected(account).catch(() => toast('Failed', 'Could not refresh transactions.'));
+            }
         } catch {
             toast('Failed', `Failed to re-link transactions for ${name}.`);
         } finally {
@@ -393,16 +400,20 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                         dataLength={transactions.items.length}
                         hasMore={transactions.items.length < transactions.count}
                         onLoadMore={getNextPage}
+                        allowOverflow
                     >
                         {transactions.items.map((transaction, index) =>
-                            <Card key={index}>
-                                <Card.Body className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                                    <div className="flex-grow-1" style={{ minWidth: 0, flexBasis: '50%' }}>
+                            <Card key={transaction.id ?? index}>
+                                <Card.Body className="d-flex align-items-center gap-2">
+                                    <div className="flex-grow-1" style={{ minWidth: 0 }}>
                                         <time dateTime={moment(transaction.created).format('YYYY-MM-DD')} className="d-block small text-body-secondary mb-1">
                                             {moment(transaction.created).format('D MMM YYYY')}
                                         </time>
                                         <div className="fw-medium text-break">
                                             {transaction.description || 'Transaction'}
+                                            {transaction.linkedTransactionId && (
+                                                <FaLink className="ms-2 text-body-secondary" title="Linked" aria-label="Linked" role="img" />
+                                            )}
                                         </div>
                                     </div>
                                     <div
@@ -414,6 +425,18 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                                             <span className="small fw-normal ms-1">{selectedAccount.currency.symbol}</span>
                                         )}
                                     </div>
+                                    <Dropdown align="end">
+                                        <Dropdown.Toggle
+                                            id={`transaction-actions-${transaction.id}`}
+                                            size="sm"
+                                            variant="outline-secondary"
+                                            aria-label={`Actions for ${transaction.description || 'transaction'}`}
+                                            disabled={!transaction.id || !transaction.created || !moment(transaction.created).isValid()}
+                                        />
+                                        <Dropdown.Menu>
+                                            <Dropdown.Item as="button" onClick={() => setTransactionToLink(transaction)}>Link</Dropdown.Item>
+                                        </Dropdown.Menu>
+                                    </Dropdown>
                                 </Card.Body>
                             </Card>
                         )}
@@ -429,6 +452,25 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                 onSave={onAccountSave}
                 isEditing={!!editingAccountId}
             />
+            {transactionToLink && (
+                <LinkTransactionModal
+                    transaction={{ ...transactionToLink, account: selectedAccount }}
+                    onClose={() => setTransactionToLink(undefined)}
+                    onLinked={linkedTransactionId => {
+                        const sourceId = transactionToLink.id;
+                        setTransactions(current => ({
+                            ...current,
+                            items: current.items.map(item => {
+                                if (item.id === sourceId) return { ...item, linkedTransactionId };
+                                if (item.id === linkedTransactionId) return { ...item, linkedTransactionId: sourceId };
+                                return item;
+                            }),
+                        }));
+                        setTransactionToLink(undefined);
+                        toast('Success', 'Transactions linked.');
+                    }}
+                />
+            )}
             <TransactionModal
                 transaction={newTransaction}
                 isOpen={isTransactionModalOpen}
