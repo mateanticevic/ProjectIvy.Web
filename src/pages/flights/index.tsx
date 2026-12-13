@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Card, Col, Container, Row } from 'react-bootstrap';
+import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
 import api from 'api/main';
 import FlightItem from './flight-item';
 import FlightFilterForm, { type FlightFilters } from './flight-filters';
@@ -10,6 +10,7 @@ import { RiPlayListAddLine } from 'react-icons/ri';
 
 type Flight = components['schemas']['Flight'];
 type FlightBinding = components['schemas']['FlightBinding'];
+type FlightSort = components['schemas']['FlightSort'];
 type FlightStats = components['schemas']['FlightStats'];
 
 const statsRows: { key: keyof FlightStats; label: string; unit?: string }[] = [
@@ -25,6 +26,7 @@ const distanceFormatter = new Intl.NumberFormat('en-US');
 
 interface FlightRequest {
     filters: FlightFilters;
+    orderBy: FlightSort;
     page: number;
 }
 
@@ -82,7 +84,7 @@ const FlightsPage: React.FC = () => {
     const [statsRevision, setStatsRevision] = useState(0);
     const [countByYearData, setCountByYearData] = useState<unknown[] | null>(null);
     const [yearCountError, setYearCountError] = useState(false);
-    const [request, setRequest] = useState<FlightRequest>({ filters: {}, page: 1 });
+    const [request, setRequest] = useState<FlightRequest>({ filters: {}, orderBy: 'departure', page: 1 });
     const [distributions, setDistributions] = useState<ReturnType<typeof getFlightDistributions> | null>(null);
     const [distributionError, setDistributionError] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
@@ -96,8 +98,13 @@ const FlightsPage: React.FC = () => {
 
     useEffect(() => {
         let cancelled = false;
-        const { filters, page } = request;
-        api.flight.get({ ...filters, Page: page, PageSize: pageSize })
+        const { filters, orderBy, page } = request;
+        api.flight.get({
+            ...filters,
+            ...(orderBy === 'distance' && { OrderBy: orderBy }),
+            Page: page,
+            PageSize: pageSize,
+        })
             .then(result => {
                 if (cancelled) return;
                 const items = result.items ?? [];
@@ -174,12 +181,12 @@ const FlightsPage: React.FC = () => {
         return () => { cancelled = true; };
     }, [filters, isFiltered, statsRevision]);
 
-    const changeFilters = (filters: FlightFilters) => {
+    const changeRequest = (changes: Partial<Pick<FlightRequest, 'filters' | 'orderBy'>>) => {
         setFlights([]);
         setCount(0);
         setLoadError(false);
         setIsLoading(true);
-        setRequest({ filters, page: 1 });
+        setRequest(previous => ({ ...previous, ...changes, page: 1 }));
     };
 
     const getNextPage = () => {
@@ -236,7 +243,17 @@ const FlightsPage: React.FC = () => {
                                     <RiPlayListAddLine /> New flight
                                 </Button>
                             </div>
-                            <FlightFilterForm onChange={changeFilters} />
+                            <FlightFilterForm onChange={filters => changeRequest({ filters })} />
+                            <Form.Group controlId="flight-order" className="mt-2">
+                                <Form.Label>Order by</Form.Label>
+                                <Form.Select
+                                    value={request.orderBy}
+                                    onChange={event => changeRequest({ orderBy: event.target.value as FlightSort })}
+                                >
+                                    <option value="departure">Departure time</option>
+                                    <option value="distance">Distance</option>
+                                </Form.Select>
+                            </Form.Group>
                         </Card.Body>
                     </Card>
                 </Col>

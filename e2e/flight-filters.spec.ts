@@ -62,3 +62,59 @@ test('filters flights by airports and departure dates across pages', async ({ ap
     await expect(form.getByLabel('Departure from')).toHaveValue('');
     await api.assertLoaded();
 });
+
+test('keeps the airline filter and distance order across flight pages', async ({ api, page }) => {
+    const airline = { id: 'XX', name: 'Selected Airline' };
+    const filters = { airlineid: airline.id };
+    const flightsByDistance = Array.from({ length: 11 }, (_, i) => ({
+        ...flight,
+        id: `airline-flight-${i}`,
+        airline,
+        distanceInKm: 510 - i,
+    }));
+
+    api.useScenario([
+        ...scenarios.flights,
+        { resource: 'common/airline', query: { search: 'Selected' }, allowedQuery: ['search'], body: [airline] },
+        {
+            resource: 'flight',
+            query: { ...filters, page: '1', pagesize: '10' },
+            allowedQuery: ['airlineid', 'page', 'pagesize'],
+            body: { count: flightsByDistance.length, items: [...flightsByDistance].reverse().slice(0, 10) },
+        },
+        ...[1, 2].map(number => ({
+            resource: 'flight',
+            query: { ...filters, orderby: 'distance', page: String(number), pagesize: '10' },
+            allowedQuery: ['airlineid', 'orderby', 'page', 'pagesize'],
+            body: { count: flightsByDistance.length, items: flightsByDistance.slice((number - 1) * 10, number * 10) },
+        })),
+        { resource: 'flight', query: { ...filters, pageall: 'true' }, allowedQuery: ['airlineid', 'pageall'], body: paged(...flightsByDistance) },
+        { resource: 'flight/stats', query: filters, allowedQuery: ['airlineid'], body: { distanceTravelled: 5555 } },
+    ]);
+
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto('/flights');
+    const order = page.getByLabel('Order by');
+    const distances = page.locator('.flight-item-distance');
+    await expect(order).toHaveValue('departure');
+    await expect(distances).toHaveText(['250 km']);
+
+    const airlineInput = page.getByLabel('Airline', { exact: true });
+    await airlineInput.fill('Selected');
+    await page.getByRole('option', { name: airline.name }).click();
+    await expect(distances.first()).toHaveText('500 km');
+    await expect(page.getByText('5,555 km', { exact: true })).toBeVisible();
+
+    await order.selectOption('distance');
+    await expect(distances).toHaveCount(10);
+    await expect(distances.first()).toHaveText('510 km');
+    await page.getByRole('button', { name: 'Load More' }).click();
+    await expect(distances).toHaveText(flightsByDistance.map(item => `${item.distanceInKm} km`));
+
+    await order.selectOption('departure');
+    await expect(distances).toHaveCount(10);
+    await expect(distances.first()).toHaveText('500 km');
+    await airlineInput.press('Backspace');
+    await expect(distances).toHaveText(['250 km']);
+    await api.assertLoaded();
+});

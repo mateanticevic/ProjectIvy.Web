@@ -6552,6 +6552,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    OrderBy?: components["schemas"]["FlightSort"];
+                    AirlineId?: string[];
                     DestinationId?: string;
                     OriginId?: string;
                     Page?: number;
@@ -6621,6 +6623,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    AirlineId?: string[];
                     DestinationId?: string;
                     OriginId?: string;
                     Page?: number;
@@ -6667,6 +6670,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    AirlineId?: string[];
                     DestinationId?: string;
                     OriginId?: string;
                     Page?: number;
@@ -6709,6 +6713,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    AirlineId?: string[];
                     DestinationId?: string;
                     OriginId?: string;
                     Page?: number;
@@ -6755,6 +6760,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    AirlineId?: string[];
                     DestinationId?: string;
                     OriginId?: string;
                     Page?: number;
@@ -6797,6 +6803,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    AirlineId?: string[];
                     DestinationId?: string;
                     OriginId?: string;
                     Page?: number;
@@ -12802,6 +12809,8 @@ export interface components {
             count?: number;
             items?: components["schemas"]["Flight"][] | null;
         };
+        /** @enum {string} */
+        FlightSort: "departure" | "distance";
         FlightStats: {
             /** Format: int64 */
             distanceTravelled?: number;

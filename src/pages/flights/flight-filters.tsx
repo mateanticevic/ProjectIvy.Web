@@ -4,11 +4,11 @@ import AsyncSelect from 'react-select/async';
 import { DatetimeInput } from 'components';
 import { paths } from 'types/ivy-types';
 import { useReactSelectStyles } from 'utils/react-select-dark-theme';
-import { airportLoader } from 'utils/select-loaders';
+import { airlineLoader, airportLoader } from 'utils/select-loaders';
 
-export type FlightFilters = Pick<NonNullable<paths['/Flight']['get']['parameters']['query']>, 'OriginId' | 'DestinationId' | 'From' | 'To'>;
+export type FlightFilters = Pick<NonNullable<paths['/Flight']['get']['parameters']['query']>, 'AirlineId' | 'OriginId' | 'DestinationId' | 'From' | 'To'>;
 
-interface AirportOption {
+interface SelectOption {
     value: string;
     label: string;
 }
@@ -18,8 +18,9 @@ interface Props {
 }
 
 interface FilterFields {
-    origin: AirportOption | null;
-    destination: AirportOption | null;
+    airlines: readonly SelectOption[];
+    origin: SelectOption | null;
+    destination: SelectOption | null;
     from: string;
     to: string;
 }
@@ -27,15 +28,17 @@ interface FilterFields {
 const isInvalidRange = ({ from, to }: FilterFields) => !!(from && to && from > to);
 
 const FlightFilterForm = ({ onChange }: Props) => {
-    const [fields, setFields] = useState<FilterFields>({ origin: null, destination: null, from: '', to: '' });
-    const selectStyles = useReactSelectStyles<AirportOption, false>();
+    const [fields, setFields] = useState<FilterFields>({ airlines: [], origin: null, destination: null, from: '', to: '' });
+    const selectStyles = useReactSelectStyles<SelectOption, false>();
+    const airlineSelectStyles = useReactSelectStyles<SelectOption, true>();
 
     const updateFields = (changes: Partial<FilterFields>) => {
         const nextFields = { ...fields, ...changes };
         setFields(nextFields);
         if (isInvalidRange(nextFields)) return;
-        const { origin, destination, from, to } = nextFields;
+        const { airlines, origin, destination, from, to } = nextFields;
         onChange({
+            ...(airlines.length > 0 && { AirlineId: airlines.map(airline => airline.value) }),
             ...(origin && { OriginId: origin.value }),
             ...(destination && { DestinationId: destination.value }),
             ...(from && { From: from }),
@@ -45,6 +48,19 @@ const FlightFilterForm = ({ onChange }: Props) => {
 
     return (
         <fieldset aria-label="Flight filters" className="mt-3 d-grid gap-2">
+            <Form.Group controlId="flight-airline-filter">
+                <Form.Label>Airline</Form.Label>
+                <AsyncSelect
+                    inputId="flight-airline-filter"
+                    isClearable
+                    isMulti
+                    loadOptions={airlineLoader}
+                    onChange={airlines => updateFields({ airlines })}
+                    placeholder="Any airline"
+                    styles={airlineSelectStyles}
+                    value={fields.airlines}
+                />
+            </Form.Group>
             <Form.Group controlId="flight-origin-filter">
                 <Form.Label>Origin</Form.Label>
                 <AsyncSelect
