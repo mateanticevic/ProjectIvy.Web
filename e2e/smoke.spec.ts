@@ -37,7 +37,11 @@ const pages: SmokePage[] = [
     { path: '/car/car-1/timeline', scenario: 'carTimeline', text: 'Oil change' },
     { path: '/expenses', scenario: 'expenses', text: 'Smoke test lunch' },
     { path: '/expense-types', scenario: 'expenseTypes', text: 'Food' },
-    { path: '/flights', scenario: 'flights', text: 'ZAG - SPU' },
+    { path: '/flights', scenario: 'flights', text: 'ZAG - SPU', assert: async page => {
+        await expect(page.getByText('Flight stats', { exact: true })).toBeVisible();
+        await expect(page.getByText('12,345 km', { exact: true })).toBeVisible();
+        await expect(page.getByText('2 h', { exact: true })).toBeVisible();
+    } },
     { path: '/incomes', scenario: 'incomes', text: 'Smoke Test Salary' },
     { path: '/net-worth', scenario: 'netWorth', text: 'Expenses vs incomes', assert: async page => {
         await expect(page.getByText('Loading monthly totals...')).toHaveCount(0);

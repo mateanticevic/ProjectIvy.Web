@@ -6611,6 +6611,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/Flight/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    DestinationId?: string;
+                    OriginId?: string;
+                    Page?: number;
+                    PageAll?: boolean;
+                    PageSize?: number;
+                    From?: string;
+                    OrderAscending?: boolean;
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FlightStats"];
+                        "application/json": components["schemas"]["FlightStats"];
+                        "text/json": components["schemas"]["FlightStats"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/Flight/Count": {
         parameters: {
             query?: never;
@@ -11444,6 +11490,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    ExcludeId?: string[];
                     Page?: number;
                     PageAll?: boolean;
                     PageSize?: number;
@@ -11471,6 +11518,42 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/Transaction/{transactionId}/link/{linkedTransactionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    transactionId: string;
+                    linkedTransactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -12719,6 +12802,18 @@ export interface components {
             count?: number;
             items?: components["schemas"]["Flight"][] | null;
         };
+        FlightStats: {
+            /** Format: int64 */
+            distanceTravelled?: number;
+            /** Format: int32 */
+            flightCount?: number;
+            /** Format: int32 */
+            airportCount?: number;
+            /** Format: int32 */
+            airlineCount?: number;
+            /** Format: double */
+            hoursTravelled?: number;
+        };
         IcsCalendarEvent: {
             description?: string | null;
             /** Format: date-time */
@@ -13215,6 +13310,7 @@ export interface components {
             created?: string;
             description?: string | null;
             id?: string | null;
+            linkedTransactionId?: string | null;
         };
         TransactionAccount: {
             readonly id?: string | null;
@@ -13249,6 +13345,7 @@ export interface components {
             created?: string;
             description?: string | null;
             id?: string | null;
+            linkedTransactionId?: string | null;
             account?: components["schemas"]["TransactionAccount"];
         };
         TransactionWithAccountPagedView: {

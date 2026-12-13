@@ -76,7 +76,10 @@ export const scenarios: Record<string, MockResponse[]> = {
         get('expense/sum/bymonthofyear', [{ key: 10, value: 12.5 }]),
     ],
     expenseTypes: [get('expensetype/tree', [{ this: data.expenseType, children: [] } satisfies components['schemas']['ExpenseTypeNode']])],
-    flights: [flights, get('flight/count/byairline', [{ key: data.flight.airline, value: 1 }]), get('flight/count/byyear', [{ key: 2026, value: 1 }])],
+    flights: [
+        flights, get('flight/count/byairline', [{ key: data.flight.airline, value: 1 }]), get('flight/count/byyear', [{ key: 2026, value: 1 }]),
+        get('flight/stats', { flightCount: 1, airportCount: 2, airlineCount: 1, distanceTravelled: 12345, hoursTravelled: 1.25 } satisfies components['schemas']['FlightStats'], []),
+    ],
     incomes: [
         currencies, get('income/source', [data.income.source]), get('common/incometype', [data.income.type]),
         get('income', data.paged(data.income)), get('income/sum', 2000), get('income/sum/bymonthofyear', [{ key: 10, value: 2000 }]),

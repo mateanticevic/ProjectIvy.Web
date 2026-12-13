@@ -9,6 +9,18 @@ import { RiPlayListAddLine } from 'react-icons/ri';
 
 type Flight = components['schemas']['Flight'];
 type FlightBinding = components['schemas']['FlightBinding'];
+type FlightStats = components['schemas']['FlightStats'];
+
+const statsRows: { key: keyof FlightStats; label: string; unit?: string }[] = [
+    { key: 'flightCount', label: 'Flights' },
+    { key: 'airportCount', label: 'Airports' },
+    { key: 'airlineCount', label: 'Airlines' },
+    { key: 'distanceTravelled', label: 'Distance travelled', unit: 'km' },
+    { key: 'hoursTravelled', label: 'Time in flight', unit: 'h' },
+];
+
+const statsFormatter = new Intl.NumberFormat('hr-HR', { maximumFractionDigits: 2 });
+const distanceFormatter = new Intl.NumberFormat('en-US');
 
 interface Filter {
     page: number;
@@ -34,6 +46,8 @@ const FlightsPage: React.FC = () => {
     const [count, setCount] = useState(0);
     const [countBy, setCountBy] = useState(CountByFlights.Airline);
     const [countByData, setCountByData] = useState<any>([]);
+    const [stats, setStats] = useState<FlightStats | null>();
+    const [statsRevision, setStatsRevision] = useState(0);
     const [countByYearData, setCountByYearData] = useState<unknown[] | null>(null);
     const [yearCountError, setYearCountError] = useState(false);
     const [filter, setFilter] = useState<Filter>({ page: 1, pageSize: 10 });
@@ -45,6 +59,19 @@ const FlightsPage: React.FC = () => {
     useEffect(() => {
         fetchData();
     }, [filter]);
+
+    useEffect(() => {
+        let cancelled = false;
+        api.flight.getStats()
+            .then(data => {
+                if (!cancelled) setStats(data);
+            })
+            .catch(error => {
+                console.error('Failed to load flight stats:', error);
+                if (!cancelled) setStats(null);
+            });
+        return () => { cancelled = true; };
+    }, [statsRevision]);
 
     useEffect(() => {
         let cancelled = false;
@@ -94,13 +121,11 @@ const FlightsPage: React.FC = () => {
     };
 
     const onFlightSave = () => {
-        if (flight.id) {
-            api.flight.put(flight.id, flightBinding)
-                .then(() => setIsModalOpen(false));
-        } else {
-            api.flight.post(flightBinding)
-                .then(() => setIsModalOpen(false));
-        }
+        const save = flight.id ? api.flight.put(flight.id, flightBinding) : api.flight.post(flightBinding);
+        save.then(() => {
+            setIsModalOpen(false);
+            setStatsRevision(revision => revision + 1);
+        });
     };
 
     const onCountByChange = useCallback((newCountBy?: CountByFlights) => {
@@ -142,6 +167,30 @@ const FlightsPage: React.FC = () => {
                     </SmartScroll>
                 </Col>
                 <Col lg={3}>
+                    <Card>
+                        <Card.Header>Flight stats</Card.Header>
+                        <Card.Body>
+                            {stats === undefined && <div role="status">Loading flight stats…</div>}
+                            {stats === null && <div role="alert">Could not load flight stats.</div>}
+                            {stats && (
+                                <dl className="mb-0">
+                                    {statsRows.map(({ key, label, unit }) => {
+                                        const value = stats[key];
+                                        const displayValue = key === 'hoursTravelled' && value !== undefined ? Math.ceil(value) : value;
+                                        const formatter = key === 'distanceTravelled' ? distanceFormatter : statsFormatter;
+                                        return (
+                                            <div key={key} className="d-flex justify-content-between gap-2">
+                                                <dt className="fw-normal">{label}</dt>
+                                                <dd className="mb-0 text-nowrap">
+                                                    {displayValue === undefined ? '—' : `${formatter.format(displayValue)}${unit ? ` ${unit}` : ''}`}
+                                                </dd>
+                                            </div>
+                                        );
+                                    })}
+                                </dl>
+                            )}
+                        </Card.Body>
+                    </Card>
                     <DistributionCard
                         countByOptions={countByOptions}
                         data={countByData}
