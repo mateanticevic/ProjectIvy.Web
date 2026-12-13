@@ -9,13 +9,13 @@ const MAX_POSITION = 95;
 export type TimelineOrientation = 'horizontal' | 'vertical';
 export type TimelineValueType = 'date' | 'number';
 
-interface TimelineItem<T = any> {
+interface TimelineItem<T> {
     value: Date | number;
     label?: string;
     data?: T;
 }
 
-interface TimelineProps<T = any> {
+interface TimelineProps<T> {
     items: TimelineItem<T>[];
     orientation?: TimelineOrientation;
     valueType?: TimelineValueType;

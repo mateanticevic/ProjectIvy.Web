@@ -1,6 +1,6 @@
-import api from "api/main";
+import api from 'api/main';
 
-import { cityLoader, countryLoader, locationLoader } from "utils/select-loaders";
+import { cityLoader, countryLoader, locationLoader } from 'utils/select-loaders';
 import colorTokens from 'styles/color-tokens.module.scss';
 
 export const itemGeohashRectangleOptions: google.maps.RectangleOptions = {

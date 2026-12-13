@@ -18,7 +18,7 @@ interface Props {
     onClose: () => void;
     onChange: (stay: Partial<Stay>) => void;
     onSave: () => void;
-    countries: any[];
+    countries: components['schemas']['Country'][];
 }
 
 const StayModal: React.FC<Props> = ({ buttonIsLoading, error, isOpen, stay, onClose, onChange, onSave, countries }) => {

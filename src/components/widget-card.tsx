@@ -3,7 +3,13 @@ import { Col, Container, Row } from 'react-bootstrap';
 
 import * as formatHelper from 'utils/format-helper';
 
-const WidgetCard = (props) => {
+export interface WidgetCardProps {
+    title: React.ReactNode;
+    value: number;
+    unit?: string;
+}
+
+const WidgetCard = (props: WidgetCardProps) => {
 
     const formatted = formatHelper.number(props.value);
     let value = `${formatted.number}${formatted.exponent}`;

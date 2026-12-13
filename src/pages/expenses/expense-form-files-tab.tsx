@@ -10,7 +10,17 @@ import { getFilesFromEvent } from 'utils/dropzone-helper';
 
 type ExpenseFile = components['schemas']['ExpenseFile'];
 
-const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, deleteFile, fileTypes }) => {
+type ExpenseFileBinding = components['schemas']['ExpenseFileBinding'];
+type FileType = components['schemas']['FileType'];
+
+interface Props {
+    files?: ExpenseFile[] | null;
+    fileTypes: FileType[];
+    linkFile: (fileId: string, expenseFile: ExpenseFileBinding) => void;
+    uploadFile: (file: File) => Promise<string>;
+}
+
+const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, fileTypes }: Props) => {
     const { acceptedFiles, getRootProps, getInputProps } = useDropzone({ getFilesFromEvent });
     const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
 
@@ -34,7 +44,7 @@ const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, deleteFile, fileType
         effect();
     }, [acceptedFiles]);
 
-    const onLinkFile = (fileId: string, expenseFile: ExpenseFile) => {
+    const onLinkFile = (fileId: string, expenseFile: ExpenseFileBinding) => {
         linkFile(fileId, expenseFile);
         setUploadedFiles(uploadedFiles.filter(x => x.id != fileId));
     };
@@ -47,7 +57,7 @@ const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, deleteFile, fileType
                         <Table responsive>
                             <tbody>
                                 {files &&
-                                    files.map(expenseFile => <ExpenseFileRow expenseFile={expenseFile} />)
+                                    files.map((expenseFile, index) => <ExpenseFileRow key={expenseFile.file?.id ?? index} expenseFile={expenseFile} />)
                                 }
                             </tbody>
                         </Table>
@@ -69,6 +79,7 @@ const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, deleteFile, fileType
                             <tbody>
                                 {uploadedFiles.map(uploadedFile =>
                                     <ExpenseFileUploadRow
+                                        key={uploadedFile.id}
                                         fileTypes={fileTypes}
                                         linkFile={onLinkFile}
                                         uploadedFile={uploadedFile}

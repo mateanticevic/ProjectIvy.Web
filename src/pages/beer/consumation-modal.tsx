@@ -47,18 +47,18 @@ const units: SelectOption[] = [
 
 const convertToMl = (volume: number, selectedUnit: Unit) => {
     switch (selectedUnit) {
-        case Unit.Ml:
-            return volume;
-        case Unit.Oz:
-            return volume * 29.5735;
-        case Unit.ImperialPint:
-            return volume * 568.261;
-        case Unit.AuPint:
-            return volume * 570;
-        case Unit.UsPint:
-            return volume * 473.176;
+    case Unit.Ml:
+        return volume;
+    case Unit.Oz:
+        return volume * 29.5735;
+    case Unit.ImperialPint:
+        return volume * 568.261;
+    case Unit.AuPint:
+        return volume * 570;
+    case Unit.UsPint:
+        return volume * 473.176;
     }
-}
+};
 
 const ConsumationModal = ({ consumation, disabled, isOpen, onChange, onClose, onSave, servings }: Props) => {
 

@@ -6,7 +6,17 @@ import { RadioLabel, SimpleBarChart } from '.';
 import { Unit } from '../consts/units';
 import { GroupByTime } from '../consts/groupings';
 
-const remap = (data) => {
+type DistributionKey = string | number | { name?: string | null } | null;
+
+export interface DistributionDatum {
+    key?: DistributionKey;
+    value?: number;
+    year?: number;
+    month?: number;
+    data?: number;
+}
+
+const remap = (data?: DistributionDatum[] | null) => {
     if (!data) {
         return data;
     }
@@ -36,20 +46,20 @@ const unitMapping = {
     [Unit.Volume]: 'L',
 };
 
-interface Props {
-    data: any;
+interface Props<Group extends number> {
+    data?: DistributionDatum[] | null;
     dontRenderCard?: boolean;
     name: string;
     stacked?: boolean;
     unit?: string;
     unitType?: Unit;
     valueLabel?: string;
-    countByOptions?: [];
+    countByOptions?: { name: string; value: Group }[];
     onClick?(): void;
-    onGroupByChange?(): void;
+    onGroupByChange?(group: Group): void;
 }
 
-const applyUnitFormatting = (data, unitType) => {
+const applyUnitFormatting = (data?: DistributionDatum[] | null, unitType?: Unit) => {
     if (!data) {
         return null;
     }
@@ -57,7 +67,7 @@ const applyUnitFormatting = (data, unitType) => {
         return data.map(x => {
             return {
                 key: x.key,
-                value: Math.round(x.value / 1000),
+                value: Math.round(Number(x.value) / 1000),
             };
         });
     }
@@ -65,27 +75,28 @@ const applyUnitFormatting = (data, unitType) => {
     return data;
 };
 
-const DistributionCard = React.memo(({ dontRenderCard, data, name, stacked, unit, unitType, valueLabel, countByOptions, onClick, onGroupByChange }: Props) => {
+const DistributionCard = <Group extends number,>({ dontRenderCard, data, name, stacked, unit, unitType, valueLabel, countByOptions, onClick, onGroupByChange }: Props<Group>) => {
 
-    const applyKeyFormatting = {
-        [GroupByTime.ByDayOfWeek]: (key) => moment().day(key + 1).format('dddd'),
-        [GroupByTime.ByMonth]: (key) => moment().month(key - 1).format('MMMM'),
-        [GroupByTime.ByMonthOfYear]: (key) => moment(key).format('MMM YYYY'),
+    const applyKeyFormatting: Partial<Record<number, (key: DistributionDatum['key']) => string>> = {
+        [GroupByTime.ByDayOfWeek]: key => moment().day((key as number) + 1).format('dddd'),
+        [GroupByTime.ByMonth]: key => moment().month(Number(key) - 1).format('MMMM'),
+        [GroupByTime.ByMonthOfYear]: key => moment(typeof key === 'object' && key !== null ? key.name : key).format('MMM YYYY'),
     };
 
-    const [groupByOption, setGroupByOption] = React.useState(countByOptions ? countByOptions[0].value : null);
+    const [groupByOption, setGroupByOption] = React.useState(countByOptions?.[0]?.value);
 
-    const groupByChange = (groupBy) => {
+    const groupByChange = (groupBy: Group) => {
         setGroupByOption(groupBy);
-        onGroupByChange && onGroupByChange(groupBy);
+        onGroupByChange?.(groupBy);
     };
 
     let df = stacked ? data : applyUnitFormatting(remap(data), unitType);
-    if (applyKeyFormatting[groupByOption]) {
+    const formatKey = groupByOption === undefined ? undefined : applyKeyFormatting[groupByOption];
+    if (formatKey) {
         df = df?.map(x => {
             return {
                 ...x,
-                key: applyKeyFormatting[groupByOption](x.key),
+                key: formatKey(x.key),
             };
         });
     }
@@ -93,7 +104,7 @@ const DistributionCard = React.memo(({ dontRenderCard, data, name, stacked, unit
         df = df?.map(x => {
             return {
                 ...x,
-                key: x.key?.name ?? x.key,
+                key: typeof x.key === 'object' && x.key !== null ? x.key.name ?? x.key : x.key,
             };
         });
     }
@@ -136,8 +147,8 @@ const DistributionCard = React.memo(({ dontRenderCard, data, name, stacked, unit
             </Card.Footer>
         </Card>
     );
-}, (prevProps, nextProps) => {
-    return JSON.stringify(prevProps.data) === JSON.stringify(nextProps.data);
-});
+};
 
-export default DistributionCard;
+export default React.memo(DistributionCard, (prevProps, nextProps) => {
+    return JSON.stringify(prevProps.data) === JSON.stringify(nextProps.data);
+}) as typeof DistributionCard;

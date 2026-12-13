@@ -5,6 +5,7 @@ import FontAwesome from 'react-fontawesome';
 import { PagedItems, PagingFilters } from 'types/paging';
 import Pagination from 'components/pagination';
 import ExpenseTable from './expense-table';
+import type { ExpenseStats } from 'types/expenses';
 import { components } from 'types/ivy-types';
 
 type Currency = components['schemas']['Currency'];
@@ -17,7 +18,7 @@ type Props = PagingFilters & {
     page: number,
     pageSize: number,
     serverPaging: boolean,
-    stats: any,
+    stats?: ExpenseStats,
     footerContent?: React.ReactNode,
     onEdit: () => void,
     onNewClick: () => void,

@@ -1,4 +1,3 @@
-/* global google */
 import React, { useEffect, useState } from 'react';
 import { Alert, Container, Spinner } from 'react-bootstrap';
 import { MarkerF, PolylineF } from '@react-google-maps/api';

@@ -4,7 +4,7 @@ import React from 'react';
 
 import { SimpleLineChart } from 'components';
 
-const OnlineGraph = (props) => {
+const OnlineGraph = (props: { data: { seconds: number; day: string }[] }) => {
 
     let data = _.map(props.data, (x) => {
         return { hours: _.round(x.seconds / 3600, 1), day: moment(x.day).format('dddd Do') };

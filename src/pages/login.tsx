@@ -12,7 +12,7 @@ interface State {
 
 const loginWithOAuthProviderUrl = `${import.meta.env.VITE_AUTH_URL}/realms/ivy/protocol/openid-connect/auth?client_id=web&redirect_uri=${import.meta.env.VITE_APP_URL}&response_type=code&scope=openid`;
 
-export default class LoginPage extends React.Component<{}, State> {
+export default class LoginPage extends React.Component<unknown, State> {
     public state: State = {};
 
     login = () => {
@@ -26,7 +26,7 @@ export default class LoginPage extends React.Component<{}, State> {
         for (var property in payload) {
             const encodedKey = encodeURIComponent(property);
             const encodedValue = encodeURIComponent(payload[property]);
-            formBody.push(encodedKey + "=" + encodedValue);
+            formBody.push(encodedKey + '=' + encodedValue);
         }
 
         fetch(`${import.meta.env.VITE_AUTH_URL}/realms/ivy/protocol/openid-connect/token`, {
@@ -35,7 +35,7 @@ export default class LoginPage extends React.Component<{}, State> {
                 Authorization: 'Basic d2ViOg==',
                 'Content-Type': 'application/x-www-form-urlencoded'
             },
-            body: formBody.join("&")
+            body: formBody.join('&')
         })
             .then(response => {
                 if (response.status === 200) {
@@ -55,7 +55,7 @@ export default class LoginPage extends React.Component<{}, State> {
                     loggingIn: false,
                 });
             });
-    }
+    };
 
     public render() {
         return (

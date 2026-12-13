@@ -1,17 +1,17 @@
-import React from "react";
-import { Card } from "react-bootstrap";
+import React from 'react';
+import { Card } from 'react-bootstrap';
 
 const WORK_DAY_TYPES = [
-    { id: "business-trip", label: "Business trip" },
-    { id: "conference", label: "Conference" },
-    { id: "holiday", label: "Holiday" },
-    { id: "medical-check-up", label: "Medical check-up" },
-    { id: "office", label: "Office" },
-    { id: "remote", label: "Remote" },
-    { id: "sick-leave", label: "Sick leave" },
-    { id: "unemployed", label: "Unemployed" },
-    { id: "vacation", label: "Vacation" },
-    { id: "weekend", label: "Week-end" }
+    { id: 'business-trip', label: 'Business trip' },
+    { id: 'conference', label: 'Conference' },
+    { id: 'holiday', label: 'Holiday' },
+    { id: 'medical-check-up', label: 'Medical check-up' },
+    { id: 'office', label: 'Office' },
+    { id: 'remote', label: 'Remote' },
+    { id: 'sick-leave', label: 'Sick leave' },
+    { id: 'unemployed', label: 'Unemployed' },
+    { id: 'vacation', label: 'Vacation' },
+    { id: 'weekend', label: 'Week-end' }
 ];
 
 type WorkDayLegendProps = {

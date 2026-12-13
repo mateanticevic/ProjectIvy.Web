@@ -11,13 +11,13 @@ import { SelectOption } from 'types/common';
 import { WorkDayType, WorkDayTypeIcon } from './work-day-type-icon';
 import CalendarDaySubitems from './calendar-day-subitems';
 
-type CalendarDay = components['schemas']['CalendarDay'];
+type CalendarDayData = components['schemas']['CalendarDay'];
 type Flight = components['schemas']['Flight'];
 type Movie = components['schemas']['Movie'];
 type ToDo = components['schemas']['ToDo'];
 
 interface Props {
-    day: CalendarDay;
+    day: CalendarDayData;
     flights: Flight[];
     movies: Movie[];
     todos: ToDo[];
@@ -42,7 +42,7 @@ export const CalendarDay = ({ day, flights, movies, todos, offset, onToggleCompl
     const changeWorkDayType = (workDayTypeId: string) => {
         setIsEdit(false);
         onWorkDayTypeChange(workDayTypes.find(w => w.id === workDayTypeId)!);
-    }
+    };
 
     const momentDay = moment(day.date);
 
@@ -65,10 +65,6 @@ export const CalendarDay = ({ day, flights, movies, todos, offset, onToggleCompl
         'vacation': day.workDayType?.id === WorkDayType.Vacation && !day.isHoliday,
         'weekend': isWeekend && !day.isHoliday,
     });
-
-    const places = (day.locations ?? []).concat(day.events?.map(e => ({ name: e.name, id: e.id })) ?? [])
-        .concat(flights.map(f => ({ name: `${f.origin?.iata} -> ${f.destination?.iata}`, id: f.destination?.iata })) ?? [])
-        .concat(day.countries?.map(c => ({ name: c.name, id: c.id })) ?? []).reverse();
 
     const [isEdit, setIsEdit] = React.useState<boolean>(false);
     const [progress, setProgress] = React.useState<number | null>(null);
@@ -150,4 +146,4 @@ export const CalendarDay = ({ day, flights, movies, todos, offset, onToggleCompl
             </Card.Footer>
         </Card>
     );
-}
+};

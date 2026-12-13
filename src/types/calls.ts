@@ -1,6 +1,6 @@
 export interface Call {
     duration: number;
-    file: any;
+    file: { id: string };
     id: string;
     number: number;
     timestamp: string;

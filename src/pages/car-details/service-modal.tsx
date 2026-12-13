@@ -3,11 +3,12 @@ import { Button, Form, FormGroup, FormLabel, Modal } from 'react-bootstrap';
 
 import { DateFormElement, Select } from 'components';
 
+import type { components } from 'types/ivy-types';
+
 interface Props {
     isOpen: boolean;
-    service: any;
-    types: any;
-    onChange(changed: any): void;
+    types: components['schemas']['CarServiceType'][];
+    onChange(changed: Partial<components['schemas']['CarServiceBinding']>): void;
     onClose(): void;
     onSave(): void;
 }

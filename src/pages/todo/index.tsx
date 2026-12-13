@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import AsyncSelect from 'react-select/async';
-import { SingleValue, StylesConfig } from 'react-select';
-import { Badge, Button, Card, Col, Container, Dropdown, Form, InputGroup, Modal, Row, Tab, Tabs, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
+import { SelectInstance, SingleValue, StylesConfig } from 'react-select';
+import { Badge, Button, Card, Col, Container, Dropdown, Form, Modal, Row, Tab, Tabs, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import moment from 'moment';
 
 import api from 'api/main';
@@ -116,7 +116,7 @@ const TodoPage: React.FC = () => {
     const reactSelectStyles = useReactSelectStyles();
     const tagSelectStyles = reactSelectStyles as StylesConfig<SelectTagOption, false>;
     const tripSelectStyles = reactSelectStyles as StylesConfig<SelectTripOption, false>;
-    const modalTagSelectRef = useRef<any>(null);
+    const modalTagSelectRef = useRef<SelectInstance<SelectTagOption, false>>(null);
     const shouldFocusModalTagSelect = useRef(false);
 
     const getItemKey = useCallback((item: ToDo) => item.id ?? item.name ?? '', []);
@@ -624,7 +624,7 @@ const TodoPage: React.FC = () => {
                                                 isDisabled={assigningTagFor === getItemKey(item) || updatingItemFor === getItemKey(item) || deletingItemFor === getItemKey(item)}
                                                 placeholder="Search or create tag"
                                                 onChange={option => onTagSelected(item, option)}
-                                                formatCreateLabel={value => `Create \"${value}\"`}
+                                                formatCreateLabel={value => `Create "${value}"`}
                                                 noOptionsMessage={({ inputValue }) => inputValue ? 'No tags found' : 'Type to search tags'}
                                             />
                                         </Dropdown.Menu>
@@ -956,7 +956,7 @@ const TodoPage: React.FC = () => {
                             isDisabled={isUpdatingTodoInModal}
                             placeholder="Search or create tag"
                             onChange={onModalTagSelected}
-                            formatCreateLabel={value => `Create \"${value}\"`}
+                            formatCreateLabel={value => `Create "${value}"`}
                             noOptionsMessage={({ inputValue }) => inputValue ? 'No tags found' : 'Type to search tags'}
                         />
                     </Form.Group>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Col, FormLabel, FormControl, FormGroup, Row, ToggleButton, ToggleButtonGroup, FloatingLabel, Form } from 'react-bootstrap';
+import type { components } from 'types/ivy-types';
 import ReactSelect from 'react-select';
 
 import { ExpenseFilters } from 'types/expenses';
@@ -10,9 +11,8 @@ import { useReactSelectStyles } from 'utils/react-select-dark-theme';
 interface Props {
     cards: SelectOption[];
     filters: ExpenseFilters;
-    order: any;
-    orderBy: any;
-    paymentTypes: any;
+    orderBy: SelectOption[];
+    paymentTypes: components['schemas']['PaymentType'][];
     onChange: (filters: Partial<ExpenseFilters>) => void;
 }
 

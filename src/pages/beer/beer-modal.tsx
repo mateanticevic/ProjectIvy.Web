@@ -4,7 +4,19 @@ import FontAwesome from 'react-fontawesome';
 
 import Select from 'components/select';
 
-const BeerModal = ({ brands, isOpen, styles, onChange, onClose, onSave }) => {
+import type { components } from 'types/ivy-types';
+import type { BeerDraft } from 'types/beer';
+
+interface Props {
+    brands: components['schemas']['BeerBrand'][];
+    isOpen: boolean;
+    styles: components['schemas']['BeerStyle'][];
+    onChange: (beer: BeerDraft) => void;
+    onClose: () => void;
+    onSave: () => void;
+}
+
+const BeerModal = ({ brands, isOpen, styles, onChange, onClose, onSave }: Props) => {
 
     return (
         <Modal
@@ -41,7 +53,7 @@ const BeerModal = ({ brands, isOpen, styles, onChange, onClose, onSave }) => {
                 </div>
             </Modal.Body>
             <Modal.Footer>
-                <Button block variant="primary" onClick={() => { onSave(); onClose(); }}>
+                <Button variant="primary" className="w-100" onClick={() => { onSave(); onClose(); }}>
                     <FontAwesome name="save" /> Save
                 </Button>
             </Modal.Footer>

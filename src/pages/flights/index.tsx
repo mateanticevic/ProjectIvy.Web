@@ -5,6 +5,7 @@ import FlightItem from './flight-item';
 import FlightFilterForm, { type FlightFilters } from './flight-filters';
 import { components } from 'types/ivy-types';
 import FlightModal from './flight-modal';
+import type { DistributionDatum } from 'components/distribution-card';
 import { DistributionCard, SmartScroll } from 'components';
 import { RiPlayListAddLine } from 'react-icons/ri';
 
@@ -79,10 +80,10 @@ const getFlightDistributions = (flights: Flight[]) => {
 const FlightsPage: React.FC = () => {
     const [count, setCount] = useState(0);
     const [countBy, setCountBy] = useState(CountByFlights.Airline);
-    const [countByData, setCountByData] = useState<unknown[]>([]);
+    const [countByData, setCountByData] = useState<DistributionDatum[]>([]);
     const [stats, setStats] = useState<FlightStats | null>();
     const [statsRevision, setStatsRevision] = useState(0);
-    const [countByYearData, setCountByYearData] = useState<unknown[] | null>(null);
+    const [countByYearData, setCountByYearData] = useState<DistributionDatum[] | null>(null);
     const [yearCountError, setYearCountError] = useState(false);
     const [request, setRequest] = useState<FlightRequest>({ filters: {}, orderBy: 'departure', page: 1 });
     const [distributions, setDistributions] = useState<ReturnType<typeof getFlightDistributions> | null>(null);

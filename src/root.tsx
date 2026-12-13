@@ -56,7 +56,7 @@ enum LoadingState {
     Waiting,
 }
 
-export default class Root extends React.Component<{}, State> {
+export default class Root extends React.Component<unknown, State> {
     identity = getIdentity();
 
     public state: State = {
@@ -131,25 +131,25 @@ export default class Root extends React.Component<{}, State> {
     public render() {
 
         switch (this.state.loadingState) {
-            case LoadingState.Error: {
-                return (
-                    <div className="loading-status">
-                        <p>API failed with {this.state.error}</p>
-                    </div >
-                );
-            }
-            case LoadingState.Ready: {
-                return (
-                    <UserContext.Provider value={this.state.user!}>
-                        <BrowserRouter>
-                            <div id="main">
-                                {this.identity &&
+        case LoadingState.Error: {
+            return (
+                <div className="loading-status">
+                    <p>API failed with {this.state.error}</p>
+                </div >
+            );
+        }
+        case LoadingState.Ready: {
+            return (
+                <UserContext.Provider value={this.state.user!}>
+                    <BrowserRouter>
+                        <div id="main">
+                            {this.identity &&
                                     <NavigationBar 
                                         identity={this.identity} 
                                         theme={this.state.theme}
                                         onThemeToggle={this.toggleTheme}
                                     />
-                                }
+                            }
                             <main className="main-content">
                                 <Routes>
                                     <Route path="/" element={<DashboardPage />} />
@@ -186,38 +186,38 @@ export default class Root extends React.Component<{}, State> {
                                     <Route path="/trips/:id" element={<TripDetailsPage />} />
                                 </Routes>
                             </main>
-                                <Toast
-                                    autohide
-                                    delay={5000}
-                                    onClose={() => this.setState({ showToast: false })}
-                                    show={this.state.showToast}
-                                >
-                                    <Toast.Header>{this.state.toastTitle}</Toast.Header>
-                                    <Toast.Body>{this.state.toastMessage}</Toast.Body>
-                                </Toast>
-                            </div>
-                        </BrowserRouter>
-                    </UserContext.Provider>
-                );
-            }
-            case LoadingState.Waiting: {
-                return (
-                    <div className="loading-status">
-                        <p>Connecting to the api...</p >
-                        <Spinner
-                            as="span"
-                            animation="grow"
-                            size="sm"
-                            role="status"
-                            aria-hidden="true"
-                            variant="primary"
-                        />
-                    </div >
-                );
-            }
-            default: {
-                return 'error';
-            }
+                            <Toast
+                                autohide
+                                delay={5000}
+                                onClose={() => this.setState({ showToast: false })}
+                                show={this.state.showToast}
+                            >
+                                <Toast.Header>{this.state.toastTitle}</Toast.Header>
+                                <Toast.Body>{this.state.toastMessage}</Toast.Body>
+                            </Toast>
+                        </div>
+                    </BrowserRouter>
+                </UserContext.Provider>
+            );
+        }
+        case LoadingState.Waiting: {
+            return (
+                <div className="loading-status">
+                    <p>Connecting to the api...</p >
+                    <Spinner
+                        as="span"
+                        animation="grow"
+                        size="sm"
+                        role="status"
+                        aria-hidden="true"
+                        variant="primary"
+                    />
+                </div >
+            );
+        }
+        default: {
+            return 'error';
+        }
         }
     }
 

@@ -7,12 +7,12 @@ import api from 'api/main';
 import { components } from 'types/ivy-types';
 import { useReactSelectStyles } from 'utils/react-select-dark-theme';
 
-type Expense = components['schemas']['Expense'];
+import type { ExpenseDraft } from 'types/expenses';
 type Transaction = components['schemas']['TransactionWithAccount'];
 type Option = { value: string; label: string; transaction: Transaction };
 
 interface Props {
-    expense: Expense;
+    expense: ExpenseDraft;
     onChange: (transactions: Transaction[]) => void;
 }
 

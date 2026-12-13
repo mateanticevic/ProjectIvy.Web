@@ -8,35 +8,35 @@ import Select from 'components/select';
 import { DateFormElement } from 'components';
 import { UserContext } from 'contexts/user-context';
 import { SelectOption } from 'types/common';
+import type { ExpenseDraft } from 'types/expenses';
 import { components } from 'types/ivy-types';
 import { vendorLoader } from 'utils/select-loaders';
 import { SingleValue, StylesConfig } from 'react-select';
 import { useReactSelectStyles } from 'utils/react-select-dark-theme';
 
-type Expense = components['schemas']['Expense'];
 type ExpenseFile = components['schemas']['ExpenseFile'];
+type ExpenseFileBinding = components['schemas']['ExpenseFileBinding'];
+type Poi = components['schemas']['Poi'];
 type FileType = components['schemas']['FileType'];
 type PaymentType = components['schemas']['PaymentType'];
 type VendorOption = { value: string, label: string, __isNew__?: boolean };
 
-interface Props {
+export interface ExpenseFormProps {
     cards: SelectOption[];
     currencies: SelectOption[];
     descriptionSuggestions: string[];
-    expense: Expense;
+    expense: ExpenseDraft;
     fileTypes: FileType[];
-    files?: ExpenseFile[];
+    files?: ExpenseFile[] | null;
     paymentTypes: PaymentType[];
     types: SelectOption[];
-    deleteFile: any;
-    linkFile: any;
-    onChange: any;
-    uploadFile: any;
-    uploadFiles: any;
-    vendorPois: any;
+    linkFile: (fileId: string, file: ExpenseFileBinding) => void;
+    onChange: (expense: ExpenseDraft) => void;
+    uploadFile: (file: File) => Promise<string>;
+    vendorPois: Poi[];
 }
 
-const ExpenseForm = ({ cards, currencies, deleteFile, descriptionSuggestions, expense, fileTypes, files, types, onChange, paymentTypes, uploadFile, vendorPois, linkFile }: Props) => {
+const ExpenseForm = ({ cards, currencies, descriptionSuggestions, expense, fileTypes, files, types, onChange, paymentTypes, uploadFile, vendorPois, linkFile }: ExpenseFormProps) => {
     const { defaultCurrency } = useContext(UserContext);
     const reactSelectStyles = useReactSelectStyles();
     const selectedVendor = expense.vendor
@@ -184,6 +184,7 @@ const ExpenseForm = ({ cards, currencies, deleteFile, descriptionSuggestions, ex
                             {descriptionSuggestions && !descriptionSuggestions.some(x => x === expense.comment) &&
                                 descriptionSuggestions.map(suggestion =>
                                     <Badge
+                                        key={suggestion}
                                         bg="secondary"
                                         className="item cursor-pointer"
                                         onClick={() => onChange({ comment: suggestion })}
@@ -241,11 +242,8 @@ const ExpenseForm = ({ cards, currencies, deleteFile, descriptionSuggestions, ex
             </Tab>
             <Tab className="pt-3" eventKey={3} title="Files">
                 <ExpenseFormFilesTab
-                    expense={expense}
                     fileTypes={fileTypes}
-                    uploadFiles={[]}
                     files={files}
-                    deleteFile={deleteFile}
                     linkFile={linkFile}
                     uploadFile={uploadFile}
                 />

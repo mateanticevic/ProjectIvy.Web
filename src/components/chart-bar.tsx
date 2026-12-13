@@ -1,7 +1,7 @@
 import React from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-const ChartBar = (props) => {
+const ChartBar = (props: { data: { key: string | number; value: number }[]; unit?: string }) => {
 
     return (
         <ResponsiveContainer height={300}>

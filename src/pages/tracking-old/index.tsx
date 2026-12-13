@@ -14,24 +14,24 @@ import { SimpleLineChart } from 'components';
 import { GroupByTime } from 'consts/groupings';
 import { Page } from 'pages/page';
 import MovementRow from './movement-row';
-import { Movement } from './types';
+import { Movement, Tracking } from './types';
 import SelectedMovement from './selected-movement';
 import CalendarGrid from './calendar-grid';
 
 interface State {
-    altitudeChartData?: any;
+    altitudeChartData?: { altitude: number; time: string }[];
     datesInsideRectangle: string[];
-    datesInsideRectangleChartData?: any;
-    filters: any;
-    geohashRectangles: any;
+    datesInsideRectangleChartData?: { count: number; year: string }[];
+    filters: { day?: string };
+    geohashRectangles: ReturnType<typeof geohash.decode_bbox>[];
     groupDatesInsideRectangle: GroupByTime;
-    heatMapData?: any;
+    heatMapData?: google.maps.LatLng[];
     mapMode: MapMode;
     movements: Movement[];
     movement?: Movement;
     selectedMovementOffset: number;
-    selectedTracking?: any;
-    speedChartData?: any;
+    selectedTracking?: Tracking;
+    speedChartData?: { speed: number; time: string }[];
 }
 
 enum MapMode {
@@ -88,7 +88,7 @@ class TrackingOldPage extends Page<unknown, State> {
                                     defaultCenter={{ lat: 45.798894, lng: 15.908531 }}
                                     refSet={mapRef => this.map = mapRef}
                                 >
-                                    {movements.map(movement => <Polyline path={movement.trackings} options={{ strokeColor: movement.color }} />)}
+                                    {movements.map(movement => <Polyline key={movement.id} path={movement.trackings} options={{ strokeColor: movement.color }} />)}
                                     {[MapMode.DaysInRectanlge, MapMode.HeatmapInRectangle, MapMode.TrackingsInRectangle].includes(mapMode) &&
                                         <DrawingManager
                                             defaultDrawingMode={google.maps.drawing.OverlayType.RECTANGLE}
@@ -104,7 +104,7 @@ class TrackingOldPage extends Page<unknown, State> {
                                     {this.state.heatMapData &&
                                         <HeatmapLayer data={this.state.heatMapData} />
                                     }
-                                    {this.state.geohashRectangles.map(rectangle => <Rectangle options={{ strokeColor: '#32a852', fillColor: '#32a852', strokeWeight: 1 }} bounds={{ north: rectangle[2], south: rectangle[0], east: rectangle[3], west: rectangle[1] }} />)}
+                                    {this.state.geohashRectangles.map(rectangle => <Rectangle key={rectangle.join(',')} options={{ strokeColor: '#32a852', fillColor: '#32a852', strokeWeight: 1 }} bounds={{ north: rectangle[2], south: rectangle[0], east: rectangle[3], west: rectangle[1] }} />)}
                                 </Map>
                             </Card.Body>
                             <Card.Footer className="flex-container">
@@ -166,7 +166,7 @@ class TrackingOldPage extends Page<unknown, State> {
                             <Card>
                                 <Card.Header>
                                     Altitude
-                                    <FontAwesome title="Close" name="times" className="pull-right cursor-pointer" onClick={() => this.setState({ altitudeChartData: null })} />
+                                    <FontAwesome title="Close" name="times" className="pull-right cursor-pointer" onClick={() => this.setState({ altitudeChartData: undefined })} />
                                 </Card.Header>
                                 <Card.Body>
                                     <SimpleLineChart
@@ -182,7 +182,7 @@ class TrackingOldPage extends Page<unknown, State> {
                             <Card>
                                 <Card.Header>
                                     Speed
-                                    <FontAwesome title="Close" name="times" className="pull-right cursor-pointer" onClick={() => this.setState({ speedChartData: null })} />
+                                    <FontAwesome title="Close" name="times" className="pull-right cursor-pointer" onClick={() => this.setState({ speedChartData: undefined })} />
                                 </Card.Header>
                                 <Card.Body>
                                     <SimpleLineChart
@@ -258,8 +258,8 @@ class TrackingOldPage extends Page<unknown, State> {
     loadCharts = (movementId: string) => {
         const trackings = this.state.movements.find(x => x.id === movementId)!.trackings;
         this.setState({
-            altitudeChartData: trackings.map(tracking => ({ altitude: Math.ceil(tracking.altitude), time: moment(tracking.timestamp).format('HH:mm') })),
-            speedChartData: trackings.map(tracking => ({ speed: Math.ceil(tracking.speed * 3.6), time: moment(tracking.timestamp).format('HH:mm') })),
+            altitudeChartData: trackings.map(tracking => ({ altitude: Math.ceil(Number(tracking.altitude)), time: moment(tracking.timestamp).format('HH:mm') })),
+            speedChartData: trackings.map(tracking => ({ speed: Math.ceil(Number(tracking.speed) * 3.6), time: moment(tracking.timestamp).format('HH:mm') })),
         });
     };
 
@@ -270,7 +270,7 @@ class TrackingOldPage extends Page<unknown, State> {
             api.tracking.getDistance(filters).then(distance => {
                 const movement: Movement = {
                     day,
-                    trackings,
+                    trackings: trackings as Tracking[],
                     id: _.uniqueId(),
                     distance,
                     color: this.colors[this.state.movements.length % this.colors.length],
@@ -327,7 +327,7 @@ class TrackingOldPage extends Page<unknown, State> {
     onLastTrackingAtDate = (dateTime: string) => {
         api.tracking
             .getLast({ at: dateTime })
-            .then(selectedTracking => this.setState({ selectedTracking }));
+            .then(selectedTracking => this.setState({ selectedTracking: selectedTracking as Tracking }));
     };
 
     onMapModeChange = (mapMode: MapMode) => {

@@ -58,11 +58,6 @@ const InventoryPage: React.FC = () => {
         setFilter(prev => ({ ...prev, page: 1, search: searchText }));
     };
 
-    const onSearchClear = () => {
-        setSearchText('');
-        setFilter(prev => ({ ...prev, page: 1, search: '' }));
-    };
-
     const openNewModal = () => {
         setSelectedItem(null);
         setBinding({ name: '', brandId: undefined });
@@ -99,7 +94,7 @@ const InventoryPage: React.FC = () => {
             brandId: binding.brandId ?? null,
         };
 
-        let saveRequest: Promise<any>;
+        let saveRequest: Promise<unknown>;
         if (selectedItem?.id) {
             saveRequest = api.inventory.put(selectedItem.id, payload);
         }

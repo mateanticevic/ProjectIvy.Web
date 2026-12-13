@@ -24,13 +24,11 @@ import {
     MdSpa,
     MdStore,
     MdShoppingCart,
-    MdLandscape,
     MdTerrain,
     MdMuseum,
 } from 'react-icons/md';
 import { 
     FaMountain, 
-    FaShoppingBag,
     FaHiking,
     FaUmbrellaBeach,
 } from 'react-icons/fa';
@@ -43,68 +41,68 @@ interface Props {
 const LocationTypeIcon = ({ typeId }: Props) => {
     const getIcon = () => {
         switch (typeId) {
-            case 'home':
-                return <IoMdHome />;
-            case 'work':
-            case 'office':
-                return <IoMdBriefcase />;
-            case 'mountain-lodge':
-                return <GiMountainCave />;
-            case 'shopping-mall':
-                return <MdShoppingCart />;
-            case 'square':
-                return <MdPark />;
-            case 'mountain':
-                return <FaMountain />;
-            case 'mountain-peak':
-                return <MdTerrain />;
-            case 'wellness':
-                return <MdSpa />;
-            case 'retail-store':
-                return <MdStore />;
-            case 'apartment':
-                return <MdApartment />;
-            case 'museum':
-                return <MdMuseum />;
-            case 'climbing-gym':
-                return <FaHiking />;
-            case 'gym':
-                return <IoMdFitness />;
-            case 'restaurant':
-                return <IoMdRestaurant />;
-            case 'cafe':
-                return <IoMdCafe />;
-            case 'park':
-                return <MdPark />;
-            case 'beach':
-                return <FaUmbrellaBeach />;
-            case 'library':
-                return <IoMdBook />;
-            case 'hotel':
-                return <IoMdBed />;
-            case 'airport':
-                return <IoMdAirplane />;
-            case 'train-station':
-                return <IoMdTrain />;
-            case 'school':
-                return <IoMdSchool />;
-            case 'hospital':
-                return <IoMdMedical />;
-            case 'cinema':
-                return <IoMdFilm />;
-            case 'theater':
-                return <MdTheaters />;
-            case 'stadium':
-                return <IoMdBasketball />;
-            case 'supermarket':
-                return <IoMdCart />;
-            case 'pharmacy':
-                return <MdLocalPharmacy />;
-            case 'garage':
-                return <GiHomeGarage />;
-            case 'other':
-            default:
-                return <IoMdMore />;
+        case 'home':
+            return <IoMdHome />;
+        case 'work':
+        case 'office':
+            return <IoMdBriefcase />;
+        case 'mountain-lodge':
+            return <GiMountainCave />;
+        case 'shopping-mall':
+            return <MdShoppingCart />;
+        case 'square':
+            return <MdPark />;
+        case 'mountain':
+            return <FaMountain />;
+        case 'mountain-peak':
+            return <MdTerrain />;
+        case 'wellness':
+            return <MdSpa />;
+        case 'retail-store':
+            return <MdStore />;
+        case 'apartment':
+            return <MdApartment />;
+        case 'museum':
+            return <MdMuseum />;
+        case 'climbing-gym':
+            return <FaHiking />;
+        case 'gym':
+            return <IoMdFitness />;
+        case 'restaurant':
+            return <IoMdRestaurant />;
+        case 'cafe':
+            return <IoMdCafe />;
+        case 'park':
+            return <MdPark />;
+        case 'beach':
+            return <FaUmbrellaBeach />;
+        case 'library':
+            return <IoMdBook />;
+        case 'hotel':
+            return <IoMdBed />;
+        case 'airport':
+            return <IoMdAirplane />;
+        case 'train-station':
+            return <IoMdTrain />;
+        case 'school':
+            return <IoMdSchool />;
+        case 'hospital':
+            return <IoMdMedical />;
+        case 'cinema':
+            return <IoMdFilm />;
+        case 'theater':
+            return <MdTheaters />;
+        case 'stadium':
+            return <IoMdBasketball />;
+        case 'supermarket':
+            return <IoMdCart />;
+        case 'pharmacy':
+            return <MdLocalPharmacy />;
+        case 'garage':
+            return <GiHomeGarage />;
+        case 'other':
+        default:
+            return <IoMdMore />;
         }
     };
 

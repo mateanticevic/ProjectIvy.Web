@@ -1,11 +1,7 @@
 import React from 'react';
 import { Card } from 'react-bootstrap';
 
-interface Props {
-
-}
-
-export const GeohashDaysLayer = ({}: Props) => {
+export const GeohashDaysLayer = () => {
     return (
         <Card>
             <Card.Body>

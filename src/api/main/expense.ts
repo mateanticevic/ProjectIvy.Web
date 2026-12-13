@@ -1,7 +1,7 @@
+import type { ExpenseSavePayload } from 'types/expenses';
 import * as api from '../config';
 import { components, paths } from 'types/ivy-types';
 
-type ExpenseBinding = components['schemas']['ExpenseBinding'];
 type ExpenseSplitBinding = components['schemas']['ExpenseSplitBinding'];
 type ExpensePagedView = components['schemas']['ExpensePagedView'];
 type GetExpenseQuery = paths['/Expense']['get']['parameters']['query'];
@@ -73,15 +73,15 @@ const getSumByYear = (filters) => api.get('expense/sum/byYear', filters);
 
 const getSumByYearByType = (filters) => api.get('expense/sum/byYear/byType', filters);
 
-const post = (expense: ExpenseBinding): Promise<string> => api.post('expense', expense);
+const post = (expense: ExpenseSavePayload): Promise<string> => api.post('expense', expense);
 
 const postSplit = (expenseId: PostExpenseSplitPath['valueId'], payload: ExpenseSplitBinding): Promise<number> => api.post(`expense/${expenseId}/split`, payload);
 
 const postExpenseFromFile = (file: File): Promise<string> => api.postFile('expense/fromFile', file);
 
-const postFile = (expenseId: string, fileId: string, payload: any): Promise<number> => api.post(`expense/${expenseId}/file/${fileId}`, payload);
+const postFile = (expenseId: string, fileId: string, payload: components['schemas']['ExpenseFileBinding']): Promise<number> => api.post(`expense/${expenseId}/file/${fileId}`, payload);
 
-const put = (expense: ExpenseBinding): Promise<boolean> => api.put(`expense/${expense.id}`, expense);
+const put = (expense: ExpenseSavePayload): Promise<boolean> => api.put(`expense/${expense.id}`, expense);
 
 const expense = {
     get,

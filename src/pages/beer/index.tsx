@@ -3,8 +3,9 @@ import moment from 'moment';
 import React from 'react';
 import { Col, Container, ListGroup, Card, Row, Button, Dropdown, ButtonGroup } from 'react-bootstrap';
 
+import type { DistributionDatum } from 'components/distribution-card';
 import api from 'api/main';
-import { ConsumationFilters } from 'types/beer';
+import { BeerDraft, ConsumationFilters } from 'types/beer';
 import { DistributionCard, FlagIcon, SmartScroll } from 'components';
 import { Page } from '../page';
 import BeerModal from './beer-modal';
@@ -13,7 +14,7 @@ import ConsumationModal from './consumation-modal';
 import { Filters } from './filters';
 import { SumByServingChart } from './sum-by-serving-chart';
 import { GroupByTime } from 'consts/groupings';
-import { Country, KeyValue } from 'types/common';
+import { Country, KeyValue, PagedList } from 'types/common';
 import { VolumeBadge } from './volume-badge';
 import { Unit } from 'consts/units';
 import DayConsumations from './day-consumations';
@@ -29,6 +30,8 @@ type BeerServing = components['schemas']['BeerServing'];
 type BeerStyle = components['schemas']['BeerStyle'];
 type Consumation = components['schemas']['Consumation'];
 
+type BrandBinding = components['schemas']['BrandBinding'];
+
 interface Props {
     toast: (title: string, message: string) => void;
 }
@@ -38,15 +41,15 @@ interface State {
     beerCount: number;
     brandCount: number;
     beers: Beer[];
-    beer: Beer;
-    brand: BeerBrand;
+    beer: BeerDraft;
+    brand: BrandBinding;
     brands: BeerBrand[];
     beerModalOpen: boolean;
     brandModalOpen: boolean;
     calendarModalOpen: boolean;
     countryMapModalOpen: boolean;
     callOngoing: boolean;
-    chartCountData: any;
+    chartCountData: DistributionDatum[];
     consumationModalOpen: boolean;
     consumation: Consumation;
     consumations: {
@@ -56,15 +59,15 @@ interface State {
     countBy: GroupByTime;
     countries: Country[];
     filters: ConsumationFilters;
-    newBeers: any;
+    newBeers: PagedList<Beer>;
     servings: BeerServing[];
     styles: BeerStyle[];
     sum: number;
-    sumChartData: any;
+    sumChartData: DistributionDatum[];
     sumByCountry: KeyValue<Country, number>[];
     sumByDay?: KeyValuePair<number>[];
     sumByGrouping: GroupBeerBy;
-    sumByServing: any;
+    sumByServing: { name: string; value: number }[];
     topBeers: Beer[];
 }
 
@@ -315,7 +318,7 @@ class BeerPage extends Page<Props, State> {
 
     addBeer = () => {
         api.beer
-            .postBeer(this.state.beer.brandId, this.state.beer)
+            .postBeer(this.state.beer.brandId!, this.state.beer)
             .then(() => {
                 this.props.toast('Success', 'Beer addeed');
             });
@@ -357,7 +360,7 @@ class BeerPage extends Page<Props, State> {
             .then(brands => this.setState({ brands }));
     };
 
-    onBeerChange = (beerValue: Partial<Beer>) => {
+    onBeerChange = (beerValue: BeerDraft) => {
         this.setState({
             beer: {
                 ...this.state.beer,
@@ -366,7 +369,7 @@ class BeerPage extends Page<Props, State> {
         });
     };
 
-    onBrandChange = (brandChanged: Partial<Brand>) => {
+    onBrandChange = (brandChanged: BrandBinding) => {
         this.setState({
             brand: {
                 ...this.state.brand,
@@ -394,15 +397,15 @@ class BeerPage extends Page<Props, State> {
 
         let apiMethod;
         switch (groupBy) {
-            case GroupByTime.ByYear:
-                apiMethod = api.consumation.getCountByYear;
-                break;
-            case GroupByTime.ByMonth:
-                apiMethod = api.consumation.getCountByMonth;
-                break;
-            case GroupByTime.ByMonthOfYear:
-                apiMethod = api.consumation.getCountByMonthOfYear;
-                break;
+        case GroupByTime.ByYear:
+            apiMethod = api.consumation.getCountByYear;
+            break;
+        case GroupByTime.ByMonth:
+            apiMethod = api.consumation.getCountByMonth;
+            break;
+        case GroupByTime.ByMonthOfYear:
+            apiMethod = api.consumation.getCountByMonthOfYear;
+            break;
         }
 
         apiMethod(this.state.filters)

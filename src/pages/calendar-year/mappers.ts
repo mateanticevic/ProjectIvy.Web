@@ -1,6 +1,5 @@
-import classNames from "classnames";
-import moment from "moment";
-import { Moment } from "moment";
+import classNames from 'classnames';
+import { Moment } from 'moment';
 
 import { components } from 'types/ivy-types';
 

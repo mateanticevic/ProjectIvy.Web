@@ -2,16 +2,21 @@ import React, { useState } from 'react';
 import _ from 'lodash';
 import { DropdownButton, Dropdown } from 'react-bootstrap';
 
-interface Props {
-    options: Array<{ name: string, value: any }>;
-    onSelect(value: any): void;
+interface Option<T> {
+    name: string;
+    value: T;
 }
 
-export const RadioLabel = ({ onSelect, options }: Props) => {
+interface Props<T> {
+    options: Option<T>[];
+    onSelect(value: T): void;
+}
+
+export const RadioLabel = <T extends string | number,>({ onSelect, options }: Props<T>) => {
 
     const [selected, setSelected] = useState(options[0]);
 
-    const onClick = (selected: any) => {
+    const onClick = (selected: Option<T>) => {
         onSelect(selected.value);
         setSelected(selected);
     };

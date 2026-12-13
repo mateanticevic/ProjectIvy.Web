@@ -11,7 +11,8 @@ import Filters from './filters';
 import FiltersMore from './filters-more';
 import NumbersCard from './numbers-card';
 import api from 'api/main';
-import { ExpenseFilters } from 'types/expenses';
+import { AmountInCurrency, ExpenseDraft, ExpenseFilters, ExpenseSavePayload, ExpenseStats } from 'types/expenses';
+import type { DistributionDatum } from 'components/distribution-card';
 import { DistributionCard, SmartScroll } from 'components';
 import { GroupByTime } from 'consts/groupings';
 import { Page } from 'pages/page';
@@ -35,32 +36,30 @@ interface State {
     cards: SelectOption[];
     currencies: SelectOption[];
     descriptionSuggestions: string[];
-    expense?: Expense;
+    expense?: ExpenseDraft;
     splitExpense?: Expense;
     expenses: PagedList<Expense>;
     expensesAreLoading: boolean;
     fileTypes: FileType[];
-    files: any[];
+    files?: Expense['files'];
     filters: ExpenseFilters;
-    graphs: any;
     isLinkModalOpen: boolean;
     isModalOpen: boolean;
     isSavingExpense: boolean;
     isSumModalOpen: boolean;
-    layoutMode: LayoutMode;
-    orderBy: any;
+    orderBy: SelectOption[];
     paymentTypes: PaymentType[];
     selectedExpenseId?: string;
     selectedTripId?: string;
-    stats: any;
-    sumByCurrency: any;
+    stats: ExpenseStats;
+    sumByCurrency: AmountInCurrency[];
     sumByType: boolean;
-    sumChartData?: any;
+    sumChartData?: DistributionDatum[];
     sumGroupBy: GroupByTime;
     sumGroupByBaseType: boolean;
     sumGroupByType: boolean;
     types: SelectOption[];
-    vendorPois: any;
+    vendorPois: components['schemas']['Poi'][];
 }
 
 const sumByOptions = [
@@ -102,18 +101,10 @@ class ExpensesPage extends Page<Props, State> {
             pageSize: 10,
             page: 1,
         },
-        graphs: {
-            countByType: [],
-            countByVendor: [],
-        },
         isSavingExpense: false,
         isLinkModalOpen: false,
         isModalOpen: false,
         isSumModalOpen: false,
-        order: [
-            { id: 'false', name: 'Descending' },
-            { id: 'true', name: 'Ascending' },
-        ],
         orderBy: [
             { id: 'date', name: 'Date' },
             { id: 'created', name: 'Created' },
@@ -199,7 +190,6 @@ class ExpensesPage extends Page<Props, State> {
                                                 cards={this.state.cards}
                                                 paymentTypes={this.state.paymentTypes}
                                                 filters={this.state.filters}
-                                                order={this.state.order}
                                                 orderBy={this.state.orderBy}
                                                 onChange={this.onFiltersChanged}
                                             />
@@ -277,7 +267,7 @@ class ExpensesPage extends Page<Props, State> {
                     isOpen={this.state.isLinkModalOpen}
                     onClose={() => this.setState({ isLinkModalOpen: false })}
                     onLink={this.onExpenseLink}
-                    onTripChange={({ value }) => this.setState({ selectedTripId: value })}
+                    onTripChange={trip => this.setState({ selectedTripId: trip?.value })}
                 />
                 {this.state.expense &&
                     <ExpenseModal
@@ -293,12 +283,9 @@ class ExpensesPage extends Page<Props, State> {
                         isSaving={this.state.isSavingExpense}
                         files={this.state.expense?.files ?? []}
                         linkFile={this.linkExpenseFile}
-                        deleteFile={this.deleteFile}
                         onChange={this.onExpenseChanged}
                         onClose={() => this.setState({ isModalOpen: false })}
                         onExpenseAdd={this.onExpenseSave}
-                        onExpenseAddAnother={this.onExpenseAddAnother}
-                        onVendorChanged={this.onVendorChange}
                         uploadFile={this.uploadFile}
                     />
                 }
@@ -359,17 +346,13 @@ class ExpensesPage extends Page<Props, State> {
         return card.lastFourDigits ? `${baseName} ****${card.lastFourDigits}` : baseName;
     };
 
-    deleteFile = (fileId) => {
-        api.file.deleteFile(fileId);
-    };
-
     getNextPage = () => {
         this.onFiltersChanged({
             page: this.state.filters.page + 1,
         });
     };
 
-    linkExpenseFile = (expenseId: string, fileId: string, expenseFile: ExpenseFile) =>
+    linkExpenseFile = (expenseId: string, fileId: string, expenseFile: components['schemas']['ExpenseFileBinding']) =>
         api.expense
             .postFile(expenseId, fileId, expenseFile)
             .then(() => {
@@ -387,7 +370,7 @@ class ExpensesPage extends Page<Props, State> {
         };
     };
 
-    onExpenseChanged = (expenseValue: Partial<Expense> & Pick<ExpenseBinding, 'vendorId'>) => {
+    onExpenseChanged = (expenseValue: ExpenseDraft & Pick<ExpenseBinding, 'vendorId'>) => {
         this.setState(({ expense }) => ({
             expense: {
                 ...expense,
@@ -435,11 +418,14 @@ class ExpensesPage extends Page<Props, State> {
     };
 
     onExpenseSave = (closeModal: boolean) => {
+        const { expense } = this.state;
+        if (!expense) return;
+
         this.setState({ isSavingExpense: true });
 
-        const saveMethod = this.state.expense.id ? api.expense.put : api.expense.post;
+        const saveMethod = expense.id ? api.expense.put : api.expense.post;
 
-        saveMethod(this.toExpenseBinding(this.state.expense))
+        saveMethod(this.toExpenseBinding(expense))
             .then(result => {
                 if (result === false) throw new Error('Expense update failed');
                 this.setState({ isModalOpen: !closeModal, isSavingExpense: false });
@@ -537,29 +523,29 @@ class ExpensesPage extends Page<Props, State> {
     onPhotosSelected = (files: File[]) => {
         api.expense.postExpenseFromFile(files[0])
             .then(() => this.props.toast('Success', 'Expense created from photo'))
-            .catch(response => this.props.toast('Failed', 'Expense template not recognized'));
-    }
+            .catch(() => this.props.toast('Failed', 'Expense template not recognized'));
+    };
 
     transformToChartData = (data) => {
         return data.map(month => {
             return Object.assign({
                 key: month.key
             },
-                ...month.value.map(type => {
-                    return {
-                        [type.key]: type.value
-                    };
-                })
+            ...month.value.map(type => {
+                return {
+                    [type.key]: type.value
+                };
+            })
             );
         });
     };
 
     onVendorChange = (vendorId: string) => {
         api.vendor.getPois(vendorId)
-            .then(vendorPois => this.setState({ vendorPois }));
+            .then(result => this.setState({ vendorPois: Array.isArray(result) ? result : result.items ?? [] }));
     };
 
-    toExpenseBinding = (e: Expense): ExpenseBinding & Pick<Expense, 'timestamp' | 'modified'> => {
+    toExpenseBinding = (e: ExpenseDraft): ExpenseSavePayload => {
         return {
             amount: e.amount,
             cardId: e.card?.id,

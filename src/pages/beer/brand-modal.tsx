@@ -5,14 +5,16 @@ import FontAwesome from 'react-fontawesome';
 import Select from 'components/select';
 import { components } from 'types/ivy-types';
 
-type BeerBrand = components['schemas']['BeerBrand'];
+import type { Country } from 'types/common';
+
+type BrandBinding = components['schemas']['BrandBinding'];
 
 interface Props {
-    countries: any,
+    countries: Country[],
     isOpen: boolean,
-    onChange(brandChanged: Partial<BeerBrand>): void,
-    onClose: any,
-    onSave: any,
+    onChange(brandChanged: Partial<BrandBinding>): void,
+    onClose: () => void,
+    onSave: () => void,
 }
 
 const BrandModal = ({ countries, isOpen, onClose, onChange, onSave }: Props) =>

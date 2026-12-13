@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, FormControl, Modal, FloatingLabel, FormGroup, FormLabel, Form } from 'react-bootstrap';
+import { Button, Modal, FloatingLabel, Form } from 'react-bootstrap';
 import FontAwesome from 'react-fontawesome';
 
 import { Select } from 'components';
@@ -17,7 +17,7 @@ interface Props {
     onSave(): void,
 }
 
-const NewLocationModal = ({ isOpen, location, types, onChange, onClose, onSave }: Props) =>
+const NewLocationModal = ({ isOpen, types, onChange, onClose, onSave }: Props) =>
     <Modal
         backdrop="static"
         show={isOpen}

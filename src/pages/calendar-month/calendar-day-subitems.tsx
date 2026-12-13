@@ -180,7 +180,7 @@ const CalendarDaySubitems = ({ cities, countries, events, externalEvents, flight
             }
             {movies.map(m =>
                 <ListGroup.Item key={m.imdbId}>
-                    <MdMovieCreation /> <a target="_blank" href={`https://imdb.com/title/${m.imdbId}`}>{m.title}</a>
+                    <MdMovieCreation /> <a target="_blank" href={`https://imdb.com/title/${m.imdbId}`} rel="noreferrer">{m.title}</a>
                 </ListGroup.Item>
             )}
             {todos.map(t =>

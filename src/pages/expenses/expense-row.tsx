@@ -21,16 +21,16 @@ interface Props {
 
 const renderPaymentTypeIcon = (type: PaymentType) => {
     switch (type?.id) {
-        case PaymentTypes.Cash:
-            return <FaMoneyBill title={type.name!} />;
-        case PaymentTypes.CreditCard:
-            return <FaCreditCard title={type.name!} />;
-        case PaymentTypes.CreditCardOnline:
-            return <FaShoppingCart title={type.name!} />;
-        case PaymentTypes.WireTransfer:
-            return <FaUniversity title={type.name!} />;
-        default:
-            return null;
+    case PaymentTypes.Cash:
+        return <FaMoneyBill title={type.name!} />;
+    case PaymentTypes.CreditCard:
+        return <FaCreditCard title={type.name!} />;
+    case PaymentTypes.CreditCardOnline:
+        return <FaShoppingCart title={type.name!} />;
+    case PaymentTypes.WireTransfer:
+        return <FaUniversity title={type.name!} />;
+    default:
+        return null;
     }
 };
 

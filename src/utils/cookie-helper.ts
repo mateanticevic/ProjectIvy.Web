@@ -1,4 +1,4 @@
-import { jwtDecode } from "jwt-decode";
+import { jwtDecode } from 'jwt-decode';
 import { Feature, Identity } from 'types/users';
 
 export const getCookieValue = (name: string) => (
@@ -13,7 +13,7 @@ export const getIdentity = () => {
         return {
             ...identity,
             pif: [Feature.Beer, Feature.Calls, Feature.Finance, Feature.Tracking, Feature.Movies, Feature.Travel, Feature.Cars]
-        }
+        };
     }
 
     return null;

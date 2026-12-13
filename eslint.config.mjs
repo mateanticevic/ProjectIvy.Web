@@ -20,7 +20,7 @@ export default defineConfig([
         languageOptions: {
             ecmaVersion: 2021,
             sourceType: 'module',
-            globals: globals.browser,
+            globals: { ...globals.browser, google: 'readonly' },
             parser: typescriptParser,
             parserOptions: {
                 ecmaFeatures: {
@@ -58,6 +58,7 @@ export default defineConfig([
                 'error',
                 'always',
             ],
+            '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
             'react/display-name': 0,
         },
     },

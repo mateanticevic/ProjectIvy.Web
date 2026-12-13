@@ -7,12 +7,13 @@ import Select from 'components/select';
 import { UploadedFile } from 'types/common';
 import { components } from 'types/ivy-types';
 
-type ExpenseFile = components['schemas']['ExpenseFile'];
+type ExpenseFileBinding = components['schemas']['ExpenseFileBinding'];
+type FileType = components['schemas']['FileType'];
 
 interface Props {
-    fileTypes: any;
+    fileTypes: FileType[];
     uploadedFile: UploadedFile;
-    linkFile: (fileId: string, expenseFile: ExpenseFile) => void;
+    linkFile: (fileId: string, expenseFile: ExpenseFileBinding) => void;
 }
 
 export const ExpenseFileUploadRow = ({ fileTypes, uploadedFile, linkFile }: Props) => {

@@ -46,9 +46,7 @@ class PoisPage extends React.Component {
                         <Card>
                             <Card.Header>Map</Card.Header>
                             <Card.Body className="padding-0 panel-large">
-                                <Map onClick={this.onMapClick}
-                                    map={map => this.map = map}
-                                    onDragEnd={this.onMapDragEnd}>
+                                <Map onClick={this.onMapClick}>
                                     {poiMarkers}
                                 </Map>
                             </Card.Body>
@@ -115,13 +113,6 @@ class PoisPage extends React.Component {
                 longitude: e.latLng.lng(),
             },
         });
-    };
-
-    onMapDragEnd = () => {
-        // let bounds = this.map.state.map.getBounds();
-
-        // let filters = { ...this.state.filters, x: { lat: bounds.f.b, lng: bounds.b.b }, y: { lat: bounds.f.f, lng: bounds.b.f } };
-        // this.setState({ filters: filters });
     };
 
     onModalClose = () => {

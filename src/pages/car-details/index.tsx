@@ -3,6 +3,7 @@ import React from 'react';
 import { Container, Card, Col, Row, Table, Badge, InputGroup, FormControl, Button, Form } from 'react-bootstrap';
 import { Link, useParams } from 'react-router-dom';
 
+import type { components } from 'types/ivy-types';
 import api from 'api/main';
 import { Car, CarModel, CarServiceInterval } from 'types/car';
 import { DistributionCard, SimpleScatterChart, ValueLabel } from 'components';
@@ -23,12 +24,12 @@ interface State {
     car: Car;
     fuelSumByYear?: CarFuelTotal[];
     kilometersByYear?: KeyValuePair<number>[];
-    logs: any;
+    logs: components['schemas']['CarLog'][];
     isLogSubmitting: boolean;
     isServiceModalOpen: boolean;
     logOdometer: string;
-    service: any;
-    serviceTypes: any;
+    service: components['schemas']['CarServiceBinding'];
+    serviceTypes: components['schemas']['CarServiceType'][];
     serviceIntervals: CarServiceInterval[];
 }
 
@@ -77,7 +78,7 @@ class CarDetailsPage extends React.Component<Props, State> {
                                     data={logs.map(x => {
                                         return {
                                             ...x,
-                                            timestamp: new Date(x.timestamp).getTime(),
+                                            timestamp: new Date(x.timestamp ?? NaN).getTime(),
                                         };
                                     })}
                                     unit='km'
@@ -139,7 +140,7 @@ class CarDetailsPage extends React.Component<Props, State> {
                                 <Table>
                                     <tbody>
                                         {car.services.map(service =>
-                                            <tr title={service.description}>
+                                            <tr key={service.id} title={service.description}>
                                                 <td>{moment(service.date).format('D MMMM YYYY')}</td>
                                                 <td>
                                                     <Badge variant="primary">{service.serviceType.name}</Badge>
@@ -158,7 +159,7 @@ class CarDetailsPage extends React.Component<Props, State> {
                                 <Table>
                                     <tbody>
                                         {car.serviceDue.map(serviceDue =>
-                                            <tr>
+                                            <tr key={serviceDue.serviceType.id}>
                                                 <td>
                                                     {serviceDue.dueBefore &&
                                                         `${moment(serviceDue.dueBefore).diff(moment(), 'days')} days`
@@ -188,7 +189,6 @@ class CarDetailsPage extends React.Component<Props, State> {
                 </Row>
                 <ServiceModal
                     isOpen={this.state.isServiceModalOpen}
-                    service={this.state.service}
                     types={this.state.serviceTypes}
                     onChange={this.onServiceChange}
                     onClose={() => this.setState({ isServiceModalOpen: false })}

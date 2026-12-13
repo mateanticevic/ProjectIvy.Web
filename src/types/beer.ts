@@ -3,6 +3,8 @@ import moment from 'moment';
 
 import { components } from 'types/ivy-types';
 
+export type BeerDraft = Omit<components['schemas']['BeerBinding'], 'abv'> & { abv?: string };
+
 type Consumation = components['schemas']['Consumation'];
 
 export interface BrandFilters {

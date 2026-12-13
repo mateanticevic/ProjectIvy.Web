@@ -1,5 +1,5 @@
-import { PolygonLayer } from "models/layers";
-import { components } from "types/ivy-types";
+import { PolygonLayer } from 'models/layers';
+import { components } from 'types/ivy-types';
 import colorTokens from 'styles/color-tokens.module.scss';
 
 type Route = components['schemas']['Route'];

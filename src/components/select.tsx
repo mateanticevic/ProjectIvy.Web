@@ -1,15 +1,19 @@
 import React from 'react';
 import FormControl from 'react-bootstrap/FormControl';
 
-import { SelectOption } from 'types/common';
+interface Option {
+    id?: string | null;
+    name?: string | null;
+    disabled?: boolean;
+}
 
 interface Props {
     defaultOptionId?: string;
     defaultOptionValue?: string;
     hideDefaultOption?: boolean;
-    options: SelectOption[];
-    defaultSelected?: string;
-    selected?: string;
+    options: (Option | string)[];
+    defaultSelected?: string | null;
+    selected?: string | string[] | null;
     onBlur?: () => void;
     onChange: (id: string) => void;
 }
@@ -19,16 +23,17 @@ const Select = ({ defaultSelected, options, defaultOptionId, defaultOptionValue,
     defaultOptionId = defaultOptionId ?? undefined;
     defaultOptionValue = defaultOptionValue ? defaultOptionValue : 'Any';
 
-    const t = options && options[0] && options[0].id ? options : options.map((item) => ({ id: item, name: item }));
-
-    const optionItems = t.map(option => <option key={option.id} value={option.id} disabled={!!option.disabled}>{option.name}</option>);
+    const optionItems = options.map(item => {
+        const option = typeof item === 'string' ? { id: item, name: item } : item;
+        return <option key={option.id} value={option.id ?? undefined} disabled={!!option.disabled}>{option.name}</option>;
+    });
 
     return (
         <FormControl
             as="select"
-            defaultValue={defaultSelected}
+            defaultValue={defaultSelected ?? undefined}
             placeholder="select"
-            value={selected}
+            value={selected ?? undefined}
             onBlur={onBlur}
             onChange={(e) => onChange((e.target as HTMLInputElement).value)}
         >

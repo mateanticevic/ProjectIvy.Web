@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, Col, Container, Form, FormGroup, FormLabel, Row, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import { BiRectangle } from 'react-icons/bi';
-import { InfoWindow, Marker, Polyline, MarkerClusterer, MarkerF } from '@react-google-maps/api';
+import { InfoWindow, Marker, Polyline } from '@react-google-maps/api';
 import { MdDelete, MdLocationOn, MdToday } from 'react-icons/md';
 import { FaPlus, FaRegCalendarAlt } from 'react-icons/fa';
 import { Ri24HoursFill, RiDragMove2Fill } from 'react-icons/ri';
@@ -30,7 +30,7 @@ import { locationLoader, routeLoader } from 'utils/select-loaders';
 import { FaLocationCrosshairs } from 'react-icons/fa6';
 import NewLocationModal from './new-location-modal';
 import { CgDetailsMore } from 'react-icons/cg';
-import { DateMode, LastNDays, PolygonProps, lastNDaysMapping, lastNDaysOptions, nextPolylineColor } from './constants';
+import { DateMode, LastNDays, PolygonProps, RoutePoints, lastNDaysMapping, lastNDaysOptions, nextPolylineColor } from './constants';
 import GeohashCard from './geohash-card';
 import GeohashSpinner from './geohash-spinner';
 import ViewportGeohashes, { GeohashViewport } from './viewport-geohashes';
@@ -296,21 +296,6 @@ class TrackingPage extends Page<unknown, State> {
                                                 onClick={this.onGeohashSegmentClick}
                                             />
                                         }
-                                        <MarkerClusterer>
-                                            {clusterer => {
-                                                <>
-                                                    {layers.filter(layer => layer instanceof PolygonLayer).map(layer => layer as PolygonLayer).filter(layer => layer.renderAsPoints).map(layer =>
-                                                        layer.path.map(point =>
-                                                            <MarkerF
-                                                                key={_.uniqueId()}
-                                                                icon="https://img.icons8.com/material-outlined/24/000000/filled-circle--v1.png"
-                                                                position={point}
-                                                            />
-                                                        )
-                                                    )}
-                                                </>
-                                            }}
-                                        </MarkerClusterer>
                                         {this.state.routePoints.map(routePoints =>
                                             <Polyline
                                                 key={routePoints.route.id}
@@ -610,8 +595,8 @@ class TrackingPage extends Page<unknown, State> {
             }
         }
 
-        if (mapMode === MapMode.Drop) {
-            const layer = new PointLayer(event.latLng);
+        if (mapMode === MapMode.Drop && event.latLng) {
+            const layer = new TrackingLayer({ latitude: event.latLng.lat(), longitude: event.latLng.lng() });
             this.setState({
                 layers: [
                     ...this.state.layers,

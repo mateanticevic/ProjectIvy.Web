@@ -11,7 +11,7 @@ import api from 'api/main';
 import { Map, ValueLabel } from 'components';
 import { StayItem } from 'components/stay-item';
 import ExpensePanel from '../expenses/expense-panel';
-import { Ride, RideBinding } from 'types/ride';
+import { Ride } from 'types/ride';
 import Timeline from './timeline';
 import { getStayTimeline } from './stay-timeline';
 import StayModal from '../trips/stay-modal';
@@ -32,7 +32,7 @@ const TripDetailsPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const user = useContext(UserContext) as User;
     const [map, setMap] = useState<google.maps.Map>();
-    const reactSelectStyles = getReactSelectStyles(isDarkTheme());
+    const reactSelectStyles = getReactSelectStyles<{ value: string; label: string }, false>(isDarkTheme());
 
     const [beerSum, setBeerSum] = useState<number>(0);
     const [isExpenseSelectOpen, setIsExpenseSelectOpen] = useState(false);
@@ -41,16 +41,11 @@ const TripDetailsPage: React.FC = () => {
         pageSize: 10,
     });
     const [flights, setFlights] = useState<Flight[]>([]);
-    const [isRideModalOpen, setIsRideModalOpen] = useState<boolean>(true);
     const [isStayModalOpen, setIsStayModalOpen] = useState<boolean>(false);
-    const [ride, setRide] = useState<RideBinding>({
-        typeId: 'car'
-    });
     const [rides, setRides] = useState<Ride[]>([]);
     const [selectedStay, setSelectedStay] = useState<Stay | null>(null);
     const [isStaySaving, setIsStaySaving] = useState(false);
     const [staySaveError, setStaySaveError] = useState<string | null>(null);
-    const [stays, setStays] = useState<Stay[]>([]);
     const [trip, setTrip] = useState<Trip>({
         cities: [],
         countries: [],
@@ -99,17 +94,6 @@ const TripDetailsPage: React.FC = () => {
             ...expenseFilters,
             page,
         });
-    };
-
-    const onRideChange = (changed: Partial<RideBinding>) => {
-        setRide({
-            ...ride,
-            ...changed,
-        });
-    };
-
-    const onRideSave = () => {
-        api.ride.post(ride);
     };
 
     const onUnlink = (expenseId: string) => {
@@ -259,11 +243,11 @@ const TripDetailsPage: React.FC = () => {
                         </Card.Body>
                     </Card>
                     {trip.cities?.map(city =>
-                        <Badge onClick={() => deleteCity(city.id)}>{city.name}</Badge>
+                        <Badge key={city.id} onClick={() => city.id && deleteCity(city.id)}>{city.name}</Badge>
                     )}
-                    <AsyncSelect
+                    <AsyncSelect<{ value: string; label: string }>
                         loadOptions={cityLoader}
-                        onChange={(city: any) => addCity(city.value)}
+                        onChange={city => city && addCity(city.value)}
                         defaultOptions
                         styles={reactSelectStyles}
                     />
@@ -290,10 +274,10 @@ const TripDetailsPage: React.FC = () => {
                                 <Collapse in={isExpenseSelectOpen}>
                                     <div id="trip-expense-select">
                                         <div className="pt-2">
-                                            <AsyncSelect
+                                            <AsyncSelect<{ value: string; label: string }>
                                                 aria-label="Expense to link to trip"
                                                 loadOptions={expenseLoader}
-                                                onChange={(expense: any) => addExpense(expense.value)}
+                                                onChange={expense => expense && addExpense(expense.value)}
                                                 defaultOptions
                                                 styles={reactSelectStyles}
                                             />

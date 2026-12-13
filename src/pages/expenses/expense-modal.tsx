@@ -3,36 +3,17 @@ import { Modal } from 'react-bootstrap';
 import FontAwesome from 'react-fontawesome';
 
 import ButtonWithSpinner from 'components/button-with-spinner';
-import ExpenseForm from './expense-form';
-import { components } from 'types/ivy-types';
-import { SelectOption } from 'types/common';
+import ExpenseForm, { ExpenseFormProps } from './expense-form';
 
-type Expense = components['schemas']['Expense'];
-type FileType = components['schemas']['FileType'];
-
-interface Props {
-    cards: SelectOption[],
-    currencies: SelectOption[],
-    descriptionSuggestions: string[],
-    expense: Expense,
-    files: any,
-    fileTypes: FileType[],
-    isOpen: boolean,
-    isSaving: boolean,
-    paymentTypes: SelectOption[],
-    types: any,
-    uploadFiles: any,
-    vendorPois: any,
-    deleteFile: () => void,
-    onChange: () => void,
-    onExpenseAdd: () => void,
-    onClose: () => void,
-    onVendorChanged: () => void,
-    linkFile: (id: string, fileId: string, file: any) => void,
-    uploadFile: () => void,
+interface Props extends Omit<ExpenseFormProps, 'linkFile'> {
+    isOpen: boolean;
+    isSaving: boolean;
+    onExpenseAdd: (closeModal: boolean) => void;
+    onClose: () => void;
+    linkFile: (id: string, ...args: Parameters<ExpenseFormProps['linkFile']>) => void;
 }
 
-const ExpenseModal = ({ cards, currencies, expense, descriptionSuggestions, files, fileTypes, isOpen, isSaving, types, paymentTypes, uploadFiles, vendorPois, deleteFile, linkFile, onExpenseAdd, onChange, onClose, onVendorChanged, uploadFile }: Props) => {
+const ExpenseModal = ({ cards, currencies, expense, descriptionSuggestions, files, fileTypes, isOpen, isSaving, types, paymentTypes, vendorPois, linkFile, onExpenseAdd, onChange, onClose, uploadFile }: Props) => {
     const header = expense.id ? `Expense #${expense.id}` : 'New expense';
 
     return (
@@ -49,7 +30,6 @@ const ExpenseModal = ({ cards, currencies, expense, descriptionSuggestions, file
                 <ExpenseForm
                     cards={cards}
                     currencies={currencies}
-                    deleteFile={deleteFile}
                     descriptionSuggestions={descriptionSuggestions}
                     expense={expense}
                     fileTypes={fileTypes}
@@ -57,9 +37,7 @@ const ExpenseModal = ({ cards, currencies, expense, descriptionSuggestions, file
                     linkFile={(fileId, expenseFile) => linkFile(expense.id!, fileId, expenseFile)}
                     paymentTypes={paymentTypes}
                     types={types}
-                    uploadFiles={uploadFiles}
                     vendorPois={vendorPois}
-                    onVendorChanged={onVendorChanged}
                     onChange={onChange}
                     uploadFile={uploadFile}
                 />

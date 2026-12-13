@@ -10,6 +10,7 @@ import { RiPlayListAddLine } from 'react-icons/ri';
 import TripModal from './trip-modal';
 import StayModal from './stay-modal';
 import YearTrips from './year-trips';
+import type { DistributionDatum } from 'components/distribution-card';
 import api from 'api/main';
 import { CountryListVisited, TripFilters } from 'types/trips';
 import { DateFormElement, DistributionCard, FlagIcon, SmartScroll } from 'components';
@@ -34,8 +35,8 @@ interface GeohashCoverage {
 
 interface State {
     countries: [];
-    countriesVisited: [];
-    daysByYear: any;
+    countriesVisited: components['schemas']['Country'][];
+    daysByYear: DistributionDatum[];
     filters: TripFilters;
     geohashCoverage: GeohashCoverage[] | null;
     isModalOpen: boolean;
@@ -127,8 +128,9 @@ class TripsPage extends Page<unknown, State> {
                             <Card.Body>
                                 <div className="panel-countries">
                                     {countriesVisited.map((country, index) => <FlagIcon
-                                        code={country.id}
-                                        country={country.name}
+                                        key={country.id}
+                                        code={country.id ?? ''}
+                                        country={country.name ?? ''}
                                         className="country-flag"
                                         title={`#${index + 1} ${country.name}`}
                                     />)}

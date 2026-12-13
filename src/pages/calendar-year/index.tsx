@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from "react";
-import { Card, Container, Form, ToggleButton, ToggleButtonGroup } from "react-bootstrap";
-import { useParams } from "react-router-dom";
-import moment from "moment";
+import React, { useEffect, useState } from 'react';
+import { Card, Container, Form, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
+import moment from 'moment';
 
-import { CalendarMonth } from "./calendar-month";
-import api from "api/main";
-import AsyncSelect from "react-select/async";
-import { cityLoader, locationLoader } from "utils/select-loaders";
-import { useReactSelectStyles } from "utils/react-select-dark-theme";
-import { CalendarDateBinary, CalendarDateFlag, CalendarDateIntensity, CalendarDateStyle, CalendarDateText, CalendarDateValue, CalendarMode } from "./constants";
-import { workDayTypeToStyle } from "./mappers";
-import { WorkDayLegend } from "./work-day-legend";
-import { IoMdArrowDropleft, IoMdArrowDropright } from "react-icons/io";
-import TrackingModal from "widgets/tracking-modal";
+import { CalendarMonth } from './calendar-month';
+import api from 'api/main';
+import AsyncSelect from 'react-select/async';
+import { cityLoader, locationLoader } from 'utils/select-loaders';
+import { useReactSelectStyles } from 'utils/react-select-dark-theme';
+import { CalendarDateBinary, CalendarDateFlag, CalendarDateIntensity, CalendarDateStyle, CalendarDateText, CalendarDateValue, CalendarMode } from './constants';
+import { workDayTypeToStyle } from './mappers';
+import { WorkDayLegend } from './work-day-legend';
+import { IoMdArrowDropleft, IoMdArrowDropright } from 'react-icons/io';
+import TrackingModal from 'widgets/tracking-modal';
 
 export const CalendarYearPage = () => {
 
@@ -236,7 +236,7 @@ export const CalendarYearPage = () => {
     const onShowTrackings = (date: string) => {
         setTrackingDate(date);
         setIsMapModalOpen(true);
-    }
+    };
 
     useEffect(() => {
         load();
@@ -341,4 +341,4 @@ export const CalendarYearPage = () => {
             />
         </Container>
     );
-}
+};

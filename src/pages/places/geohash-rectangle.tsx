@@ -16,7 +16,7 @@ export const GeohashRectangle = ({ geohash, options, onClick }: Props) => {
             key={geohash}
             options={options}
             bounds={{ north: rectangle[2], south: rectangle[0], east: rectangle[3], west: rectangle[1] }}
-            onClick={e => onClick(geohash)}
+            onClick={() => onClick(geohash)}
         />
     );
-}
+};

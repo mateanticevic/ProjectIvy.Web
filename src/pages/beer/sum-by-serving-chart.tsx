@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pie, PieChart, ResponsiveContainer } from 'recharts';
+import { Pie, PieChart, PieLabelRenderProps, ResponsiveContainer } from 'recharts';
 
 interface DataPoint {
     name: string;
@@ -13,10 +13,11 @@ interface Props {
 export const SumByServingChart = ({ data }: Props) => {
     const RADIAN = Math.PI / 180;
 
-    const renderCustomizedLabel = (props: any) => {
+    /* eslint-disable react/prop-types -- Recharts types this chart label callback. */
+    const renderCustomizedLabel = (props: PieLabelRenderProps) => {
         const { cx, cy, midAngle, innerRadius, outerRadius, payload } = props;
 
-        if (!payload) {
+        if (!payload || midAngle === undefined) {
             return null;
         }
 
@@ -32,6 +33,7 @@ export const SumByServingChart = ({ data }: Props) => {
             </text>
         );
     };
+    /* eslint-enable react/prop-types */
 
     return (
         <ResponsiveContainer height={300}>

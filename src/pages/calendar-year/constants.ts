@@ -1,14 +1,14 @@
-import { Moment } from "moment";
+import { Moment } from 'moment';
 
 export enum CalendarMode {
-    Beer = "beer",
-    Birthdays = "birthdays",
-    Cities = "cities",
-    Countries = "countries",
-    Trips = "trips",
-    Locations = "locations",
-    WorkDays = "workdays",
-    Expenses = "expenses"
+    Beer = 'beer',
+    Birthdays = 'birthdays',
+    Cities = 'cities',
+    Countries = 'countries',
+    Trips = 'trips',
+    Locations = 'locations',
+    WorkDays = 'workdays',
+    Expenses = 'expenses'
 }
 
 export type CalendarDate = {
@@ -53,7 +53,7 @@ export interface CalendarDateIntensity extends CalendarDate {
 
 export const isCalendarDateIntensity = (date: CalendarDate): date is CalendarDateIntensity => {
     return 'intensity' in date;
-}
+};
 
 export interface CalendarDateText extends CalendarDate {
     label: string;
@@ -62,4 +62,4 @@ export interface CalendarDateText extends CalendarDate {
 
 export const isCalendarDateText = (date: CalendarDate): date is CalendarDateText => {
     return 'label' in date && 'description' in date;
-}
+};

@@ -62,7 +62,7 @@ const DashboardPage: React.FC = () => {
                 from: moment().date(1).format('YYYY-MM-DD'),
             };
 
-            const allCalls: Promise<any>[] = [];
+            const allCalls: Promise<unknown>[] = [];
 
             allCalls.push(api.consumation.get(lastFiveFilters).then(consumations => setConsumations(consumations.items)));
             allCalls.push(api.movie.get(lastFiveFilters).then(movies => setMovies(movies.items)));

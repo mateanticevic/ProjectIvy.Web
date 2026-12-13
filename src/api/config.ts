@@ -25,7 +25,10 @@ function handleResponse(response) {
     }
 }
 
-function apiPath(resource: string, parameters?: any) {
+type FetchOptions = NonNullable<Parameters<typeof fetch>[1]>;
+type QueryParameters = object | string | null;
+
+function apiPath(resource: string, parameters?: QueryParameters) {
     let url = getBaseApiPath() + resource;
     if (parameters) {
         // url = url + urlHelper.jsonToQueryString(parameters);
@@ -46,11 +49,11 @@ function fetchWithTimeout(url, options, timeout: number) {
 
 const getBaseApiPath = () => `${import.meta.env.VITE_API_URL}/`;
 
-export function get(resource: string, parameters?: any, timeout?: number) {
+export function get(resource: string, parameters?: QueryParameters, timeout?: number) {
 
     const headers = new Headers();
 
-    const init: RequestInit = {
+    const init: FetchOptions = {
         cache: 'default',
         credentials: 'include',
         headers,
@@ -61,11 +64,11 @@ export function get(resource: string, parameters?: any, timeout?: number) {
     return fetchWithTimeout(apiPath(resource, parameters), init, timeout ?? 60000).then(handleResponse);
 }
 
-export function del(resource: string, parameters?: any) {
+export function del(resource: string, parameters?: QueryParameters) {
 
     const headers = new Headers();
 
-    const init: RequestInit = {
+    const init: FetchOptions = {
         credentials: 'include',
         headers,
         method: httpMethod.DELETE,
@@ -80,7 +83,7 @@ export function patch(resource: string, json?: object, parameters?: string) {
     const headers = new Headers();
     headers.append(httpHeader.CONTENT_TYPE, httpContentType.JSON);
 
-    const init: RequestInit = {
+    const init: FetchOptions = {
         body: JSON.stringify(json),
         cache: 'default',
         credentials: 'include',
@@ -97,7 +100,7 @@ export function post(resource: string, json?: object, parameters?: string | obje
     const headers = new Headers();
     headers.append(httpHeader.CONTENT_TYPE, httpContentType.JSON);
 
-    const init: RequestInit = {
+    const init: FetchOptions = {
         body: JSON.stringify(json),
         cache: 'default',
         credentials: 'include',
@@ -114,7 +117,7 @@ export function postFile(resource: string, file: File, parameters?: object) {
     const headers = new Headers();
     headers.append(httpHeader.CONTENT_TYPE, file.type);
 
-    const init: RequestInit = {
+    const init: FetchOptions = {
         body: file,
         cache: 'default',
         credentials: 'include',
@@ -131,7 +134,7 @@ export function put(resource: string, json: object) {
     const headers = new Headers();
     headers.append(httpHeader.CONTENT_TYPE, httpContentType.JSON);
 
-    const init: RequestInit = {
+    const init: FetchOptions = {
         body: JSON.stringify(json),
         cache: 'default',
         credentials: 'include',

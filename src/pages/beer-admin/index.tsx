@@ -3,8 +3,8 @@ import { Container, Card, Table, ToggleButtonGroup, ToggleButton, InputGroup, Fo
 
 import { Page } from 'pages/page';
 import api from 'api/main';
-import { BrandFilters } from 'types/beer';
-import { Country } from 'types/common';
+import { BeerDraft, BrandFilters } from 'types/beer';
+import { Country, PagedList } from 'types/common';
 import { Select, Pagination } from 'components';
 import { components } from 'types/ivy-types';
 
@@ -12,9 +12,15 @@ type Beer = components['schemas']['Beer'];
 type BeerBrand = components['schemas']['BeerBrand'];
 type BeerStyle = components['schemas']['BeerStyle'];
 
+interface BeerFilters {
+    page: number;
+    pages?: number;
+    pageSize: number;
+}
+
 interface State {
-    beerFilters: any;
-    beers: any;
+    beerFilters: BeerFilters;
+    beers: PagedList<Beer>;
     brands: BeerBrand[];
     brandFilters: BrandFilters;
     countries: Country[];
@@ -50,17 +56,17 @@ class BeerAdminPage extends Page<unknown, State> {
             .then(styles => this.setState({ styles }));
     }
 
-    onBeerChange(beer: Beer, update: Partial<Beer>) {
+    onBeerChange(beer: Beer, update: BeerDraft) {
         const updated = {
             ...beer,
             ...update,
         };
         api.beer
-            .putBeer(beer.id, updated)
+            .putBeer(beer.id!, updated)
             .then();
     }
 
-    onBeerFiltersChange(filter?: any) {
+    onBeerFiltersChange(filter?: Partial<BeerFilters>) {
         const beerFilters = {
             ...this.state.beerFilters,
             ...filter,
@@ -72,13 +78,13 @@ class BeerAdminPage extends Page<unknown, State> {
             .then(beers => this.setState({ beers }));
     }
 
-    onBrandChange(brand: Brand, update: Partial<Brand>) {
+    onBrandChange(brand: BeerBrand, update: components['schemas']['BrandBinding']) {
         const updated = {
             ...brand,
             ...update,
         };
         api.beer
-            .putBrand(brand.id, updated)
+            .putBrand(brand.id!, updated)
             .then();
     }
 
@@ -107,7 +113,7 @@ class BeerAdminPage extends Page<unknown, State> {
                                     <td>
                                         <FormControl
                                             type="text"
-                                            defaultValue={brand.name}
+                                            defaultValue={brand.name ?? undefined}
                                             onChange={x => this.onBrandChange(brand, { name: x.target.value })}
                                         />
                                     </td>
@@ -146,7 +152,7 @@ class BeerAdminPage extends Page<unknown, State> {
                                     <td>
                                         <FormControl
                                             type="text"
-                                            defaultValue={beer.name}
+                                            defaultValue={beer.name ?? undefined}
                                             onChange={x => this.onBeerChange(beer, { name: x.target.value })}
                                         />
                                     </td>
@@ -172,7 +178,7 @@ class BeerAdminPage extends Page<unknown, State> {
                         </Table>
                         <Pagination
                             page={beerFilters.page}
-                            pages={beerFilters.pages}
+                            pages={beerFilters.pages ?? 0}
                             onPageChange={page => this.onBeerFiltersChange({ page })}
                         />
                     </Card.Body>

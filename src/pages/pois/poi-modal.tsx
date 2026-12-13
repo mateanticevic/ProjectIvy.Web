@@ -2,18 +2,25 @@ import React from 'react';
 import { Button, Col, FormLabel, FormControl, FormGroup, Modal, Row } from 'react-bootstrap';
 
 import Select from 'components/select';
-import { Poi } from 'types/pois';
+import type { components } from 'types/ivy-types';
+
+type Poi = components['schemas']['Poi'];
+type PoiDraft = Pick<Poi, 'name' | 'address'> & {
+    latitude?: number | string;
+    longitude?: number | string;
+    poiCategoryId?: string;
+};
 
 interface Props {
     isOpen: boolean;
-    categories: any[];
+    categories: components['schemas']['PoiCategory'][];
     onClose: () => void;
-    onPoiChange: (poi: any) => void;
+    onPoiChange: (poi: PoiDraft) => void;
     onSave: () => void;
-    poi: Poi;
+    poi: PoiDraft;
 }
 
-const PoiModal: React.SFC<Props> = ({ categories, isOpen, onClose, onPoiChange, onSave, poi }) => {
+const PoiModal: React.FC<Props> = ({ categories, isOpen, onClose, onPoiChange, onSave, poi }) => {
 
     return (
         <Modal show={isOpen} onHide={onClose}>
@@ -25,7 +32,7 @@ const PoiModal: React.SFC<Props> = ({ categories, isOpen, onClose, onPoiChange, 
                     <Col lg={6}>
                         <FormGroup>
                             <FormLabel>Name</FormLabel>
-                            <FormControl value={poi.name} type="text" onChange={(x) => onPoiChange({ name: (x.target as HTMLInputElement).value })} />
+                            <FormControl value={poi.name ?? undefined} type="text" onChange={(x) => onPoiChange({ name: (x.target as HTMLInputElement).value })} />
                         </FormGroup>
                     </Col>
                     <Col lg={6}>
@@ -53,7 +60,7 @@ const PoiModal: React.SFC<Props> = ({ categories, isOpen, onClose, onPoiChange, 
                     <Col lg={12}>
                         <FormGroup>
                             <FormLabel>Address</FormLabel>
-                            <FormControl value={poi.address} type="text" onChange={(x) => onPoiChange({ address: (x.target as HTMLInputElement).value })} />
+                            <FormControl value={poi.address ?? undefined} type="text" onChange={(x) => onPoiChange({ address: (x.target as HTMLInputElement).value })} />
                         </FormGroup>
                     </Col>
                 </Row>

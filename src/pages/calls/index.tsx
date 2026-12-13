@@ -104,7 +104,7 @@ export default class CallsPage extends Page<unknown, State> {
     };
 
     renderCalls = () => {
-        return this.state.calls.items.map(call => (<tr>
+        return this.state.calls.items.map(call => (<tr key={call.id}>
             <td>{moment(call.timestamp).format('Do MMMM YYYY HH:mm:ss')}</td>
             <td>{call.person ? `${call.person.firstName} ${call.person.lastName}` : call.number}</td>
             <td><a href={`/api/file/${call.file.id}`}>{formatHelper.time(call.duration)}</a></td>

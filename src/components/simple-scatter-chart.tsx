@@ -2,7 +2,7 @@ import moment from 'moment';
 import React from 'react';
 import { ScatterChart, Scatter, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-export const SimpleScatterChart = ({ data, unit }) =>
+export const SimpleScatterChart = ({ data, unit }: { data: { timestamp: number; odometer?: number | null }[]; unit?: string }) =>
     <ResponsiveContainer width='95%' height={400} >
         <ScatterChart>
             <XAxis

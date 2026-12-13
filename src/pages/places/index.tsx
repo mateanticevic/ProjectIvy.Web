@@ -37,7 +37,7 @@ interface State {
     visitedGeohashes: string[];
 }
 
-class PlacesPage extends Page<{}, State> {
+class PlacesPage extends Page<unknown, State> {
     map?: google.maps.Map;
     reactSelectStyles = getReactSelectStyles(isDarkTheme());
 
@@ -60,7 +60,7 @@ class PlacesPage extends Page<{}, State> {
             precision,
             selected: [],
         });
-    }
+    };
 
     clearAll = () => {
         this.setState({
@@ -70,7 +70,7 @@ class PlacesPage extends Page<{}, State> {
             selectedForDeletion: [],
             visitedGeohashes: [],
         });
-    }
+    };
 
     onDisplayModeChange = async (mode: DisplayMode) => {
         if ((mode === DisplayMode.Visited || mode === DisplayMode.OnlyVisited) && this.state.itemId) {
@@ -84,13 +84,13 @@ class PlacesPage extends Page<{}, State> {
         } else {
             this.setState({ displayMode: mode, visitedGeohashes: [] });
         }
-    }
+    };
 
     onDeleteGeohash = async () => {
         if (!this.state.itemId) return;
 
         apis[this.state.itemType].deleteGeohashes(this.state.itemId, { ids: this.state.selected });
-    }
+    };
 
     onGeohashClick = (geohash: string) => {
         if (this.state.selected.includes(geohash)) {
@@ -98,7 +98,7 @@ class PlacesPage extends Page<{}, State> {
         } else {
             this.setState({ selected: [...this.state.selected, geohash] });
         }
-    }
+    };
 
     onItemGeohashClick = (geohash: string) => {
         if (this.state.selectType === SelectType.Select) {
@@ -117,7 +117,7 @@ class PlacesPage extends Page<{}, State> {
                 ],
             });
         }
-    }
+    };
 
     onItemSelected = async (itemId: string) => {
         const itemGeohashes = await apis[this.state.itemType].getGeohashes(itemId);
@@ -134,7 +134,7 @@ class PlacesPage extends Page<{}, State> {
         if (itemGeohashes.length > 0) {
             this.setMapBounds(itemGeohashes);
         }
-    }
+    };
 
     onMapClick = (event: google.maps.MapMouseEvent | google.maps.IconMouseEvent) => {
         const g = geohash.encode(event.latLng?.lat() || 0, event.latLng?.lng() || 0, this.state.precision);
@@ -146,7 +146,7 @@ class PlacesPage extends Page<{}, State> {
                 ...children.filter(x => !this.state.itemGeohashes.includes(x)),
             ]
         });
-    }
+    };
 
     onSelectedForDeletionGeohashClicked = (geohash: string) => {
         this.setState({
@@ -156,7 +156,7 @@ class PlacesPage extends Page<{}, State> {
             ],
             selectedForDeletion: this.state.selectedForDeletion.filter(x => x !== geohash),
         });
-    }
+    };
 
     save = async () => {
         if (!this.state.itemId) return;
@@ -182,7 +182,7 @@ class PlacesPage extends Page<{}, State> {
             selected: [],
             selectedForDeletion: [],
         });
-    }
+    };
 
     setMapBounds = (geohashes: string[]) => {
         const bounds = new google.maps.LatLngBounds();
@@ -193,7 +193,7 @@ class PlacesPage extends Page<{}, State> {
             bounds.extend(new google.maps.LatLng(box[2], box[3]));
         });
         this.map?.fitBounds(bounds);
-    }
+    };
 
     render() {
         const { displayMode, itemGeohashes, geohashes, itemType, isSaving, selectedForDeletion } = this.state;
@@ -316,6 +316,7 @@ class PlacesPage extends Page<{}, State> {
                                     })}
                                     {selectedForDeletion.map(g =>
                                         <GeohashRectangle
+                                            key={g}
                                             geohash={g}
                                             options={deleteRectangleOptions}
                                             onClick={this.onSelectedForDeletionGeohashClicked}

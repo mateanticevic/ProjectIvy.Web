@@ -2,12 +2,12 @@ import React from 'react';
 import { GoogleMap, useJsApiLoader } from '@react-google-maps/api';
 
 interface Props {
-    children?: any[];
-    defaultCenter?: any;
+    children?: React.ReactNode;
+    defaultCenter?: google.maps.LatLng | { lat?: number; lng?: number };
     defaultZoom?: number;
-    refSet?: any;
+    refSet?: (map: google.maps.Map) => void;
     onClick?(event: google.maps.MapMouseEvent | google.maps.IconMouseEvent): void;
-    onDragEnd?: any;
+    onDragEnd?: () => void;
     onIdle?(): void;
     onBoundsChanged?(): void;
     onLoad?: (map: google.maps.Map) => void;
@@ -21,7 +21,7 @@ const isDarkTheme = (): boolean => {
 const Map = ({ onBoundsChanged, onIdle, onDragEnd, onClick, onZoomChanged, defaultZoom, defaultCenter, children, onLoad: childrenOnload }: Props) => {
     const { isLoaded } = useJsApiLoader({
         id: 'google-map-script',
-        googleMapsApiKey: "AIzaSyC2Xp07hffemgAHYenBMKxeAeJ017nIbbk"
+        googleMapsApiKey: 'AIzaSyC2Xp07hffemgAHYenBMKxeAeJ017nIbbk'
     });
 
     const containerStyle = {
@@ -29,8 +29,8 @@ const Map = ({ onBoundsChanged, onIdle, onDragEnd, onClick, onZoomChanged, defau
         height: '100%'
     };
 
-    const [map, setMap] = React.useState(null);
-    const [isDark, setIsDark] = React.useState(isDarkTheme());
+    const [, setMap] = React.useState<google.maps.Map | null>(null);
+    const [, setIsDark] = React.useState(isDarkTheme());
 
     React.useEffect(() => {
         const observer = new MutationObserver(() => {
@@ -47,11 +47,11 @@ const Map = ({ onBoundsChanged, onIdle, onDragEnd, onClick, onZoomChanged, defau
 
     const onLoad = React.useCallback((map: google.maps.Map) => {
         childrenOnload?.(map);
-        map.setCenter(defaultCenter ?? new google.maps.LatLng(0, 0));
+        map.setCenter((defaultCenter as google.maps.LatLng | google.maps.LatLngLiteral | undefined) ?? new google.maps.LatLng(0, 0));
         setMap(map);
     }, []);
 
-    const onUnmount = React.useCallback(function callback(map) {
+    const onUnmount = React.useCallback(function callback() {
         setMap(null);
     }, []);
 

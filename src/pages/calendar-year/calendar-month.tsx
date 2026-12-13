@@ -28,6 +28,7 @@ export const CalendarMonth = ({ dates, isLoading, month, selectedDay, showDate, 
                 <div className="calendar-month-day-container">
                     {dates && dates.reverse().map(date =>
                         <CalendarMonthDayItem
+                            key={date.date.format('YYYY-MM-DD')}
                             date={date}
                             showDate={showDate}
                             isLoading={isLoading}

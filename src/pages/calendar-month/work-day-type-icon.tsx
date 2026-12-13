@@ -46,4 +46,4 @@ export const WorkDayTypeIcon = ({ id }: Props) => {
     }
 
     return <MdBusinessCenter />;
-}
+};

@@ -8,7 +8,7 @@ interface DropzoneButtonProps {
     onSelected: (files: File[]) => void;
 }
 
-const DropzoneButton = ({ title, onSelected }) => {
+const DropzoneButton = ({ title, onSelected }: DropzoneButtonProps) => {
     const { getRootProps, getInputProps } = useDropzone({ onDrop: onSelected, getFilesFromEvent });
 
     return (

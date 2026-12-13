@@ -5,6 +5,7 @@ import 'rc-slider/assets/index.css';
 import { FaImdb } from 'react-icons/fa';
 import { SiPlex } from 'react-icons/si';
 
+import type { DistributionDatum } from 'components/distribution-card';
 import api from 'api/main';
 import { DistributionCard, Pagination } from 'components';
 import { MovieGroupBy } from 'consts/groupings';
@@ -46,7 +47,7 @@ const maps = {
 
 const MoviesPage: React.FC = () => {
     const [countByDay, setCountByDay] = useState<KeyValuePair<number>[]>([]);
-    const [countChartData, setCountChartData] = useState<any>([]);
+    const [countChartData, setCountChartData] = useState<DistributionDatum[]>([]);
     const [filters, setFilters] = useState<MovieFilters>({
         page: 1,
         pageSize: 10,
@@ -100,7 +101,6 @@ const MoviesPage: React.FC = () => {
 
     useEffect(() => {
         onFiltersChanged();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (

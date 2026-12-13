@@ -7,7 +7,7 @@ import { FaCar, FaPlaneDeparture } from 'react-icons/fa';
 
 import { Ride } from 'types/ride';
 import { components } from 'types/ivy-types';
-import { Timeline as TimelineComponent, TimelineOrientation } from 'components/timeline';
+import { Timeline as TimelineComponent } from 'components/timeline';
 
 type Flight = components['schemas']['Flight'];
 
@@ -80,22 +80,22 @@ const TripTimeline = ({ from, to, flights, rides }: Props) => {
         });
     });
 
-    const renderItem = (item: { value: Date | number; label?: string; data?: TimelineItemData }, index: number) => {
+    const renderItem = (item: { value: Date | number; label?: string; data?: TimelineItemData }) => {
         if (!item.data) return null;
 
         switch (item.data.type) {
-            case 'start':
-                return <div className="timeline-icon"><GrPlay /></div>;
-            case 'end':
-                return <div className="timeline-icon"><GiFinishLine /></div>;
-            case 'date':
-                return <div className="timeline-icon"><GoCalendar /></div>;
-            case 'flight':
-                return <div className="timeline-icon"><FaPlaneDeparture /></div>;
-            case 'ride':
-                return <div className="timeline-icon"><FaCar /></div>;
-            default:
-                return null;
+        case 'start':
+            return <div className="timeline-icon"><GrPlay /></div>;
+        case 'end':
+            return <div className="timeline-icon"><GiFinishLine /></div>;
+        case 'date':
+            return <div className="timeline-icon"><GoCalendar /></div>;
+        case 'flight':
+            return <div className="timeline-icon"><FaPlaneDeparture /></div>;
+        case 'ride':
+            return <div className="timeline-icon"><FaCar /></div>;
+        default:
+            return null;
         }
     };
 

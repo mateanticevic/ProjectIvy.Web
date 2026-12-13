@@ -19,7 +19,7 @@ const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({ content }) => {
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeSanitize]}
             components={{
-                a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
+                a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
             }}
         >
             {value}

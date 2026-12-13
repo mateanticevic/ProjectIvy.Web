@@ -1,5 +1,5 @@
-import React from "react";
-import { Button, ButtonGroup } from "react-bootstrap";
+import React from 'react';
+import { Button, ButtonGroup } from 'react-bootstrap';
 
 interface Props {
     year?: number;
@@ -15,6 +15,6 @@ const YearNavigator = ({ year, onChange }: Props) => {
             <Button disabled={isCurrentYear}></Button>
         </ButtonGroup>
     );
-}
+};
 
 export default YearNavigator;

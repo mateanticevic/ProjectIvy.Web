@@ -4,7 +4,7 @@ import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } fro
 import * as formatHelper from 'utils/format-helper';
 
 interface Props {
-    data: any;
+    data?: object[] | null;
     name: string;
     stacked?: boolean;
     unit?: string;
@@ -35,29 +35,30 @@ const SimpleBarChart = ({ data, name, stacked, unit, value, valueLabel, onClick 
     );
 
     return (
-    <ResponsiveContainer height={250}>
-        <BarChart
-            data={data}
-            onClick={onClick}
-        >
-            <XAxis dataKey={name} />
-            <YAxis tickFormatter={tickFormatter} />
-            <Tooltip labelStyle={{ color: '#000' }} />
-            <Legend formatter={legendFormatter} />
-            {stacked && [...new Set(data.map(x => Object.keys(x)).flatMap(x => x))].filter(x => x !== 'key').map((x, i) =>
-                <Bar
-                    type="monotone"
-                    dataKey={x}
-                    fill={colors[i % 8]}
-                    stackId="a"
-                    unit={unit}
-                />
-            )}
-            {!stacked &&
+        <ResponsiveContainer height={250}>
+            <BarChart
+                data={data ?? undefined}
+                onClick={onClick}
+            >
+                <XAxis dataKey={name} />
+                <YAxis tickFormatter={tickFormatter} />
+                <Tooltip labelStyle={{ color: '#000' }} />
+                <Legend formatter={legendFormatter} />
+                {stacked && [...new Set(data?.flatMap(row => Object.keys(row)))].filter(x => x !== 'key').map((x, i) =>
+                    <Bar
+                        key={x}
+                        type="monotone"
+                        dataKey={x}
+                        fill={colors[i % 8]}
+                        stackId="a"
+                        unit={unit}
+                    />
+                )}
+                {!stacked &&
                 <Bar type="monotone" dataKey={value} name={valueLabel} fill="var(--bs-primary)" unit={unit} />
-            }
-        </BarChart>
-    </ResponsiveContainer>
+                }
+            </BarChart>
+        </ResponsiveContainer>
     );
 };
 

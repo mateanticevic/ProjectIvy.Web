@@ -6,11 +6,11 @@ import { MdFastRewind, MdFastForward } from 'react-icons/md';
 import { GrFormNext, GrFormPrevious } from 'react-icons/gr';
 import * as geometry from 'spherical-geometry-js';
 
-import { Movement, Segment } from './types';
+import { Movement, Segment, Tracking } from './types';
 
 interface Props {
     movement: Movement;
-    onTrackingSelected(tracking): void;
+    onTrackingSelected(tracking: Tracking): void;
 }
 
 const Segments = (movement: Movement) => {
@@ -50,7 +50,7 @@ const Segments = (movement: Movement) => {
         <React.Fragment>
             <ul>
                 {segments.map(segment =>
-                    <li>{`${segment.from.format('HH:mm')}-${segment.to.format('HH:mm')} (${segment.trackings.length})`}</li>
+                    <li key={segment.from.valueOf()}>{`${segment.from.format('HH:mm')}-${segment.to?.format('HH:mm')} (${segment.trackings.length})`}</li>
                 )}
             </ul>
         </React.Fragment>
@@ -78,7 +78,7 @@ const SelectedMovement = ({ movement, onTrackingSelected }: Props) => {
         <Card>
             <Card.Header>Selected movement</Card.Header>
             <Card.Body>
-                {`${selectedTime.format('HH:mm:ss.SSS')} - ${movement.trackings[index].speed * 3.6}km/h - from previous: ${distanceFromPrevious}m`}
+                {`${selectedTime.format('HH:mm:ss.SSS')} - ${Number(currentTracking.speed) * 3.6}km/h - from previous: ${distanceFromPrevious}m`}
                 <Slider
                     max={movement.trackings.length - 1}
                     min={0}
