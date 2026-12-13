@@ -56,6 +56,7 @@ Match the style of the file you are editing.
 - Newer pages (`journal`, `todo`, `accounts`, `flights-v2`, and similar) are function components with hooks. Use that for new pages.
 - Layout and controls come from `react-bootstrap`. Global styles live in `src/styles/styles.scss` and `overrides.scss`. Prefer Bootstrap utilities and existing classes over new CSS.
 - Dates use `moment`. The app locale is `hr` and the week starts on Monday. API dates are `YYYY-MM-DD`.
+- Use the shared `DatetimeInput` from `components` for date and date-time fields, including filters. It defaults to date-only. Set `timeFormat` for fields that also need a time.
 - Theme is `light` | `dark` on `document.documentElement` (`data-bs-theme`) and `localStorage.theme`.
 - A new route goes in `src/root.tsx`. Add a nav link in `src/components/navigation-bar.tsx` when the page should be reachable from the bar.
 

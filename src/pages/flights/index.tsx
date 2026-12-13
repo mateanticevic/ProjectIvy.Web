@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button, Card, Col, Container, Row } from 'react-bootstrap';
 import api from 'api/main';
 import FlightItem from './flight-item';
+import FlightFilterForm, { type FlightFilters } from './flight-filters';
 import { components } from 'types/ivy-types';
 import FlightModal from './flight-modal';
 import { DistributionCard, SmartScroll } from 'components';
@@ -22,10 +23,12 @@ const statsRows: { key: keyof FlightStats; label: string; unit?: string }[] = [
 const statsFormatter = new Intl.NumberFormat('hr-HR', { maximumFractionDigits: 2 });
 const distanceFormatter = new Intl.NumberFormat('en-US');
 
-interface Filter {
+interface FlightRequest {
+    filters: FlightFilters;
     page: number;
-    pageSize: number;
 }
+
+const pageSize = 10;
 
 enum CountByFlights {
     Airline,
@@ -42,27 +45,93 @@ const countApiMapping = {
     [CountByFlights.Airport]: api.flight.getCountByAirport,
 };
 
+const getFlightDistributions = (flights: Flight[]) => {
+    type Airport = components['schemas']['Airport'];
+    type Airline = components['schemas']['Airline'];
+    const airlines = new Map<string, { key: Airline; value: number }>();
+    const airports = new Map<string, { key: Airport; value: number }>();
+    const years = new Map<number, number>();
+
+    for (const { airline, origin, destination, departureLocal } of flights) {
+        if (airline?.id) {
+            airlines.set(airline.id, { key: airline, value: (airlines.get(airline.id)?.value ?? 0) + 1 });
+        }
+        for (const airport of [origin, destination]) {
+            if (airport?.iata) {
+                airports.set(airport.iata, { key: airport, value: (airports.get(airport.iata)?.value ?? 0) + 1 });
+            }
+        }
+        if (departureLocal) {
+            const year = Number(departureLocal.slice(0, 4));
+            years.set(year, (years.get(year) ?? 0) + 1);
+        }
+    }
+
+    return {
+        [CountByFlights.Airline]: [...airlines.values()].sort((a, b) => b.value - a.value).slice(0, 10),
+        [CountByFlights.Airport]: [...airports.values()].sort((a, b) => b.value - a.value).slice(0, 10),
+        years: [...years].sort(([a], [b]) => a - b).map(([key, value]) => ({ key, value })),
+    };
+};
+
 const FlightsPage: React.FC = () => {
     const [count, setCount] = useState(0);
     const [countBy, setCountBy] = useState(CountByFlights.Airline);
-    const [countByData, setCountByData] = useState<any>([]);
+    const [countByData, setCountByData] = useState<unknown[]>([]);
     const [stats, setStats] = useState<FlightStats | null>();
     const [statsRevision, setStatsRevision] = useState(0);
     const [countByYearData, setCountByYearData] = useState<unknown[] | null>(null);
     const [yearCountError, setYearCountError] = useState(false);
-    const [filter, setFilter] = useState<Filter>({ page: 1, pageSize: 10 });
+    const [request, setRequest] = useState<FlightRequest>({ filters: {}, page: 1 });
+    const [distributions, setDistributions] = useState<ReturnType<typeof getFlightDistributions> | null>(null);
+    const [distributionError, setDistributionError] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     const [flight, setFlight] = useState<Flight>({} as Flight);
     const [flightBinding, setFlightBinding] = useState<FlightBinding>({} as FlightBinding);
     const [flights, setFlights] = useState<Flight[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
-
-    useEffect(() => {
-        fetchData();
-    }, [filter]);
+    const { filters } = request;
+    const isFiltered = Object.keys(filters).length > 0;
 
     useEffect(() => {
         let cancelled = false;
-        api.flight.getStats()
+        const { filters, page } = request;
+        api.flight.get({ ...filters, Page: page, PageSize: pageSize })
+            .then(result => {
+                if (cancelled) return;
+                const items = result.items ?? [];
+                setCount(result.count ?? 0);
+                setFlights(previous => page === 1 ? items : previous.concat(items));
+            })
+            .catch(error => {
+                console.error('Failed to load flights:', error);
+                if (!cancelled) setLoadError(true);
+            })
+            .finally(() => {
+                if (!cancelled) setIsLoading(false);
+            });
+        return () => { cancelled = true; };
+    }, [request]);
+
+    useEffect(() => {
+        if (isFiltered) return;
+        let cancelled = false;
+        countApiMapping[countBy]()
+            .then(data => {
+                if (!cancelled) setCountByData(data.slice(0, 10));
+            })
+            .catch(error => {
+                console.error('Failed to load flight counts:', error);
+                if (!cancelled) setCountByData([]);
+            });
+        return () => { cancelled = true; };
+    }, [countBy, isFiltered]);
+
+    useEffect(() => {
+        let cancelled = false;
+        setStats(undefined);
+        api.flight.getStats(isFiltered ? filters : undefined)
             .then(data => {
                 if (!cancelled) setStats(data);
             })
@@ -71,34 +140,62 @@ const FlightsPage: React.FC = () => {
                 if (!cancelled) setStats(null);
             });
         return () => { cancelled = true; };
-    }, [statsRevision]);
+    }, [filters, isFiltered, statsRevision]);
 
     useEffect(() => {
+        if (isFiltered) return;
         let cancelled = false;
+        setYearCountError(false);
         api.flight.getCountByYear({ PageAll: true })
             .then(data => {
-                if (!cancelled) setCountByYearData(data);
+                if (!cancelled) setCountByYearData([...data].reverse());
             })
             .catch(error => {
                 console.error('Failed to load flights per year:', error);
                 if (!cancelled) setYearCountError(true);
             });
         return () => { cancelled = true; };
-    }, []);
+    }, [isFiltered]);
 
-    const fetchData = () => {
-        api.flight.get(filter)
+    useEffect(() => {
+        if (!isFiltered) return;
+        let cancelled = false;
+        setDistributions(null);
+        setDistributionError(false);
+        // The count endpoints do not support all flight filters.
+        api.flight.get({ ...filters, PageAll: true })
             .then(result => {
-                setCount(result.count);
-                setFlights(prevFlights => prevFlights.concat(result.items));
+                if (!cancelled) setDistributions(getFlightDistributions(result.items ?? []));
+            })
+            .catch(error => {
+                console.error('Failed to load filtered flight counts:', error);
+                if (!cancelled) setDistributionError(true);
             });
+        return () => { cancelled = true; };
+    }, [filters, isFiltered, statsRevision]);
 
-        countApiMapping[countBy](filter)
-            .then(data => setCountByData(data.slice(0, 10)));
+    const changeFilters = (filters: FlightFilters) => {
+        setFlights([]);
+        setCount(0);
+        setLoadError(false);
+        setIsLoading(true);
+        setRequest({ filters, page: 1 });
     };
 
     const getNextPage = () => {
-        setFilter(prevFilter => ({ ...prevFilter, page: prevFilter.page + 1 }));
+        if (isLoading) return;
+        setIsLoading(true);
+        setRequest({ ...request, page: request.page + 1 });
+    };
+
+    const retryFlights = () => {
+        setLoadError(false);
+        setIsLoading(true);
+        setRequest({ ...request });
+    };
+
+    const onCountByChange = (option?: CountByFlights) => {
+        if (option !== undefined) setCountBy(option);
     };
 
     const onFlightClick = (flight: Flight) => {
@@ -128,15 +225,6 @@ const FlightsPage: React.FC = () => {
         });
     };
 
-    const onCountByChange = useCallback((newCountBy?: CountByFlights) => {
-        if (newCountBy !== undefined) {
-            setCountBy(newCountBy);
-        }
-
-        countApiMapping[newCountBy ?? countBy](filter)
-            .then(data => setCountByData(data.slice(0, 10)));
-    }, [countBy, filter]);
-
     return (
         <Container>
             <Row>
@@ -148,23 +236,33 @@ const FlightsPage: React.FC = () => {
                                     <RiPlayListAddLine /> New flight
                                 </Button>
                             </div>
+                            <FlightFilterForm onChange={changeFilters} />
                         </Card.Body>
                     </Card>
                 </Col>
                 <Col lg={6}>
                     <SmartScroll
                         dataLength={flights.length}
-                        hasMore={filter.page * filter.pageSize < count}
+                        hasMore={!loadError && request.page * pageSize < count}
+                        isLoading={isLoading}
                         onLoadMore={getNextPage}
                     >
                         {flights.map(flight =>
                             <FlightItem
-                                key={flight.departure}
+                                key={flight.id ?? flight.departure}
                                 flight={flight}
                                 onClick={() => onFlightClick(flight)}
                             />
                         )}
                     </SmartScroll>
+                    {loadError && (
+                        <div role="alert" className="d-flex align-items-center gap-2">
+                            Could not load flights.
+                            <Button variant="outline-secondary" onClick={retryFlights}>Retry</Button>
+                        </div>
+                    )}
+                    {isLoading && flights.length === 0 && <div role="status">Loading flights…</div>}
+                    {!isLoading && !loadError && flights.length === 0 && <p>No flights found.</p>}
                 </Col>
                 <Col lg={3}>
                     <Card>
@@ -191,20 +289,27 @@ const FlightsPage: React.FC = () => {
                             )}
                         </Card.Body>
                     </Card>
-                    <DistributionCard
-                        countByOptions={countByOptions}
-                        data={countByData}
-                        name="Top 10"
-                        onGroupByChange={onCountByChange}
-                    />
-                    {yearCountError ? (
+                    {isFiltered && distributionError ? (
+                        <Card>
+                            <Card.Header>Top 10</Card.Header>
+                            <Card.Body role="alert">Could not load flight counts.</Card.Body>
+                        </Card>
+                    ) : (
+                        <DistributionCard
+                            countByOptions={countByOptions}
+                            data={isFiltered ? distributions?.[countBy] : countByData}
+                            name="Top 10"
+                            onGroupByChange={onCountByChange}
+                        />
+                    )}
+                    {(isFiltered ? distributionError : yearCountError) ? (
                         <Card>
                             <Card.Header>Flights per year</Card.Header>
                             <Card.Body role="alert">Could not load flights per year.</Card.Body>
                         </Card>
                     ) : (
                         <DistributionCard
-                            data={countByYearData?.reverse()}
+                            data={isFiltered ? distributions?.years : countByYearData}
                             name="Flights per year"
                         />
                     )}
