@@ -69,13 +69,15 @@ test('links a transaction across accounts within one calendar day', async ({ pag
         route.fulfill({ json: { count: 2, items: [source, linked] } }));
     await page.route('**/test-api/transaction?*', route => {
         const query = new URL(route.request().url()).searchParams;
-        expect(Object.fromEntries(query)).toEqual({ From: '2026-02-28', To: '2026-03-02', PageAll: 'true', ExcludeId: source.id });
+        expect(Object.fromEntries(query)).toEqual({ From: '2026-02-28', To: '2026-03-02', PageAll: 'true', ExcludeId: source.id, AmountGreaterThanOrEqual: '0' });
         const items = [
-            source,
-            { id: 'before', created: '2026-02-28T00:00:00', description: 'Previous day' },
-            { id: 'same', created: source.created, description: 'Same day' },
+            { ...source, amount: 50 },
+            linked,
+            { ...source, id: 'zero', amount: 0 },
+            { id: 'before', created: '2026-02-28T00:00:00', description: 'Previous day', amount: 0.01 },
+            { id: 'same', created: source.created, description: 'Same day', amount: 20 },
             { id: 'target', created: '2026-03-02T23:59:59', description: 'Incoming transfer', amount: 50, account: { name: 'Savings' } },
-            { id: 'outside', created: '2026-03-03T00:00:00', description: 'Too late' },
+            { id: 'outside', created: '2026-03-03T00:00:00', description: 'Too late', amount: 50 },
         ];
         return route.fulfill({ json: { count: items.length, items } });
     });
@@ -107,6 +109,32 @@ test('links a transaction across accounts within one calendar day', async ({ pag
     await expect(page.getByText('Transactions linked.')).toBeVisible();
     await expect(icons).toHaveCount(2);
     expect(requests).toBe(2);
+});
+
+test('offers only debits for a credit and disables linking for zero amounts', async ({ page, api }) => {
+    api.useScenario(scenarios.accounts);
+    const credit = { id: 'credit', created: '2026-03-01T12:00:00', description: 'Credit', amount: 50 };
+    const zero = { ...credit, id: 'zero', description: 'Zero', amount: 0 };
+    await page.route(`**/test-api/account/${account.id}/transaction`, route =>
+        route.fulfill({ json: { count: 2, items: [credit, zero] } }));
+    await page.route('**/test-api/transaction?*', route => {
+        const query = new URL(route.request().url()).searchParams;
+        expect(query.get('AmountLessThanOrEqual')).toBe('0');
+        expect(query.has('AmountGreaterThanOrEqual')).toBe(false);
+        const items = [zero, { ...credit, id: 'other' }, { ...credit, id: 'debit', description: 'Debit', amount: -0.01 }];
+        return route.fulfill({ json: { count: items.length, items } });
+    });
+
+    await page.goto('/accounts');
+    await api.assertLoaded();
+    await page.getByText(account.name, { exact: false }).first().click();
+    const link = page.getByRole('button', { name: 'Link', exact: true });
+    await page.getByRole('button', { name: 'Actions for Zero' }).click();
+    await expect(link).toBeDisabled();
+    await page.getByRole('button', { name: 'Actions for Credit' }).click();
+    await link.click();
+    await page.getByRole('combobox', { name: 'Link to' }).click();
+    await expect(page.getByRole('option')).toHaveText([/Debit/]);
 });
 
 test('creates an expense linked to the selected debit', async ({ page, api }) => {

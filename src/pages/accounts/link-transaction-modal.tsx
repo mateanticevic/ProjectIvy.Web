@@ -28,7 +28,7 @@ const describe = ({ created, amount, account, description }: Transaction) => {
 };
 
 const LinkTransactionModal = ({ transaction, onClose, onLinked }: Props) => {
-    const { id, created } = transaction;
+    const { id, created, amount } = transaction;
     const styles = useReactSelectStyles<Option, false>();
     const [options, setOptions] = useState<Option[]>();
     const [selected, setSelected] = useState<Option | null>(null);
@@ -36,21 +36,23 @@ const LinkTransactionModal = ({ transaction, onClose, onLinked }: Props) => {
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
-        if (!id || !created) return;
+        if (!id || !created || !amount) return;
+        const amountFilter = amount < 0 ? { AmountGreaterThanOrEqual: 0 } : { AmountLessThanOrEqual: 0 };
         let ignore = false;
         const from = moment(created).subtract(1, 'day').format('YYYY-MM-DD');
         const to = moment(created).add(1, 'day').format('YYYY-MM-DD');
-        api.transactions.get({ From: from, To: to, PageAll: true, ExcludeId: [id] })
+        api.transactions.get({ From: from, To: to, PageAll: true, ExcludeId: [id], ...amountFilter })
             .then(({ items }) => {
                 if (ignore) return;
                 setOptions((items ?? []).flatMap(item => {
+                    if (!item.amount || Math.sign(item.amount) === Math.sign(amount)) return [];
                     if (!item.id || item.id === id || !item.created || !moment(item.created).isBetween(from, to, 'day', '[]')) return [];
                     return [{ value: item.id, label: describe(item) }];
                 }));
             })
             .catch(() => { if (!ignore) setError('Could not load transactions.'); });
         return () => { ignore = true; };
-    }, [id, created]);
+    }, [id, created, amount]);
 
     const link = async () => {
         if (!id || !selected || saving) return;
@@ -86,7 +88,7 @@ const LinkTransactionModal = ({ transaction, onClose, onLinked }: Props) => {
                         />
                     </>
                 ) : !error && (
-                    <div role="status">{options ? 'No other transactions within one day.' : 'Loading transactions…'}</div>
+                    <div role="status">{options ? 'No matching transactions within one day.' : 'Loading transactions…'}</div>
                 )}
                 {error && <Alert className="mt-2 mb-0" variant="danger">{error}</Alert>}
             </Modal.Body>

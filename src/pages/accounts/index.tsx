@@ -445,7 +445,9 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                                                     Create expense
                                                 </Dropdown.Item>
                                             )}
-                                            <Dropdown.Item as="button" onClick={() => setTransactionToLink(transaction)}>Link</Dropdown.Item>
+                                            <Dropdown.Item as="button" disabled={!transaction.amount} onClick={() => setTransactionToLink(transaction)}>
+                                                Link
+                                            </Dropdown.Item>
                                         </Dropdown.Menu>
                                     </Dropdown>
                                 </Card.Body>

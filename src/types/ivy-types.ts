@@ -11497,7 +11497,10 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    AmountGreaterThanOrEqual?: number;
+                    AmountLessThanOrEqual?: number;
                     ExcludeId?: string[];
+                    Search?: string;
                     Page?: number;
                     PageAll?: boolean;
                     PageSize?: number;
