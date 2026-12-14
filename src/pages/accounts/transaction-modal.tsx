@@ -4,15 +4,16 @@ import { FaCalendar } from 'react-icons/fa';
 
 import { DatetimeInput } from 'components';
 
-type TransactionBinding = {
+export type TransactionForm = {
     amount: string;
     date: string;
+    description: string;
 };
 
 interface Props {
-    transaction: TransactionBinding;
+    transaction: TransactionForm;
     isOpen: boolean;
-    onChange: (changed: Partial<TransactionBinding>) => void;
+    onChange: (changed: Partial<TransactionForm>) => void;
     onClose: () => void;
     onSave: () => Promise<void>;
 }
@@ -36,6 +37,13 @@ const TransactionModal = ({ transaction, isOpen, onChange, onClose, onSave }: Pr
                             placeholder="Amount"
                             value={transaction.amount}
                             onChange={x => onChange({ amount: x.target.value })}
+                        />
+                    </FloatingLabel>
+                    <FloatingLabel controlId="transaction-description" label="Description">
+                        <FormControl
+                            placeholder="Description"
+                            value={transaction.description}
+                            onChange={event => onChange({ description: event.target.value })}
                         />
                     </FloatingLabel>
                     <FormGroup>

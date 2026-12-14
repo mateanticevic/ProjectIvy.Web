@@ -2,19 +2,19 @@ import React, { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
 import { useDropzone } from 'react-dropzone';
 import { getFilesFromEvent } from 'utils/dropzone-helper';
-import { Button, ButtonGroup, Card, Col, Container, Dropdown, FormControl, FormGroup, FormLabel, Row } from 'react-bootstrap';
+import { Button, ButtonGroup, Card, Col, Container, Dropdown, FormControl, FormGroup, FormLabel, Row, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import { FaLink } from 'react-icons/fa';
 import { RiPlayListAddLine } from 'react-icons/ri';
 import AsyncSelect from 'react-select/async';
 
 import api from 'api/main';
-import { SmartScroll } from 'components';
+import { DatetimeInput, SmartScroll } from 'components';
 import BankAccounts from './bank-accounts';
 import AccountModal from './account-modal';
 import CreateExpenseModal from './create-expense-modal';
 import LinkTransactionModal from './link-transaction-modal';
-import TransactionModal from './transaction-modal';
-import { components } from 'types/ivy-types';
+import TransactionModal, { type TransactionForm } from './transaction-modal';
+import { components, paths } from 'types/ivy-types';
 import moment from 'moment';
 import { useReactSelectStyles } from 'utils/react-select-dark-theme';
 import { formatAmount } from 'utils/format-helper';
@@ -34,6 +34,16 @@ type Account = components['schemas']['Account'];
 type Transaction = components['schemas']['Transaction'];
 type Currency = components['schemas']['Currency'];
 
+const linkFilters = [
+    { key: 'HasLinkedExpense', label: 'Has linked expense' },
+    { key: 'HasLinkedTransaction', label: 'Has linked transaction' },
+] as const;
+
+type TransactionFilters = Pick<
+    NonNullable<paths['/Account/{accountId}/transaction']['get']['parameters']['query']>,
+    'From' | 'To' | typeof linkFilters[number]['key']
+> & { direction?: 'ingress' | 'egress' };
+
 type AccountBinding = {
     name: string;
     iban?: string;
@@ -42,10 +52,11 @@ type AccountBinding = {
     active?: boolean;
 };
 
-type TransactionBinding = {
-    amount: string;
-    date: string;
-};
+const emptyTransaction = (): TransactionForm => ({
+    amount: '',
+    date: moment().format('YYYY-MM-DD'),
+    description: '',
+});
 
 const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }> = ({ toast }) => {
     const selectedAccountId = useRef<string | null | undefined>(undefined);
@@ -62,6 +73,8 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         items: [],
     });
     const [transactionSearch, setTransactionSearch] = useState('');
+    const [transactionFilters, setTransactionFilters] = useState<TransactionFilters>({});
+    const appliedFilters = useRef(transactionFilters);
     const appliedTransactionSearch = useRef('');
     const transactionRequestVersion = useRef(0);
     const [transactionsPage, setTransactionsPage] = useState(1);
@@ -73,10 +86,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         name: '',
         active: true,
     });
-    const [newTransaction, setNewTransaction] = useState<TransactionBinding>({
-        amount: '',
-        date: moment().format('YYYY-MM-DD'),
-    });
+    const [newTransaction, setNewTransaction] = useState(emptyTransaction);
     const [currencies, setCurrencies] = useState<Currency[]>([]);
     const [editingAccountId, setEditingAccountId] = useState<string | undefined>();
     const [accountFilter, setAccountFilter] = useState<AccountFilter>(AccountFilter.Active);
@@ -126,11 +136,15 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         if (selectedAccountId.current !== accountId) return;
         const version = page === 1 ? ++transactionRequestVersion.current : transactionRequestVersion.current;
         const term = appliedTransactionSearch.current;
+        const { direction, ...transactionParams } = appliedFilters.current;
         const filters = {
+            ...transactionParams,
+            ...(direction === 'ingress' ? { AmountGreaterThanOrEqual: 0.01 } : {}),
+            ...(direction === 'egress' ? { AmountLessThanOrEqual: -0.01 } : {}),
             ...(term ? { Search: term } : {}),
             ...(page > 1 ? { Page: page } : {}),
         };
-        const response = await api.account.getTransactions(accountId, term || page > 1 ? filters : undefined);
+        const response = await api.account.getTransactions(accountId, Object.keys(filters).length ? filters : undefined);
         if (version !== transactionRequestVersion.current) return;
         setTransactions(current => ({
             count: response.count ?? 0,
@@ -147,15 +161,28 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         loadTransactions(account.id).catch(() => toast('Failed', 'Could not load transactions.'));
     };
 
+    const refreshTransactions = () => {
+        const id = selectedAccountId.current;
+        if (!id) return;
+        setTransactions({ count: 0, items: [] });
+        loadTransactions(id).catch(() => toast('Failed', 'Could not load transactions.'));
+    };
+
+    const onTransactionFilterChange = <K extends keyof TransactionFilters>(key: K, value: TransactionFilters[K]) => {
+        const next = { ...appliedFilters.current };
+        if (value === undefined) delete next[key];
+        else next[key] = value;
+        appliedFilters.current = next;
+        setTransactionFilters(next);
+        refreshTransactions();
+    };
+
     useEffect(() => {
         const timeout = setTimeout(() => {
             const term = transactionSearch.trim();
             if (term === appliedTransactionSearch.current) return;
             appliedTransactionSearch.current = term;
-            const id = selectedAccountId.current;
-            if (!id) return;
-            setTransactions({ count: 0, items: [] });
-            loadTransactions(id).catch(() => toast('Failed', 'Could not load transactions.'));
+            refreshTransactions();
         }, 300);
         return () => clearTimeout(timeout);
     }, [transactionSearch]);
@@ -270,16 +297,13 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         }
     };
 
-    const onTransactionChange = (changed: Partial<TransactionBinding>) => {
+    const onTransactionChange = (changed: Partial<TransactionForm>) => {
         setNewTransaction({ ...newTransaction, ...changed });
     };
 
     const onTransactionModalClose = () => {
         setIsTransactionModalOpen(false);
-        setNewTransaction({
-            amount: '',
-            date: moment().format('YYYY-MM-DD')
-        });
+        setNewTransaction(emptyTransaction());
     };
 
     const onTransactionSave = async () => {
@@ -288,15 +312,12 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
 
             await api.account.postTransaction(selectedAccount.id, {
                 amount: parseFloat(newTransaction.amount),
-                created: newTransaction.date
-            } as Transaction);
+                created: newTransaction.date,
+                description: newTransaction.description.trim() || undefined,
+            });
 
             await loadTransactions(selectedAccount.id);
-            setIsTransactionModalOpen(false);
-            setNewTransaction({
-                amount: '',
-                date: moment().format('YYYY-MM-DD')
-            });
+            onTransactionModalClose();
         } catch (error) {
             console.error('Failed to create transaction:', error);
         }
@@ -367,6 +388,72 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
 
                         </Card.Body>
                     </Card>
+                    {selectedAccount && (
+                        <Card>
+                            <Card.Body className="form-grid">
+                                <Button variant="primary" onClick={() => setIsTransactionModalOpen(true)}>
+                                    New Transaction
+                                </Button>
+                                {selectedAccount.transactionSource != null && (
+                                    <div {...getRootProps()}>
+                                        <input {...getInputProps()} />
+                                        <Button className="w-100" variant="primary" onClick={open} disabled={isImporting}>
+                                            {isImporting ? 'Importing...' : 'Import Transactions'}
+                                        </Button>
+                                    </div>
+                                )}
+                                <FormControl
+                                    type="search"
+                                    aria-label="Search transactions"
+                                    placeholder="Search transactions"
+                                    value={transactionSearch}
+                                    onChange={event => setTransactionSearch(event.target.value)}
+                                />
+                                {(['From', 'To'] as const).map(key => (
+                                    <FormGroup key={key}>
+                                        <FormLabel htmlFor={`transaction-${key}`}>{key}</FormLabel>
+                                        <DatetimeInput
+                                            inputProps={{ id: `transaction-${key}`, placeholder: 'YYYY-MM-DD' }}
+                                            value={transactionFilters[key]}
+                                            onChange={date => onTransactionFilterChange(key, date || undefined)}
+                                        />
+                                    </FormGroup>
+                                ))}
+                                <FormGroup>
+                                    <FormLabel as="div" id="transaction-direction">Direction</FormLabel>
+                                    <ToggleButtonGroup
+                                        type="radio"
+                                        name="transaction-direction"
+                                        aria-labelledby="transaction-direction"
+                                        size="sm"
+                                        value={transactionFilters.direction ?? ''}
+                                        onChange={value => onTransactionFilterChange('direction', value || undefined)}
+                                    >
+                                        <ToggleButton id="direction-any" value="">Any</ToggleButton>
+                                        <ToggleButton id="direction-ingress" value="ingress">Ingress</ToggleButton>
+                                        <ToggleButton id="direction-egress" value="egress">Egress</ToggleButton>
+                                    </ToggleButtonGroup>
+                                </FormGroup>
+                                {linkFilters.map(({ key, label }) => (
+                                    <FormGroup key={key}>
+                                        <FormLabel as="div" id={key}>{label}</FormLabel>
+                                        <ToggleButtonGroup
+                                            type="radio"
+                                            name={key}
+                                            aria-labelledby={key}
+                                            size="sm"
+                                            value={transactionFilters[key]?.toString() ?? ''}
+                                            onChange={value => onTransactionFilterChange(key, value === '' ? undefined : value === 'true')}
+                                        >
+                                            <ToggleButton id={`${key}-any`} value="">Any</ToggleButton>
+                                            <ToggleButton id={`${key}-yes`} value="true">Yes</ToggleButton>
+                                            <ToggleButton id={`${key}-no`} value="false">No</ToggleButton>
+                                        </ToggleButtonGroup>
+                                    </FormGroup>
+                                ))}
+                            </Card.Body>
+                        </Card>
+                    )}
                 </Col>
                 <Col lg={4}>
                     <SmartScroll
@@ -388,35 +475,6 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                     </SmartScroll>
                 </Col>
                 <Col lg={5}>
-                    {selectedAccount && (
-                        <div className="d-flex flex-wrap gap-2 mb-3">
-                            <div className="d-flex flex-grow-1 gap-2">
-                                <FormControl
-                                    type="search"
-                                    style={{ minWidth: 0 }}
-                                    aria-label="Search transactions"
-                                    placeholder="Search transactions"
-                                    value={transactionSearch}
-                                    onChange={event => setTransactionSearch(event.target.value)}
-                                />
-                                <Button
-                                    variant="primary"
-                                    className="text-nowrap"
-                                    onClick={() => setIsTransactionModalOpen(true)}
-                                >
-                                    New Transaction
-                                </Button>
-                            </div>
-                            {selectedAccount.transactionSource != null && (
-                                <div {...getRootProps()}>
-                                    <input {...getInputProps()} />
-                                    <Button variant="primary" onClick={open} disabled={isImporting}>
-                                        {isImporting ? 'Importing...' : 'Import Transactions'}
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
-                    )}
                     <SmartScroll
                         dataLength={transactions.items.length}
                         hasMore={transactions.items.length < transactions.count}

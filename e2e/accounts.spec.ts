@@ -2,6 +2,33 @@ import { account, expenseType, paymentType } from './data';
 import { expect, test } from './fixtures';
 import { scenarios } from './scenarios';
 
+test('saves a transaction description and clears it for the next transaction', async ({ page, api }) => {
+    api.useScenario(scenarios.accounts);
+    const transactions: unknown[] = [];
+    await page.route(`**/test-api/account/${account.id}/transaction`, route => {
+        if (route.request().method() === 'POST') {
+            transactions.push(route.request().postDataJSON());
+            return route.fulfill({ json: 1 });
+        }
+        return route.fulfill({ json: { count: transactions.length, items: transactions } });
+    });
+    await page.goto('/accounts');
+    await api.assertLoaded();
+    await page.getByText(account.name).first().click();
+
+    const add = page.getByRole('button', { name: 'New Transaction' });
+    await add.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByPlaceholder('Amount').fill('12.50');
+    await dialog.getByLabel('Description').fill('Train ticket');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toBeHidden();
+    expect(transactions).toMatchObject([{ amount: 12.5, description: 'Train ticket' }]);
+    await expect(page.getByText('Train ticket')).toBeVisible();
+    await add.click();
+    await expect(dialog.getByLabel('Description')).toHaveValue('');
+});
+
 for (const width of [390, 1440]) {
     test(`positions the account menu beside its button at ${width}px`, async ({ page, api }) => {
         await page.setViewportSize({ width, height: 900 });
@@ -61,6 +88,55 @@ test('re-links an account and reports the result or failure', async ({ page, api
     expect(requests).toBe(2);
 });
 
+test('shows transaction filters on selection and combines date, direction, link and search filters', async ({ page, api }) => {
+    api.useScenario(scenarios.accounts);
+    const queries: Record<string, string>[] = [];
+    await page.route(`**/test-api/account/${account.id}/transaction*`, route => {
+        queries.push(Object.fromEntries(new URL(route.request().url()).searchParams));
+        return route.fulfill({ json: { count: 0, items: [] } });
+    });
+
+    await page.goto('/accounts');
+    await api.assertLoaded();
+    const search = page.getByRole('searchbox', { name: 'Search transactions' });
+    await expect(search).toBeHidden();
+    await page.getByText(account.name, { exact: false }).first().click();
+    await expect(search).toBeVisible();
+    const expense = page.getByRole('group', { name: 'Has linked expense' });
+    const transaction = page.getByRole('group', { name: 'Has linked transaction' });
+    await expect(expense.getByRole('radio', { name: 'Any' })).toBeChecked();
+    await expect(transaction.getByRole('radio', { name: 'Any' })).toBeChecked();
+    await expense.getByText('Yes').click();
+    await transaction.getByText('No').click();
+    await search.fill('coffee');
+    await expect.poll(() => queries.at(-1)).toEqual({ HasLinkedExpense: 'true', HasLinkedTransaction: 'false', Search: 'coffee' });
+    const from = page.getByLabel('From', { exact: true });
+    const to = page.getByLabel('To', { exact: true });
+    await from.fill('2026-03-01');
+    await to.fill('2026-03-31');
+    await expect.poll(() => queries.at(-1)).toEqual({
+        HasLinkedExpense: 'true', HasLinkedTransaction: 'false', Search: 'coffee', From: '2026-03-01', To: '2026-03-31',
+    });
+    await from.clear();
+    await expect.poll(() => queries.at(-1)).toEqual({
+        HasLinkedExpense: 'true', HasLinkedTransaction: 'false', Search: 'coffee', To: '2026-03-31',
+    });
+    await to.clear();
+    await search.click();
+    await expense.getByText('Any').click();
+    await expect.poll(() => queries.at(-1)).toEqual({ HasLinkedTransaction: 'false', Search: 'coffee' });
+    const direction = page.getByRole('group', { name: 'Direction' });
+    await expect(direction.getByRole('radio', { name: 'Any' })).toBeChecked();
+    await direction.getByText('Ingress').click();
+    await expect.poll(() => queries.at(-1)).toEqual({ HasLinkedTransaction: 'false', Search: 'coffee', AmountGreaterThanOrEqual: '0.01' });
+    await direction.getByText('Egress').click();
+    await expect.poll(() => queries.at(-1)).toEqual({ HasLinkedTransaction: 'false', Search: 'coffee', AmountLessThanOrEqual: '-0.01' });
+    await direction.getByText('Any').click();
+    await expect.poll(() => queries.at(-1)).toEqual({ HasLinkedTransaction: 'false', Search: 'coffee' });
+    await transaction.getByText('Any').click();
+    await expect.poll(() => queries.at(-1)).toEqual({ Search: 'coffee' });
+});
+
 test('debounces transaction search and keeps it when loading more', async ({ page, api }) => {
     await page.setViewportSize({ width: 390, height: 900 });
     api.useScenario(scenarios.accounts);
@@ -92,12 +168,15 @@ test('debounces transaction search and keeps it when loading more', async ({ pag
 test('links a transaction across accounts within one calendar day', async ({ page, api }) => {
     api.useScenario(scenarios.accounts);
     const source = { id: 'source', created: '2026-03-01T12:00:00', description: 'Outgoing transfer', amount: -50 };
-    const linked = { ...source, id: 'existing', description: 'Existing transfer', linkedTransactionId: 'other' };
+    const linked = { ...source, id: 'existing', description: 'Existing transfer', amount: 50, linkedTransactionId: 'other' };
     await page.route(`**/test-api/account/${account.id}/transaction`, route =>
         route.fulfill({ json: { count: 2, items: [source, linked] } }));
     await page.route('**/test-api/transaction?*', route => {
         const query = new URL(route.request().url()).searchParams;
-        expect(Object.fromEntries(query)).toEqual({ From: '2026-02-28', To: '2026-03-02', PageAll: 'true', ExcludeId: source.id, AmountGreaterThanOrEqual: '0' });
+        expect(Object.fromEntries(query)).toEqual({
+            From: '2026-02-28', To: '2026-03-02', PageAll: 'true', ExcludeId: source.id,
+            HasLinkedTransaction: 'false', AmountGreaterThanOrEqual: '0',
+        });
         const items = [
             { ...source, amount: 50 },
             linked,

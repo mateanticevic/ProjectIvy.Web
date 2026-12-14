@@ -159,6 +159,8 @@ export interface paths {
                     AmountGreaterThanOrEqual?: number;
                     AmountLessThanOrEqual?: number;
                     ExcludeId?: string[];
+                    HasLinkedExpense?: boolean;
+                    HasLinkedTransaction?: boolean;
                     Search?: string;
                     Page?: number;
                     PageAll?: boolean;
@@ -11504,6 +11506,8 @@ export interface paths {
                     AmountGreaterThanOrEqual?: number;
                     AmountLessThanOrEqual?: number;
                     ExcludeId?: string[];
+                    HasLinkedExpense?: boolean;
+                    HasLinkedTransaction?: boolean;
                     Search?: string;
                     Page?: number;
                     PageAll?: boolean;
@@ -13339,6 +13343,7 @@ export interface components {
             amount?: number;
             /** Format: date-time */
             created?: string;
+            description?: string | null;
         };
         TransactionLinkResult: {
             /** Format: int32 */

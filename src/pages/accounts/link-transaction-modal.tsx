@@ -41,11 +41,11 @@ const LinkTransactionModal = ({ transaction, onClose, onLinked }: Props) => {
         let ignore = false;
         const from = moment(created).subtract(1, 'day').format('YYYY-MM-DD');
         const to = moment(created).add(1, 'day').format('YYYY-MM-DD');
-        api.transactions.get({ From: from, To: to, PageAll: true, ExcludeId: [id], ...amountFilter })
+        api.transactions.get({ From: from, To: to, PageAll: true, ExcludeId: [id], HasLinkedTransaction: false, ...amountFilter })
             .then(({ items }) => {
                 if (ignore) return;
                 setOptions((items ?? []).flatMap(item => {
-                    if (!item.amount || Math.sign(item.amount) === Math.sign(amount)) return [];
+                    if (item.linkedTransactionId || !item.amount || Math.sign(item.amount) === Math.sign(amount)) return [];
                     if (!item.id || item.id === id || !item.created || !moment(item.created).isBetween(from, to, 'day', '[]')) return [];
                     return [{ value: item.id, label: describe(item) }];
                 }));
