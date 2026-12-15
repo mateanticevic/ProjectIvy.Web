@@ -808,28 +808,24 @@ const TodoPage: React.FC = () => {
                                     Add new todo
                                 </Button>
                             </div>
-                            <Row className="g-2">
-                                <Col md={6}>
-                                    <Form.Group controlId="todo-filter-from">
-                                        <Form.Label className="small text-muted mb-1">From</Form.Label>
-                                        <DatetimeInput
-                                            inputProps={{ id: 'todo-filter-from', className: 'form-control form-control-sm' }}
-                                            value={from ?? ''}
-                                            onChange={value => setFrom(value || null)}
-                                        />
-                                    </Form.Group>
-                                </Col>
-                                <Col md={6}>
-                                    <Form.Group controlId="todo-filter-to">
-                                        <Form.Label className="small text-muted mb-1">To</Form.Label>
-                                        <DatetimeInput
-                                            inputProps={{ id: 'todo-filter-to', className: 'form-control form-control-sm' }}
-                                            value={to ?? ''}
-                                            onChange={value => setTo(value || null)}
-                                        />
-                                    </Form.Group>
-                                </Col>
-                            </Row>
+                            <div className="form-grid">
+                                <Form.Group controlId="todo-filter-from">
+                                    <Form.Label>From</Form.Label>
+                                    <DatetimeInput
+                                        inputProps={{ id: 'todo-filter-from', placeholder: 'YYYY-MM-DD' }}
+                                        value={from ?? ''}
+                                        onChange={value => setFrom(value || null)}
+                                    />
+                                </Form.Group>
+                                <Form.Group controlId="todo-filter-to">
+                                    <Form.Label>To</Form.Label>
+                                    <DatetimeInput
+                                        inputProps={{ id: 'todo-filter-to', placeholder: 'YYYY-MM-DD' }}
+                                        value={to ?? ''}
+                                        onChange={value => setTo(value || null)}
+                                    />
+                                </Form.Group>
+                            </div>
                             {renderTagFilters()}
                             {renderTripFilters()}
                         </Card.Body>
