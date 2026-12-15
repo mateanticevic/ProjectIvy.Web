@@ -42,6 +42,10 @@ type LocationType = components['schemas']['LocationType'];
 type LocationBinding = components['schemas']['LocationBinding'];
 type TrackingBinding = components['schemas']['TrackingBinding'];
 
+interface Props {
+    toast: (title: string, message: string) => void;
+}
+
 interface State {
     allYearsOnDate: boolean,
     dateMode: DateMode,
@@ -92,7 +96,7 @@ const areLayersEqual = (oldProps: PolygonProps, newProps: PolygonProps) => {
     return true;
 };
 
-class TrackingPage extends Page<unknown, State> {
+class TrackingPage extends Page<Props, State> {
 
     map?: google.maps.Map;
     reactSelectStyles = getReactSelectStyles(isDarkTheme());
@@ -422,76 +426,52 @@ class TrackingPage extends Page<unknown, State> {
         return days;
     };
 
-    draw = () => {
+    draw = async () => {
         this.setState({ requestActive: true });
 
         const days = this.allYearsDates();
-        if (days) {
-            this.drawDays(days);
+        let results: Tracking[][];
+        try {
+            results = days
+                ? await Promise.all(days.map(day => api.tracking.get(this.dayFilters(day))))
+                : [await api.tracking.get(this.drawFilters())];
+        } catch {
+            this.props.toast('Failed', 'Could not load tracking data.');
+            return;
+        } finally {
+            this.setState({ requestActive: false });
+        }
+
+        const trackingsByDay = results.filter(trackings => trackings.length > 0);
+        if (trackingsByDay.length === 0) {
+            this.props.toast('Tracking', 'No tracking data found for the selected dates.');
             return;
         }
 
+        this.setState(state => {
+            const polygonLayers = [...state.polygonLayers];
+            trackingsByDay.forEach(trackings => {
+                const layer = new PolygonLayer(trackings, state.timezone);
+                layer.color = nextPolylineColor(polygonLayers.map(existing => existing.color));
+                polygonLayers.push(layer);
+            });
+            return { polygonLayers };
+        });
+
+        const bounds = new google.maps.LatLngBounds();
+        trackingsByDay.flat().forEach(tracking => bounds.extend(trackingToLatLng(tracking)));
+        if (!bounds.isEmpty()) {
+            this.map?.fitBounds(bounds);
+        }
+    };
+
+    drawFilters = () => {
         const filters = this.dateFilter();
         if (this.state.timezone) {
             filters.from = mtz.tz(filters.from, this.state.timezone).utc().format('YYYY-MM-DD HH:mm');
             filters.to = mtz.tz(filters.to, this.state.timezone).utc().format('YYYY-MM-DD HH:mm');
         }
-
-        api.tracking.get(filters).then(trackings => {
-            this.setState(state => {
-                const layer = new PolygonLayer(trackings, state.timezone);
-                layer.color = nextPolylineColor(state.polygonLayers.map(existing => existing.color));
-
-                return {
-                    polygonLayers: [
-                        ...state.polygonLayers,
-                        layer,
-                    ],
-                    requestActive: false,
-                };
-            });
-
-            const bounds = new google.maps.LatLngBounds();
-            trackings.forEach(t => {
-                bounds.extend(trackingToLatLng(t));
-            });
-            this.map?.fitBounds(bounds);
-        });
-    };
-
-    drawDays = (days: string[]) => {
-        Promise.all(days.map(day => api.tracking.get(this.dayFilters(day))))
-            .then(results => {
-                const trackingsByDay = results.filter(trackings => trackings.length > 0);
-
-                this.setState(state => {
-                    const newLayers: PolygonLayer[] = [];
-
-                    trackingsByDay.forEach(trackings => {
-                        const layer = new PolygonLayer(trackings, state.timezone);
-                        layer.color = nextPolylineColor([
-                            ...state.polygonLayers.map(existing => existing.color),
-                            ...newLayers.map(existing => existing.color),
-                        ]);
-                        newLayers.push(layer);
-                    });
-
-                    return {
-                        polygonLayers: [
-                            ...state.polygonLayers,
-                            ...newLayers,
-                        ],
-                        requestActive: false,
-                    };
-                });
-
-                const bounds = new google.maps.LatLngBounds();
-                trackingsByDay.flat().forEach(tracking => bounds.extend(trackingToLatLng(tracking)));
-                if (!bounds.isEmpty()) {
-                    this.map?.fitBounds(bounds);
-                }
-            })
-            .catch(() => this.setState({ requestActive: false }));
+        return filters;
     };
 
     dayFilters = (day: string) => {
