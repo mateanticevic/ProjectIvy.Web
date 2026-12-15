@@ -40,7 +40,7 @@ export function installMockMaps() {
         private bounds?: LatLngBounds;
         readonly container: HTMLElement;
 
-        constructor(container: HTMLElement) {
+        constructor(container: HTMLElement, private options?: { mapId?: string }) {
             this.container = container;
             window.addEventListener('test-map-bounds', event => {
                 const bounds = (event as CustomEvent).detail;
@@ -53,6 +53,19 @@ export function installMockMaps() {
         }
 
         setOptions() {}
+        getMapCapabilities() {
+            return { isDataDrivenStylingAvailable: this.options?.mapId === 'test-country-map' && !localStorage.getItem('disableBoundaries') };
+        }
+        getFeatureLayer(type: string) {
+            const { dataset } = this.container;
+            return {
+                isAvailable: type === 'COUNTRY',
+                set style(style: (params: { feature: { placeId: string } }) => object | null) {
+                    dataset.selected = JSON.stringify(style({ feature: { placeId: 'croatia' } }));
+                    dataset.neighbor = JSON.stringify(style({ feature: { placeId: 'slovenia' } }));
+                },
+            };
+        }
         setCenter(center: LatLng | { lat: number; lng: number }) {
             this.center = center instanceof LatLng ? center : new LatLng(center.lat, center.lng);
         }
@@ -64,7 +77,10 @@ export function installMockMaps() {
         getCenter() { return this.center; }
         setZoom(zoom: number) { this.zoom = zoom; }
         getZoom() { return this.zoom; }
-        fitBounds(bounds: LatLngBounds) { this.center = bounds.getCenter(); }
+        fitBounds(bounds: LatLngBounds) {
+            this.center = bounds.getCenter();
+            this.container.dataset.fittedBounds = JSON.stringify(bounds);
+        }
     }
 
     class Overlay {
@@ -72,7 +88,7 @@ export function installMockMaps() {
         setOptions(options?: object) { void options; }
         setPosition() {}
         setIcon() {}
-        setTitle() {}
+        setTitle(title: string) { void title; }
         setAnimation() {}
         setPath() {}
         setBounds(bounds?: object) { void bounds; }
@@ -97,9 +113,23 @@ export function installMockMaps() {
         version: 'mock',
         importLibrary: async () => maps,
         Map: MockMap,
+        FeatureType: { COUNTRY: 'COUNTRY' },
+        Geocoder: class {
+            async geocode({ address, componentRestrictions }: { address: string; componentRestrictions: { country: string } }) {
+                if (address !== 'Croatia' || componentRestrictions.country !== 'HR') return { results: [] };
+                const viewport = new LatLngBounds().extend({ lat: 42, lng: 13 }).extend({ lat: 47, lng: 19 });
+                return { results: [{ types: ['country'], place_id: 'croatia', geometry: { viewport } }] };
+            }
+        },
         LatLng,
         LatLngBounds,
-        Marker: Overlay,
+        Marker: class extends Overlay {
+            private map?: MockMap;
+            setMap(map?: MockMap) { this.map = map; }
+            setTitle(title: string) {
+                if (this.map) this.map.container.dataset.pin = title;
+            }
+        },
         Polyline: Overlay,
         Rectangle,
         Polygon: Overlay,

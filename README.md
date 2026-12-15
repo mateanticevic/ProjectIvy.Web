@@ -62,6 +62,7 @@ Values come from Vite env files (`.env`, `.env.local`, `.env.production`). Do no
 | `VITE_ACCESS_TOKEN_COOKIE_DOMAIN` | Domain of the `AccessToken` cookie |
 | `VITE_CDN_URL` | CDN for icons and media |
 | `VITE_HUB_URL` | SignalR hub base URL |
+| `VITE_GOOGLE_MAPS_COUNTRY_MAP_ID` | Optional [JavaScript vector Map ID](https://developers.google.com/maps/documentation/javascript/dds-boundaries/start) from the API key’s project. Enable the Country feature layer in the linked map style to outline the selected country. Without it, the map still zooms to the country. |
 
 Sign-in stores the access token in the `AccessToken` cookie. API calls send `credentials: 'include'` and clear that cookie on 401.
 

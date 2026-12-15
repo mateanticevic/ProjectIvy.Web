@@ -25,6 +25,13 @@ test('links country flags to a table of all country cities', async ({ page, api 
     await link.click();
     await expect(page).toHaveURL(/\/country\/HR$/);
     await expect(page.getByRole('heading', { name: 'Croatia', exact: true })).toBeVisible();
+    const map = page.getByRole('region', { name: 'Map' });
+    await expect(map).toBeVisible();
+    await expect(map).toHaveAttribute('data-fitted-bounds', JSON.stringify({ south: 42, west: 13, north: 47, east: 19 }));
+    await expect(map).toHaveAttribute('data-selected');
+    expect(JSON.parse((await map.getAttribute('data-selected'))!)).toMatchObject({ strokeColor: '#0759bc', fillOpacity: 0 });
+    await expect(map).toHaveAttribute('data-neighbor', 'null');
+    await expect(map).not.toHaveAttribute('data-pin');
     const table = page.getByRole('table', { name: 'Cities', exact: true });
     await expect(table.locator('tbody tr')).toHaveCount(3);
     await expect(table.locator('tbody tr td:first-child')).toHaveText(['Split', 'Unknown', 'Zagreb']);
@@ -37,10 +44,57 @@ test('links country flags to a table of all country cities', async ({ page, api 
     await api.assertLoaded();
 });
 
+test('filters cities by visited status and restores the full list', async ({ page, api }) => {
+    api.useScenario(mocks);
+    await page.goto('/country/HR');
+    const filter = page.getByRole('checkbox', { name: 'Only visited' });
+    const names = page.getByRole('table', { name: 'Cities' }).locator('tbody td:first-child');
+    await expect(filter).not.toBeChecked();
+    await expect(names).toHaveText(['Split', 'Unknown', 'Zagreb']);
+    await filter.check();
+    await expect(names).toHaveText(['Zagreb']);
+    await filter.uncheck();
+    await expect(names).toHaveText(['Split', 'Unknown', 'Zagreb']);
+    await api.assertLoaded();
+});
+
+test('combines city name search with the visited filter', async ({ page, api }) => {
+    api.useScenario(mocks);
+    await page.goto('/country/HR');
+    const search = page.getByRole('searchbox', { name: 'Search by city name' });
+    const filter = page.getByRole('checkbox', { name: 'Only visited' });
+    const names = page.getByRole('table', { name: 'Cities' }).locator('tbody td:first-child');
+    await search.fill(' pLi ');
+    await expect(names).toHaveText(['Split']);
+    await filter.check();
+    await expect(page.getByText('No visited cities found.')).toBeVisible();
+    await search.clear();
+    await expect(names).toHaveText(['Zagreb']);
+    await filter.uncheck();
+    await expect(names).toHaveText(['Split', 'Unknown', 'Zagreb']);
+    await api.assertLoaded();
+});
+
+test('keeps the filter available when no cities have been visited', async ({ page, api }) => {
+    api.useScenario(mocks.map(mock => mock.resource === 'city/visited' ? { ...mock, body: [] } : mock));
+    await page.goto('/country/HR');
+    const filter = page.getByRole('checkbox', { name: 'Only visited' });
+    await filter.check();
+    await expect(page.getByText('No visited cities found.')).toBeVisible();
+    await filter.uncheck();
+    await expect(page.getByRole('table', { name: 'Cities' })).toBeVisible();
+    await api.assertLoaded();
+});
+
 test('opens country cities directly on mobile', async ({ page, api }) => {
     api.useScenario(mocks);
+    await page.addInitScript(() => localStorage.setItem('disableBoundaries', 'true'));
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/country/HR');
+    const map = page.getByRole('region', { name: 'Map' });
+    await expect(map).toHaveAttribute('data-fitted-bounds');
+    await expect(map).not.toHaveAttribute('data-selected');
+    await expect(map).not.toHaveAttribute('data-pin');
     await expect(page.getByRole('table', { name: 'Cities', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await api.assertLoaded();

@@ -2,6 +2,7 @@ import React from 'react';
 import { GoogleMap, useJsApiLoader } from '@react-google-maps/api';
 
 interface Props {
+    mapId?: string;
     children?: React.ReactNode;
     defaultCenter?: google.maps.LatLng | { lat?: number; lng?: number };
     defaultZoom?: number;
@@ -18,7 +19,7 @@ const isDarkTheme = (): boolean => {
     return document.documentElement.getAttribute('data-bs-theme') === 'dark';
 };
 
-const Map = ({ onBoundsChanged, onIdle, onDragEnd, onClick, onZoomChanged, defaultZoom, defaultCenter, children, onLoad: childrenOnload }: Props) => {
+const Map = ({ mapId, onBoundsChanged, onIdle, onDragEnd, onClick, onZoomChanged, defaultZoom, defaultCenter, children, onLoad: childrenOnload }: Props) => {
     const { isLoaded } = useJsApiLoader({
         id: 'google-map-script',
         googleMapsApiKey: 'AIzaSyC2Xp07hffemgAHYenBMKxeAeJ017nIbbk'
@@ -56,6 +57,7 @@ const Map = ({ onBoundsChanged, onIdle, onDragEnd, onClick, onZoomChanged, defau
     }, []);
 
     const options: google.maps.MapOptions = {
+        mapId,
         mapTypeControl: false,
         streetViewControl: false,
         zoomControl: false,

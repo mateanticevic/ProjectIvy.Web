@@ -34,6 +34,7 @@ export default defineConfig({
             VITE_HUB_URL: `${baseURL}/test-hub`,
             VITE_APP_URL: baseURL,
             VITE_ACCESS_TOKEN_COOKIE_DOMAIN: '127.0.0.1',
+            VITE_GOOGLE_MAPS_COUNTRY_MAP_ID: 'test-country-map',
         },
     },
 });
