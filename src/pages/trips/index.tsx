@@ -11,6 +11,7 @@ import TripModal from './trip-modal';
 import StayModal from './stay-modal';
 import YearTrips from './year-trips';
 import type { DistributionDatum } from 'components/distribution-card';
+import Spinner from 'components/spinner';
 import api from 'api/main';
 import { CountryListVisited, TripFilters } from 'types/trips';
 import { DateFormElement, DistributionCard, FlagIcon, SmartScroll } from 'components';
@@ -262,6 +263,12 @@ class TripsPage extends Page<unknown, State> {
                         <Card>
                             <Card.Header>Geohash</Card.Header>
                             <Card.Body>
+                                {geohashCoverage === null &&
+                                    <div className="text-center" role="status" aria-label="Loading geohash coverage">
+                                        <Spinner size="2x" />
+                                    </div>
+                                }
+                                {geohashCoverage?.length === 0 && 'Could not load geohash coverage.'}
                                 {geohashCoverage?.filter(({ precision }) => precision <= 2).map(({ precision, visited }) => {
                                     const percent = Math.round(visited * 100 / 32 ** precision);
                                     return (
@@ -274,7 +281,7 @@ class TripsPage extends Page<unknown, State> {
                                         </div>
                                     );
                                 })}
-                                {geohashCoverage &&
+                                {!!geohashCoverage?.length &&
                                     <div className="d-flex flex-wrap gap-1 mt-2">
                                         {geohashCoverage.filter(({ precision }) => precision >= 3).map(({ precision, visited }) =>
                                             <div key={precision} className="d-inline-flex flex-column align-items-center">
@@ -323,7 +330,8 @@ class TripsPage extends Page<unknown, State> {
         Promise.all(GEOHASH_PRECISIONS.map(precision =>
             api.geohash.getUniqueCount({ Precision: precision })
                 .then(visited => ({ precision, visited: Number(visited) }))
-        )).then(geohashCoverage => this.setState({ geohashCoverage }));
+        )).then(geohashCoverage => this.setState({ geohashCoverage }))
+            .catch(() => this.setState({ geohashCoverage: [] }));
     };
 
     loadVisited = () => {
