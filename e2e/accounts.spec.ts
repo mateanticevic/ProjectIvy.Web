@@ -165,16 +165,18 @@ test('debounces transaction search and keeps it when loading more', async ({ pag
     expect(queries).toEqual([{}, { Search: 'coffee' }, { Search: 'coffee', Page: '2' }, {}]);
 });
 
-test('links a transaction across accounts within one calendar day', async ({ page, api }) => {
+test('links a transaction across accounts using an editable date range', async ({ page, api }) => {
     api.useScenario(scenarios.accounts);
     const source = { id: 'source', created: '2026-03-01T12:00:00', description: 'Outgoing transfer', amount: -50 };
     const linked = { ...source, id: 'existing', description: 'Existing transfer', amount: 50, linkedTransactionId: 'other' };
     await page.route(`**/test-api/account/${account.id}/transaction`, route =>
         route.fulfill({ json: { count: 2, items: [source, linked] } }));
+    let from = '2026-02-28';
+    let to = '2026-03-02';
     await page.route('**/test-api/transaction?*', route => {
         const query = new URL(route.request().url()).searchParams;
         expect(Object.fromEntries(query)).toEqual({
-            From: '2026-02-28', To: '2026-03-02', PageAll: 'true', ExcludeId: source.id,
+            From: from, To: to, PageAll: 'true', ExcludeId: source.id,
             HasLinkedTransaction: 'false', AmountGreaterThanOrEqual: '0',
         });
         const items = [
@@ -204,9 +206,29 @@ test('links a transaction across accounts within one calendar day', async ({ pag
     await page.getByRole('button', { name: 'Link', exact: true }).click();
     const modal = page.getByRole('dialog');
     const confirm = modal.getByRole('button', { name: 'Link', exact: true });
+    const start = modal.getByLabel('From', { exact: true });
+    const end = modal.getByLabel('To', { exact: true });
+    await expect(start).toHaveValue(from);
+    await expect(end).toHaveValue(to);
     await expect(confirm).toBeDisabled();
     await modal.getByRole('combobox', { name: 'Link to' }).click();
     await expect(modal.getByRole('option')).toHaveText([/Previous day/, /Same day/, /50.00.*Savings.*Incoming transfer/]);
+    await modal.getByRole('option', { name: /Incoming transfer/ }).click();
+    from = '2026-03-03';
+    await start.fill(from);
+    await modal.locator('.modal-title').click();
+    await expect(confirm).toBeDisabled();
+    await expect(modal.getByText('From must be on or before To.')).toBeVisible();
+    to = '2026-03-04';
+    await end.fill(to);
+    await modal.locator('.modal-title').click();
+    await modal.getByRole('combobox', { name: 'Link to' }).click();
+    await expect(modal.getByRole('option')).toHaveText([/Too late/]);
+    await modal.getByRole('combobox').press('Escape');
+    from = '2026-03-02';
+    await start.fill(from);
+    await modal.locator('.modal-title').click();
+    await modal.getByRole('combobox', { name: 'Link to' }).click();
     await modal.getByRole('option', { name: /Incoming transfer/ }).click();
     expect(requests).toBe(0);
     await confirm.click();
