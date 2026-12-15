@@ -8,7 +8,7 @@ import { RiPlayListAddLine } from 'react-icons/ri';
 import AsyncSelect from 'react-select/async';
 
 import api from 'api/main';
-import { DatetimeInput, SmartScroll } from 'components';
+import { DatetimeInput, DatetimeLocationBadge, SmartScroll } from 'components';
 import BankAccounts from './bank-accounts';
 import AccountModal from './account-modal';
 import CreateExpenseModal from './create-expense-modal';
@@ -485,9 +485,9 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                             <Card key={transaction.id ?? index}>
                                 <Card.Body className="d-flex align-items-center gap-2">
                                     <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                                        <time dateTime={moment(transaction.created).format('YYYY-MM-DD')} className="d-block small text-body-secondary mb-1">
-                                            {moment(transaction.created).format('D MMM YYYY')}
-                                        </time>
+                                        <div className="mb-1">
+                                            <DatetimeLocationBadge dateTime={transaction.created} />
+                                        </div>
                                         <div className="fw-medium text-break">
                                             {transaction.description || 'Transaction'}
                                             {transaction.linkedTransactionId && (

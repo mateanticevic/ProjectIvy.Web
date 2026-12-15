@@ -52,7 +52,9 @@ export function installMockMaps() {
             container.setAttribute('aria-label', 'Map');
         }
 
-        setOptions() {}
+        setOptions(options: { cameraControl?: boolean }) {
+            if (options.cameraControl !== undefined) this.container.dataset.cameraControl = String(options.cameraControl);
+        }
         getMapCapabilities() {
             return { isDataDrivenStylingAvailable: this.options?.mapId === 'test-country-map' && !localStorage.getItem('disableBoundaries') };
         }
@@ -67,6 +69,7 @@ export function installMockMaps() {
             };
         }
         setCenter(center: LatLng | { lat: number; lng: number }) {
+            this.container.dataset.center = JSON.stringify(center);
             this.center = center instanceof LatLng ? center : new LatLng(center.lat, center.lng);
         }
         getBounds() {
@@ -125,6 +128,13 @@ export function installMockMaps() {
         LatLngBounds,
         Marker: class extends Overlay {
             private map?: MockMap;
+            constructor(options: { map?: MockMap }) {
+                super();
+                this.map = options.map;
+            }
+            setPosition(position?: object) {
+                if (this.map) this.map.container.dataset.marker = JSON.stringify(position);
+            }
             setMap(map?: MockMap) { this.map = map; }
             setTitle(title: string) {
                 if (this.map) this.map.container.dataset.pin = title;

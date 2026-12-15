@@ -19,7 +19,10 @@ function getDistance(filters) {
     return api.get('tracking/distance', filters);
 }
 
-const getLastLocation = () => api.get('tracking/lastLocation');
+type LastLocationQuery = paths['/Tracking/LastLocation']['get']['parameters']['query'];
+
+const getLastLocation = (filters?: LastLocationQuery): Promise<components['schemas']['TrackingLocation']> =>
+    api.get('tracking/lastLocation', filters);
 
 interface LastParameters {
     at?: string;

@@ -5,7 +5,7 @@ import { Col, FormLabel, FormControl, FormGroup, InputGroup, Row, Tab, Tabs, Bad
 import ExpenseFormFilesTab from './expense-form-files-tab';
 import ExpenseTransactions from './expense-transactions';
 import Select from 'components/select';
-import { DateFormElement } from 'components';
+import { DateFormElement, DatetimeLocationBadge } from 'components';
 import { UserContext } from 'contexts/user-context';
 import { SelectOption } from 'types/common';
 import type { ExpenseDraft } from 'types/expenses';
@@ -254,28 +254,12 @@ const ExpenseForm = ({ cards, currencies, descriptionSuggestions, expense, fileT
             <Tab className="pt-3" eventKey={4} title="Info">
                 <Row>
                     <Col className="mb-3" lg={6}>
-                        <FormGroup>
-                            <FormLabel>Created</FormLabel>
-                            <InputGroup>
-                                <FormControl
-                                    value={expense.timestamp || ''}
-                                    type="text"
-                                    readOnly
-                                />
-                            </InputGroup>
-                        </FormGroup>
+                        <FormLabel className="d-block">Created</FormLabel>
+                        <DatetimeLocationBadge dateTime={expense.timestamp} />
                     </Col>
                     <Col className="mb-3" lg={6}>
-                        <FormGroup>
-                            <FormLabel>Modified</FormLabel>
-                            <InputGroup>
-                                <FormControl
-                                    value={expense.modified || ''}
-                                    type="text"
-                                    readOnly
-                                />
-                            </InputGroup>
-                        </FormGroup>
+                        <FormLabel className="d-block">Modified</FormLabel>
+                        <DatetimeLocationBadge dateTime={expense.modified} />
                     </Col>
                 </Row>
                 <Row>

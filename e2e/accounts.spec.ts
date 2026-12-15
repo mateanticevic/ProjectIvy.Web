@@ -319,3 +319,38 @@ test('creates an expense linked to the selected debit', async ({ page, api }) =>
     };
     expect(requests).toEqual([payload, payload]);
 });
+
+test('opens a map at the transaction UTC timestamp on demand', async ({ page, api }) => {
+    api.useScenario(scenarios.accounts);
+    const transaction = { id: 'coffee', description: 'Coffee', amount: -2, created: '2026-03-01T23:59:58.123' };
+    const midnight = { id: 'tea', description: 'Tea', amount: -1, created: '2026-03-01T00:00:00.456Z' };
+    await page.route(`**/test-api/account/${account.id}/transaction*`, route =>
+        route.fulfill({ json: { count: 2, items: [transaction, midnight] } }));
+    const lookups: (string | null)[] = [];
+    await page.route('**/test-api/tracking/lastLocation*', route => {
+        lookups.push(new URL(route.request().url()).searchParams.get('at'));
+        return route.fulfill({ json: lookups.length === 1 ? { tracking: { latitude: 45.81, longitude: 15.98 } } : {} });
+    });
+    await page.goto('/accounts');
+    await api.assertLoaded();
+    await page.getByText(account.name).first().click();
+
+    const badge = page.getByRole('button', { name: /23:59:58$/ });
+    await expect(badge).toBeVisible();
+    expect(lookups).toEqual([]);
+    await badge.click();
+    const map = page.getByRole('region', { name: 'Map' });
+    await expect(map).toBeInViewport();
+    expect(lookups).toEqual([transaction.created + 'Z']);
+    const position = JSON.stringify({ lat: 45.81, lng: 15.98 });
+    await expect(map).toHaveAttribute('data-center', position);
+    await expect(map).toHaveAttribute('data-marker', position);
+    await expect(map).toHaveAttribute('data-camera-control', 'false');
+    await page.keyboard.press('Escape');
+    await expect(map).toBeHidden();
+    const midnightBadge = page.locator(`button:has(time[datetime="${midnight.created}"])`);
+    await expect(midnightBadge).toHaveText(/^1 .+ 2026$/);
+    await midnightBadge.click();
+    await expect(page.getByText('No location available.')).toBeVisible();
+    expect(lookups[1]).toBe(midnight.created);
+});
