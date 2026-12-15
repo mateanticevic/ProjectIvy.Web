@@ -3,7 +3,7 @@ import _ from 'lodash';
 import { useDropzone } from 'react-dropzone';
 import { getFilesFromEvent } from 'utils/dropzone-helper';
 import { Button, ButtonGroup, Card, Col, Container, Dropdown, FormControl, FormGroup, FormLabel, Row, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
-import { FaLink } from 'react-icons/fa';
+import { FaLink, FaPlus } from 'react-icons/fa';
 import { RiPlayListAddLine } from 'react-icons/ri';
 import AsyncSelect from 'react-select/async';
 
@@ -519,11 +519,11 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                                                     disabled={!selectedAccount?.currency?.id || !Number.isFinite(transaction.amount)}
                                                     onClick={() => setExpenseTransaction({ ...transaction, account: selectedAccount })}
                                                 >
-                                                    Create expense
+                                                    <FaPlus aria-hidden="true" className="me-2" />Create expense
                                                 </Dropdown.Item>
                                             )}
                                             <Dropdown.Item as="button" disabled={!transaction.amount} onClick={() => setTransactionToLink(transaction)}>
-                                                Link
+                                                <FaLink aria-hidden="true" className="me-2" />Link
                                             </Dropdown.Item>
                                         </Dropdown.Menu>
                                     </Dropdown>
