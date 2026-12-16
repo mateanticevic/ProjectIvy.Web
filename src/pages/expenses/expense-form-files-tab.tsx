@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Col, Row, Table } from 'react-bootstrap';
+import { Button, Col, Row, Table } from 'react-bootstrap';
 import { useDropzone } from 'react-dropzone';
+import { FaCloudUploadAlt } from 'react-icons/fa';
 
 import { UploadedFile } from 'types/common';
 import { ExpenseFileRow } from './expense-file-row';
@@ -21,7 +22,11 @@ interface Props {
 }
 
 const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, fileTypes }: Props) => {
-    const { acceptedFiles, getRootProps, getInputProps } = useDropzone({ getFilesFromEvent });
+    const { acceptedFiles, getRootProps, getInputProps, isDragActive, open } = useDropzone({
+        getFilesFromEvent,
+        noClick: true,
+        noKeyboard: true,
+    });
     const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
 
     useEffect(() => {
@@ -64,14 +69,15 @@ const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, fileTypes }: Props) 
                     </Col>
                 </Row>
             }
-            <Row>
-                <Col lg={12}>
-                    <div className="dropzone" {...getRootProps()}>
-                        <input {...getInputProps()} />
-                        Drag & drop or click here
-                    </div>
-                </Col>
-            </Row>
+            <div
+                {...getRootProps()}
+                className={`expense-dropzone d-flex flex-column align-items-center gap-2 rounded-3 p-4 ${isDragActive ? 'border-primary bg-primary-subtle' : 'bg-body-tertiary'}`}
+            >
+                <input {...getInputProps()} />
+                <FaCloudUploadAlt className="text-primary" size={36} aria-hidden="true" />
+                <span className="fw-semibold">{isDragActive ? 'Drop files to upload' : 'Drag and drop files here'}</span>
+                <Button type="button" onClick={open}>Choose files</Button>
+            </div>
             <Row>
                 <Col lg={12}>
                     {uploadedFiles?.length > 0 &&

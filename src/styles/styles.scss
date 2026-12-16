@@ -276,14 +276,6 @@ body #app {
     }
   }
 
-  .dropzone {
-    padding: 40px;
-    background: $color-bg-dropzone;
-    border-style: dashed;
-    border-radius: 3px;
-    text-align: center;
-  }
-
   .warning {
     background-color: $color-bg-warning;
   }
@@ -444,6 +436,10 @@ body #app {
       }
     }
   }
+}
+
+.expense-dropzone {
+  border: 2px dashed var(--bs-secondary-color);
 }
 
 .form-grid {
