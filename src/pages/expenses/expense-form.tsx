@@ -30,7 +30,7 @@ export interface ExpenseFormProps {
     files?: ExpenseFile[] | null;
     paymentTypes: PaymentType[];
     types: SelectOption[];
-    linkFile: (fileId: string, file: ExpenseFileBinding) => void;
+    linkFile: (fileId: string, file: ExpenseFileBinding) => Promise<boolean>;
     onChange: (expense: ExpenseDraft) => void;
     uploadFile: (file: File) => Promise<string>;
     vendorPois: Poi[];

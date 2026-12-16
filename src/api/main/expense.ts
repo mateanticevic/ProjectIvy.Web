@@ -39,7 +39,7 @@ function getCountByVendor(filters) {
     return api.get('expense/count/byvendor', filters);
 }
 
-function getFiles(expenseId) {
+function getFiles(expenseId: string): Promise<components['schemas']['ExpenseFile'][]> {
     return api.get(`expense/${expenseId}/file`);
 }
 

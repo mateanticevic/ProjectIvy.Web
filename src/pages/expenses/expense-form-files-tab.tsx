@@ -17,7 +17,7 @@ type FileType = components['schemas']['FileType'];
 interface Props {
     files?: ExpenseFile[] | null;
     fileTypes: FileType[];
-    linkFile: (fileId: string, expenseFile: ExpenseFileBinding) => void;
+    linkFile: (fileId: string, expenseFile: ExpenseFileBinding) => Promise<boolean>;
     uploadFile: (file: File) => Promise<string>;
 }
 
@@ -27,6 +27,7 @@ const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, fileTypes }: Props) 
         noClick: true,
         noKeyboard: true,
     });
+    const [isLinking, setIsLinking] = useState(false);
     const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
 
     useEffect(() => {
@@ -40,18 +41,25 @@ const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, fileTypes }: Props) 
                     };
                 }));
 
-            setUploadedFiles([
-                ...uploadedFiles,
-                ...newUploadedFiles,
-            ]);
+            setUploadedFiles(current => [...current, ...newUploadedFiles]);
         }
 
         effect();
     }, [acceptedFiles]);
 
-    const onLinkFile = (fileId: string, expenseFile: ExpenseFileBinding) => {
-        linkFile(fileId, expenseFile);
-        setUploadedFiles(uploadedFiles.filter(x => x.id != fileId));
+    const removeUpload = (fileId: string) => {
+        setUploadedFiles(current => current.filter(x => x.id !== fileId));
+    };
+
+    const onLinkFile = async (fileId: string, expenseFile: ExpenseFileBinding) => {
+        setIsLinking(true);
+        try {
+            if (await linkFile(fileId, expenseFile)) {
+                removeUpload(fileId);
+            }
+        } finally {
+            setIsLinking(false);
+        }
     };
 
     return (
@@ -87,6 +95,8 @@ const ExpenseFormFilesTab = ({ uploadFile, files, linkFile, fileTypes }: Props) 
                                     <ExpenseFileUploadRow
                                         key={uploadedFile.id}
                                         fileTypes={fileTypes}
+                                        isLinking={isLinking}
+                                        onDeleted={removeUpload}
                                         linkFile={onLinkFile}
                                         uploadedFile={uploadedFile}
                                     />

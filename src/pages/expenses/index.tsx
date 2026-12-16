@@ -41,7 +41,6 @@ interface State {
     expenses: PagedList<Expense>;
     expensesAreLoading: boolean;
     fileTypes: FileType[];
-    files?: Expense['files'];
     filters: ExpenseFilters;
     isLinkModalOpen: boolean;
     isModalOpen: boolean;
@@ -93,7 +92,6 @@ class ExpensesPage extends Page<Props, State> {
             items: [],
         },
         expensesAreLoading: true,
-        files: [],
         fileTypes: [],
         filters: {
             from: moment().month(0).date(1).format('YYYY-MM-DD'), // YYYY-01-01
@@ -352,12 +350,23 @@ class ExpensesPage extends Page<Props, State> {
         });
     };
 
-    linkExpenseFile = (expenseId: string, fileId: string, expenseFile: components['schemas']['ExpenseFileBinding']) =>
-        api.expense
-            .postFile(expenseId, fileId, expenseFile)
-            .then(() => {
-                this.onFiltersChanged(undefined, true);
-            });
+    linkExpenseFile = async (expenseId: string, fileId: string, expenseFile: components['schemas']['ExpenseFileBinding']) => {
+        try {
+            await api.expense.postFile(expenseId, fileId, expenseFile);
+        } catch {
+            this.props.toast('Failed', 'Could not link the file. Please try again.');
+            return false;
+        }
+
+        this.onFiltersChanged(undefined, true);
+        try {
+            const files = await api.expense.getFiles(expenseId);
+            this.setState(({ expense }) => expense?.id === expenseId ? { expense: { ...expense, files } } : null);
+        } catch {
+            this.props.toast('File linked', 'Could not refresh the files. Reopen the expense to see the file.');
+        }
+        return true;
+    };
 
     newExpense = (): Partial<Expense> => {
         return {
@@ -405,7 +414,6 @@ class ExpensesPage extends Page<Props, State> {
                 date: moment(expense.date).format('YYYY-MM-DD'),
                 datePaid: expense.datePaid ? moment(expense.datePaid).format('YYYY-MM-DD') : undefined,
             },
-            files: expense.files,
             isModalOpen: true,
         });
     };

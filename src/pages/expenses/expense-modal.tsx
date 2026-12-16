@@ -10,7 +10,7 @@ interface Props extends Omit<ExpenseFormProps, 'linkFile'> {
     isSaving: boolean;
     onExpenseAdd: (closeModal: boolean) => void;
     onClose: () => void;
-    linkFile: (id: string, ...args: Parameters<ExpenseFormProps['linkFile']>) => void;
+    linkFile: (id: string, ...args: Parameters<ExpenseFormProps['linkFile']>) => Promise<boolean>;
 }
 
 const ExpenseModal = ({ cards, currencies, expense, descriptionSuggestions, files, fileTypes, isOpen, isSaving, types, paymentTypes, vendorPois, linkFile, onExpenseAdd, onChange, onClose, uploadFile }: Props) => {
