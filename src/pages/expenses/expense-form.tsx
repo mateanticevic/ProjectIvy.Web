@@ -1,11 +1,12 @@
 import AsyncCreatableSelect from 'react-select/async-creatable';
+import moment from 'moment';
 import React, { useContext } from 'react';
-import { Col, FormLabel, FormControl, FormGroup, InputGroup, Row, Tab, Tabs, Badge, Form } from 'react-bootstrap';
+import { Button, Col, FormLabel, FormControl, FormGroup, InputGroup, Row, Tab, Tabs, Badge, Form } from 'react-bootstrap';
 
 import ExpenseFormFilesTab from './expense-form-files-tab';
 import ExpenseTransactions from './expense-transactions';
 import Select from 'components/select';
-import { DateFormElement, DatetimeLocationBadge } from 'components';
+import { DateFormElement, DatetimeInput, DatetimeLocationBadge } from 'components';
 import { UserContext } from 'contexts/user-context';
 import { SelectOption } from 'types/common';
 import type { ExpenseDraft } from 'types/expenses';
@@ -66,21 +67,44 @@ const ExpenseForm = ({ cards, currencies, descriptionSuggestions, expense, fileT
     return (
         <Tabs id="expenseFormTabs" defaultActiveKey={1}>
             <Tab className="pt-3" eventKey={1} title="General">
-                <Row>
-                    <Col className="mb-3" lg={6}>
+                <Row className="expense-dates">
+                    <Col className="mb-3" lg={4}>
                         <DateFormElement
                             label="Date"
                             onChange={date => onChange({ date })}
                             value={expense.date}
                         />
                     </Col>
-                    <Col className="mb-3" lg={6}>
+                    <Col className="mb-3" lg={4}>
                         <DateFormElement
                             label="Date paid"
                             onChange={datePaid => onChange({ datePaid })}
                             value={expense.datePaid}
                         />
                     </Col>
+                    <Col className="mb-3" lg={4}>
+                        <FormGroup controlId="expense-exact-time">
+                            <FormLabel>Exact time (UTC)</FormLabel>
+                            <InputGroup>
+                                <DatetimeInput
+                                    inputProps={{
+                                        id: 'expense-exact-time',
+                                        className: 'form-control',
+                                        placeholder: 'YYYY-MM-DD HH:mm:ss',
+                                        ...(!expense.exactTime && { value: '' }),
+                                    }}
+                                    timeFormat="HH:mm:ss"
+                                    value={expense.exactTime ? moment.utc(expense.exactTime) : ''}
+                                    onChange={value => onChange({ exactTime: value ? moment.utc(value, 'YYYY-MM-DD HH:mm:ss').toISOString() : null })}
+                                />
+                                <Button variant="outline-secondary" aria-label="Clear exact time" onClick={() => onChange({ exactTime: null })}>
+                                    ×
+                                </Button>
+                            </InputGroup>
+                        </FormGroup>
+                    </Col>
+                </Row>
+                <Row>
                     <Col className="mb-3" lg={6}>
                         <FormGroup>
                             <FormLabel>Type</FormLabel>

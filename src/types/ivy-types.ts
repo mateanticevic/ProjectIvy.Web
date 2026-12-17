@@ -12803,6 +12803,8 @@ export interface components {
             date?: string;
             /** Format: date-time */
             datePaid?: string;
+            /** Format: date-time */
+            exactTime?: string | null;
             expenseType?: components["schemas"]["ExpenseType"];
             externalId?: string | null;
             files?: components["schemas"]["ExpenseFile"][] | null;
@@ -12834,6 +12836,8 @@ export interface components {
             date?: string;
             /** Format: date-time */
             datePaid?: string | null;
+            /** Format: date-time */
+            exactTime?: string | null;
             expenseTypeId?: string | null;
             externalId?: string | null;
             id?: string | null;

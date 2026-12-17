@@ -4,6 +4,7 @@ import { FaUniversity, FaCreditCard, FaMoneyBill, FaFile, FaLink, FaShoppingCart
 import { RiExchangeDollarLine, RiMore2Fill, RiScissorsLine } from 'react-icons/ri';
 import { SiRevolut } from 'react-icons/si';
 
+import { DatetimeLocationMarker } from 'components';
 import ExpenseTypeIcon from 'components/expense-type-icon';
 import { Name } from 'types/common';
 import { PaymentType } from 'consts/service';
@@ -66,7 +67,7 @@ const ExpenseItem = ({ expense, onClick, onSplit }: Props) => {
                 </div>
                 <div className="expense-item-payment">
                     <div className="expense-item-payment-type">
-                        <div className="expense-item-flags">
+                        <div className="expense-item-flags align-items-center">
                             {onSplit &&
                                 <Dropdown align="end" onClick={event => event.stopPropagation()}>
                                     <Dropdown.Toggle
@@ -86,6 +87,11 @@ const ExpenseItem = ({ expense, onClick, onSplit }: Props) => {
                                         </Dropdown.Item>
                                     </Dropdown.Menu>
                                 </Dropdown>
+                            }
+                            {expense.exactTime &&
+                                <span style={{ display: 'contents' }} onClick={event => event.stopPropagation()}>
+                                    <DatetimeLocationMarker dateTime={expense.exactTime} />
+                                </span>
                             }
                             {renderPaymentTypeIcon(expense!.paymentType!)}
                             {expense.parentCurrency &&

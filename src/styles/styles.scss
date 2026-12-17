@@ -802,6 +802,11 @@ body #app {
   }
 }
 
+.expense-dates .rdt {
+  flex: 1;
+  min-width: 0;
+}
+
 // React-datetime primary color overrides (both themes)
 .rdt {
   .rdtPicker {

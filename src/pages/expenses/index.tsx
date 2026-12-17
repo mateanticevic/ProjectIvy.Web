@@ -562,6 +562,7 @@ class ExpensesPage extends Page<Props, State> {
             expenseTypeId: e.expenseType.id,
             date: e.date,
             datePaid: e.datePaid ?? e.date,
+            exactTime: e.exactTime ?? null,
             timestamp: e.timestamp,
             parentAmount: e.parentAmount,
             parentCurrencyId: e.parentCurrency ? e.parentCurrency.id : undefined,
