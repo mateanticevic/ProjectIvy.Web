@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import _ from 'lodash';
 import { useDropzone } from 'react-dropzone';
 import { getFilesFromEvent } from 'utils/dropzone-helper';
@@ -59,6 +60,9 @@ const emptyTransaction = (): TransactionForm => ({
 });
 
 const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }> = ({ toast }) => {
+    const navigate = useNavigate();
+    const { accountId } = useParams();
+    const [accountsLoaded, setAccountsLoaded] = useState(false);
     const selectedAccountId = useRef<string | null | undefined>(undefined);
     const [isImporting, setIsImporting] = useState(false);
     const [relinkingAccountIds, setRelinkingAccountIds] = useState<Set<string>>(new Set());
@@ -111,6 +115,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
             items: accountsResponse?.items ?? []
         });
         setAccountsPage(0);
+        setAccountsLoaded(true);
     };
 
     useEffect(() => {
@@ -154,12 +159,40 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
     };
 
     const onAccountSelected = (account: Account) => {
-        if (!account.id) return;
-        selectedAccountId.current = account.id;
-        setSelectedAccount(account);
-        setTransactions({ count: 0, items: [] });
-        loadTransactions(account.id).catch(() => toast('Failed', 'Could not load transactions.'));
+        if (account.id && account.id !== accountId) navigate(`/accounts/${account.id}`);
     };
+
+    useEffect(() => {
+        if (selectedAccountId.current === accountId) return;
+        selectedAccountId.current = undefined;
+        transactionRequestVersion.current++;
+        setSelectedAccount(undefined);
+        setTransactions({ count: 0, items: [] });
+        if (!accountId || !accountsLoaded) return;
+
+        let cancelled = false;
+        const select = (account: Account) => {
+            selectedAccountId.current = accountId;
+            setSelectedAccount(account);
+            loadTransactions(accountId).catch(() => toast('Failed', 'Could not load transactions.'));
+        };
+        const account = accounts.items.find(item => item.id === accountId);
+        if (account) {
+            select(account);
+            return;
+        }
+
+        // The linked account may be inactive or beyond the loaded pages.
+        api.account.get({ PageAll: true }).then(response => {
+            if (cancelled) return;
+            const match = response.items?.find(item => item.id === accountId);
+            if (match) select(match);
+            else toast('Failed', 'Account not found.');
+        }).catch(() => {
+            if (!cancelled) toast('Failed', 'Could not load account.');
+        });
+        return () => { cancelled = true; };
+    }, [accountId, accountsLoaded, accounts.items]);
 
     const refreshTransactions = () => {
         const id = selectedAccountId.current;
@@ -323,7 +356,10 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         }
     };
 
-    const accountsByBank = _.groupBy(accounts.items, a => a.bank?.id);
+    const visibleAccounts = selectedAccount && !accounts.items.some(item => item.id === selectedAccount.id)
+        ? [selectedAccount, ...accounts.items]
+        : accounts.items;
+    const accountsByBank = _.groupBy(visibleAccounts, a => a.bank?.id);
     const bankIds = Object.keys(accountsByBank);
 
     return (

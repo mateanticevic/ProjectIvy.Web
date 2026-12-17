@@ -153,7 +153,7 @@ export default class Root extends React.Component<unknown, State> {
                                 <Routes>
                                     <Route path="/" element={<DashboardPage />} />
                                     <Route path="/account" element={<AccountPage />} />
-                                    <Route path="/accounts" element={<AccountsPage toast={this.toast} />} />
+                                    <Route path="/accounts/:accountId?" element={<AccountsPage toast={this.toast} />} />
                                     <Route path="/beer" element={<BeerPage toast={this.toast} />} />
                                     <Route path="/beer/admin" element={<BeerAdminPage />} />
                                     <Route path="/calendar" element={<CalendarYearPage />} />

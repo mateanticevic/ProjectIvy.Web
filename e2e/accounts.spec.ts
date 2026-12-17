@@ -2,6 +2,22 @@ import { account, expenseType, paymentType } from './data';
 import { expect, test } from './fixtures';
 import { scenarios } from './scenarios';
 
+test('restores the selected account from the URL', async ({ page, api }) => {
+    api.useScenario(scenarios.accounts);
+    await page.route(`**/test-api/account/${account.id}/transaction`, route =>
+        route.fulfill({ json: { count: 1, items: [{ id: 'tx', description: 'Linked transaction', amount: 10 }] } }));
+    await page.goto('/accounts');
+    await page.getByText(account.name).first().click();
+    await expect(page).toHaveURL(`/accounts/${account.id}`);
+    const transaction = page.getByText('Linked transaction');
+    await expect(transaction).toBeVisible();
+    await page.reload();
+    await expect(transaction).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL('/accounts');
+    await expect(transaction).toBeHidden();
+});
+
 test('saves a transaction description and clears it for the next transaction', async ({ page, api }) => {
     api.useScenario(scenarios.accounts);
     const transactions: unknown[] = [];
