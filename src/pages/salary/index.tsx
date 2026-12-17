@@ -6,6 +6,7 @@ import api from 'api/main';
 import { DatetimeInput } from 'components';
 import { UserContext } from 'contexts/user-context';
 import { components } from 'types/ivy-types';
+import { FileLink, SalaryFile } from './salary-files';
 import SalaryModal from './salary-modal';
 
 type Salary = components['schemas']['Salary'];
@@ -106,6 +107,20 @@ export default function SalaryPage({ toast }: Props) {
         }
     };
 
+    const updateFile = (file: SalaryFile) => {
+        const id = modal?.salary?.id;
+        if (!id) return;
+        const update = (salary: Salary) => {
+            if (salary.id !== id) return salary;
+            const files = salary.files ?? [];
+            return { ...salary, files: files.some(item => item.id === file.id)
+                ? files.map(item => item.id === file.id ? file : item)
+                : [...files, file] };
+        };
+        setItems(current => current.map(update));
+        setModal(current => current?.salary ? { salary: update(current.salary) } : current);
+    };
+
     const save = async (binding: SalaryBinding) => {
         if (mutationPending.current) return;
         mutationPending.current = true;
@@ -185,7 +200,7 @@ export default function SalaryPage({ toast }: Props) {
                 <>
                     {items.length === 0 ? <p>No salaries found.</p> : (
                         <Table responsive striped hover aria-label="Salaries">
-                            <thead><tr><th>Date</th><th>Currency</th><th className="text-end">Gross</th><th className="text-end text-nowrap">Gross total</th><th className="text-end">Net</th><th className="text-end text-nowrap">Net total</th><th>Actions</th></tr></thead>
+                            <thead><tr><th>Date</th><th>Currency</th><th className="text-end">Gross</th><th className="text-end text-nowrap">Gross total</th><th className="text-end">Net</th><th className="text-end text-nowrap">Net total</th><th>Files</th><th>Actions</th></tr></thead>
                             <tbody>
                                 {items.map(salary => (
                                     <tr key={salary.id}>
@@ -195,6 +210,7 @@ export default function SalaryPage({ toast }: Props) {
                                         <td className="text-end">{amountFormatter.format(salary.grossTotal ?? 0)}</td>
                                         <td className="text-end">{amountFormatter.format(salary.net ?? 0)}</td>
                                         <td className="text-end">{amountFormatter.format(salary.netTotal ?? 0)}</td>
+                                        <td>{salary.files?.map(file => <FileLink key={file.id} file={file} />)}</td>
                                         <td><div className="d-flex gap-2">
                                             <Button size="sm" disabled={actionsDisabled || !salary.id} onClick={() => edit(salary)}>{editingId === salary.id ? 'Loading...' : 'Edit'}</Button>
                                             <Button size="sm" variant="outline-danger" disabled={busy || !!editingId || !salary.id} onClick={() => { setDeleteError(''); setDeleting(salary); }}>Delete</Button>
@@ -213,7 +229,8 @@ export default function SalaryPage({ toast }: Props) {
                     </div>
                 </>
             )}
-            {modal && <SalaryModal salary={modal.salary} currencies={currencies} companies={companies} defaultCurrencyId={user.defaultCurrency?.id} onClose={() => setModal(undefined)} onSave={save} />}
+            {modal && <SalaryModal salary={modal.salary} currencies={currencies} companies={companies} defaultCurrencyId={user.defaultCurrency?.id} onClose={() => setModal(undefined)} onSave={save}
+                onLinked={updateFile} />}
             <Modal show={!!deleting} onHide={() => { if (!mutationPending.current) setDeleting(undefined); }} backdrop="static" aria-labelledby="salary-delete-title">
                 <Modal.Header closeButton={!busy}><Modal.Title id="salary-delete-title">Delete salary</Modal.Title></Modal.Header>
                 <Modal.Body>

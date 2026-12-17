@@ -1,3 +1,4 @@
+import SalaryFiles, { SalaryFile } from './salary-files';
 import React, { useRef, useState } from 'react';
 import moment from 'moment';
 import { Alert, Button, Col, Form, Modal, Row } from 'react-bootstrap';
@@ -16,11 +17,12 @@ interface Props {
     companies: components['schemas']['Company'][];
     currencies: components['schemas']['Currency'][];
     defaultCurrencyId?: string;
+    onLinked: (file: SalaryFile) => void;
     onClose: () => void;
     onSave: (binding: SalaryBinding) => Promise<void>;
 }
 
-export default function SalaryModal({ salary, currencies, companies, defaultCurrencyId, onClose, onSave }: Props) {
+export default function SalaryModal({ salary, currencies, companies, defaultCurrencyId, onLinked, onClose, onSave }: Props) {
     const [date, setDate] = useState(salary?.date ? salary.date.slice(0, 10) : moment().format('YYYY-MM-DD'));
     const [isDateValid, setIsDateValid] = useState(true);
     const [currencyId, setCurrencyId] = useState(salary?.currency?.id ?? defaultCurrencyId ?? '');
@@ -29,11 +31,12 @@ export default function SalaryModal({ salary, currencies, companies, defaultCurr
     const [note, setNote] = useState(salary?.note ?? '');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
+    const [filesPending, setFilesPending] = useState(false);
     const pending = useRef(false);
 
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (pending.current) return;
+        if (pending.current || filesPending) return;
         if (!isDateValid || !moment(date, 'YYYY-MM-DD', true).isValid() || !currencies.some(currency => currency.id === currencyId)) {
             setError('Choose a valid date and currency.');
             return;
@@ -66,9 +69,9 @@ export default function SalaryModal({ salary, currencies, companies, defaultCurr
     };
 
     return (
-        <Modal show onHide={() => { if (!pending.current) onClose(); }} backdrop="static" size="lg" aria-labelledby="salary-modal-title">
+        <Modal show onHide={() => { if (!pending.current && !filesPending) onClose(); }} backdrop="static" size="lg" aria-labelledby="salary-modal-title">
             <Form onSubmit={submit}>
-                <Modal.Header closeButton={!saving}>
+                <Modal.Header closeButton={!saving && !filesPending}>
                     <Modal.Title id="salary-modal-title">{salary ? 'Edit salary' : 'Add salary'}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
@@ -124,10 +127,11 @@ export default function SalaryModal({ salary, currencies, companies, defaultCurr
                             </Col>
                         </Row>
                     </fieldset>
+                    {salary?.id && <SalaryFiles files={salary.files} salaryId={salary.id} saving={saving} onPending={setFilesPending} onLinked={onLinked} />}
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" disabled={saving} onClick={onClose}>Cancel</Button>
-                    <Button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save salary'}</Button>
+                    <Button variant="secondary" disabled={saving || filesPending} onClick={onClose}>Cancel</Button>
+                    <Button type="submit" disabled={saving || filesPending}>{saving ? 'Saving...' : 'Save salary'}</Button>
                 </Modal.Footer>
             </Form>
         </Modal>

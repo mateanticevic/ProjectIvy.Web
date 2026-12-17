@@ -12,4 +12,8 @@ const post = (binding: SalaryBinding): Promise<Salary> => api.post('salary', bin
 const put = async (id: string, binding: SalaryBinding): Promise<void> => { await api.put(`salary/${encodeURIComponent(id)}`, binding); };
 const del = async (id: string): Promise<void> => { await api.del(`salary/${encodeURIComponent(id)}`); };
 
-export default { get, getById, post, put, del };
+const linkFile = async (salaryId: string, fileId: string, binding: components['schemas']['SalaryFileBinding']): Promise<void> => {
+    await api.post(`salary/${encodeURIComponent(salaryId)}/file/${encodeURIComponent(fileId)}`, binding);
+};
+
+export default { get, getById, post, put, del, linkFile };

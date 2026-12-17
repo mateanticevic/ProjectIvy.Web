@@ -277,3 +277,54 @@ test('retries company loading before enabling salary changes', async ({ page }) 
     await page.getByRole('button', { name: 'Add salary', exact: true }).click();
     await expect(page.getByRole('dialog').getByLabel('Company', { exact: true }).getByRole('option', { name: company.name, exact: true })).toHaveCount(1);
 });
+
+test('edit salary uploads, discards and links named documents independently of saving', async ({ page }) => {
+    const files: components['schemas']['SalaryFile'][] = [];
+    await page.route('**/test-api/salary/salary-1', route => route.fulfill({ json: { ...salary, files } }));
+    await page.route('**/test-api/file?**', route => route.fulfill({ json: route.request().postData() }));
+    await page.route('**/test-api/file/temp', route => {
+        expect(route.request().method()).toBe('DELETE');
+        return route.fulfill({ status: 204 });
+    });
+    await page.route('**/test-api/salary/salary-1/file/slip', route => {
+        expect(route.request().method()).toBe('POST');
+        expect(route.request().postDataJSON()).toEqual({ name: 'October payslip' });
+        files.push({ id: 'slip', name: 'October payslip', size: 125, type: { name: 'PDF' }, created: '2026-10-12T10:30:00' });
+        return route.fulfill({ status: 200 });
+    });
+    await page.goto('/salary');
+    await page.getByRole('button', { name: 'Add salary' }).click();
+    await expect(page.getByRole('button', { name: 'Choose files' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByRole('button', { name: 'Edit' }).click();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Choose files' }).click();
+    await (await chooser).setFiles(['temp', 'slip'].map(id => ({ name: id + '.pdf', mimeType: 'application/pdf', buffer: Buffer.from(id) })));
+    await expect(page.getByRole('button', { name: 'Save salary' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Discard' }).first().click();
+    await expect(page.getByLabel('Name for temp.pdf')).toHaveCount(0);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/application\/pdf · 4 B/)).toBeVisible();
+    const name = page.getByLabel('Name for slip.pdf');
+    await name.fill('   ');
+    await name.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Link', exact: true })).toBeDisabled();
+    await name.fill('October payslip');
+    await name.press('Enter');
+    const details = dialog.getByText(/PDF · 125 B · .*10:30/);
+    await expect(details).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('table').getByRole('link', { name: 'October payslip' })).toHaveAttribute('href', /\/file\/slip$/);
+    await page.getByRole('button', { name: 'Edit' }).click();
+    await expect(details).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'October payslip' })).toBeVisible();
+});
+
+test('opens previously linked salary files from the list', async ({ page }) => {
+    const item = { ...salary, files: [{ id: 'previous', name: 'Payroll document' }] };
+    await page.route('**/test-api/salary?**', route => route.fulfill({ json: { items: [item], count: 1 } }));
+    await page.goto('/salary');
+    const link = page.getByRole('link', { name: 'Payroll document' });
+    await expect(link).toHaveAttribute('href', /\/file\/previous$/);
+    await expect(link).toHaveAttribute('target', '_blank');
+});

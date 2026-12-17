@@ -4653,6 +4653,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/Expense/{expenseId}/File/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    expenseId: string;
+                    fileId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ExpenseFileBinding"];
+                    "text/json": components["schemas"]["ExpenseFileBinding"];
+                    "application/*+json": components["schemas"]["ExpenseFileBinding"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    expenseId: string;
+                    fileId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/Expense/{expenseId}": {
         parameters: {
             query?: never;
@@ -6183,48 +6245,6 @@ export interface paths {
                     "application/json": components["schemas"]["ExpenseSplitBinding"];
                     "text/json": components["schemas"]["ExpenseSplitBinding"];
                     "application/*+json": components["schemas"]["ExpenseSplitBinding"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/Expense/{expenseId}/File/{fileId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    expenseId: string;
-                    fileId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["ExpenseFileBinding"];
-                    "text/json": components["schemas"]["ExpenseFileBinding"];
-                    "application/*+json": components["schemas"]["ExpenseFileBinding"];
                 };
             };
             responses: {
@@ -9941,6 +9961,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/Salary/{salaryId}/File/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    salaryId: string;
+                    fileId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SalaryFileBinding"];
+                    "text/json": components["schemas"]["SalaryFileBinding"];
+                    "application/*+json": components["schemas"]["SalaryFileBinding"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/Stay": {
         parameters: {
             query?: never;
@@ -11543,6 +11605,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/Transaction/{valueId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    valueId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionWithAccount"];
+                        "application/json": components["schemas"]["TransactionWithAccount"];
+                        "text/json": components["schemas"]["TransactionWithAccount"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/Transaction/{transactionId}/link/{linkedTransactionId}": {
         parameters: {
             query?: never;
@@ -11574,6 +11675,41 @@ export interface paths {
         };
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/Transaction/{transactionId}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    transactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -13108,6 +13244,7 @@ export interface components {
             date?: string;
             /** Format: double */
             deductions?: number | null;
+            files?: components["schemas"]["SalaryFile"][] | null;
             /** Format: double */
             gross?: number;
             /** Format: double */
@@ -13147,6 +13284,18 @@ export interface components {
             tax?: number;
             /** Format: double */
             travelExpenses?: number;
+        };
+        SalaryFile: {
+            /** Format: date-time */
+            created?: string;
+            id?: string | null;
+            /** Format: int32 */
+            size?: number;
+            type?: components["schemas"]["FileType"];
+            name?: string | null;
+        };
+        SalaryFileBinding: {
+            name: string;
         };
         SalaryPagedView: {
             /** Format: int64 */
