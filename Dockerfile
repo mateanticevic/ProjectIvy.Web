@@ -1,5 +1,5 @@
 # stage1 as builder
-FROM node:26 AS builder
+FROM node:26.15.1 AS builder
 
 WORKDIR /build
 
@@ -7,7 +7,7 @@ WORKDIR /build
 COPY package.json package-lock.json ./
 
 # Install the dependencies
-RUN npm install
+RUN npm ci
 
 # Copy source files
 COPY . .

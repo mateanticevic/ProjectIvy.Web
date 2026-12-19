@@ -9,7 +9,7 @@ test('restores the selected account from the URL', async ({ page, api }) => {
     await page.goto('/accounts');
     await page.getByText(account.name).first().click();
     await expect(page).toHaveURL(`/accounts/${account.id}`);
-    const transaction = page.getByText('Linked transaction');
+    const transaction = page.getByText('Linked transaction', { exact: true });
     await expect(transaction).toBeVisible();
     await page.reload();
     await expect(transaction).toBeVisible();
