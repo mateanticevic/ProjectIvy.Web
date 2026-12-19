@@ -37,7 +37,6 @@ import transactions from './transaction';
 import trip from './trip';
 import user from './user';
 import vendor from './vendor';
-import web from './web';
 import workDay from './workDay';
 
 const api = {
@@ -81,7 +80,6 @@ const api = {
     trips: trip,
     user,
     vendor,
-    web,
     workDay,
 };
 
