@@ -154,7 +154,7 @@ class TripsPage extends Page<unknown, State> {
                                         isMulti
                                         options={countries.map(x => ({ value: x.id, label: x.name }))}
                                         onChange={countries => this.onFiltersChanged({ countryId: countries ? countries.map(x => x.value) : [] })}
-                                        value={countries.filter(c => this.state.filters.countryId.filter(y => y === c.id).length > 0).map(x => ({ value: x.id, label: x.name }))}
+                                        value={countries.filter(c => filters.countryId.includes(c.id)).map(x => ({ value: x.id, label: x.name }))}
                                         styles={this.reactSelectStyles}
                                     />
                                 </FormGroup>
@@ -343,6 +343,7 @@ class TripsPage extends Page<unknown, State> {
     }
 
     getNextPage = () => {
+        if (this.state.tripsAreLoading) return;
         this.onFiltersChanged({
             page: this.state.filters.page + 1,
         });
@@ -362,8 +363,14 @@ class TripsPage extends Page<unknown, State> {
             .then(lists => this.setState({ lists }));
     };
 
-    onFiltersChanged = (filterValue?) => {
-        const filters = this.resolveFilters(this.state.filters, filterValue);
+    onFiltersChanged = (filterValue?: Partial<TripFilters>) => {
+        const filters: TripFilters = this.resolveFilters(this.state.filters, filterValue);
+        filters.page = filterValue?.page ?? 1;
+        if (!filterValue) {
+            const query = new URLSearchParams(window.location.search);
+            filters.countryId = query.getAll('countryId');
+            filters.cityId = query.getAll('cityId');
+        }
 
         const state = { ...filters };
         delete state.page;
@@ -377,17 +384,17 @@ class TripsPage extends Page<unknown, State> {
 
         api.trip
             .get(filters)
-            .then(trips => this.setState({
+            .then(trips => this.setState(current => current.filters === filters ? {
                 trips: {
                     count: trips.count,
-                    items: [...this.state.trips.items, ...trips.items],
+                    items: filters.page === 1 ? trips.items : [...current.trips.items, ...trips.items],
                 },
                 tripsAreLoading: false,
-            }));
+            } : null));
 
         api.country
             .getVisited(filters)
-            .then(countriesVisited => this.setState({ countriesVisited }));
+            .then(countriesVisited => this.setState(current => current.filters === filters ? { countriesVisited } : null));
     };
 
     onTripChanged = (changedValue: Partial<TripBinding>) => {
