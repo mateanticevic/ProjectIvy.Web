@@ -5,7 +5,9 @@ type Tracking = components['schemas']['Tracking'];
 type TrackingBinding = components['schemas']['TrackingBinding'];
 type GetTrackingQuery = paths['/Tracking']['get']['parameters']['query'];
 
-const del = (timestamp: string): Promise<number> => api.del(`tracking/${timestamp}`);
+type DeleteTimestamps = NonNullable<paths['/Tracking']['delete']['requestBody']>['content']['application/json'];
+
+const del = (timestamps: DeleteTimestamps): Promise<number> => api.del('tracking', undefined, timestamps);
 
 function get(filters?: GetTrackingQuery): Promise<Tracking[]> {
     return api.get('tracking', filters);

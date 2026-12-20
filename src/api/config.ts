@@ -64,14 +64,18 @@ export function get(resource: string, parameters?: QueryParameters, timeout?: nu
     return fetchWithTimeout(apiPath(resource, parameters), init, timeout ?? 60000).then(handleResponse);
 }
 
-export function del(resource: string, parameters?: QueryParameters) {
+export function del(resource: string, parameters?: QueryParameters, json?: object) {
 
     const headers = new Headers();
+    if (json !== undefined) {
+        headers.append(httpHeader.CONTENT_TYPE, httpContentType.JSON);
+    }
 
     const init: FetchOptions = {
         credentials: 'include',
         headers,
         method: httpMethod.DELETE,
+        body: JSON.stringify(json),
         mode: 'cors',
     };
 

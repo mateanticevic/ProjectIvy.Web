@@ -143,7 +143,15 @@ export function installMockMaps() {
         Polyline: Overlay,
         Rectangle,
         Polygon: Overlay,
-        OverlayView: Object.assign(function OverlayView() {}, { prototype: { setMap() {} } }),
+        OverlayView: class {
+            draw() {}
+            setMap(map: MockMap | null) {
+                if (map) this.draw();
+            }
+            getProjection() {
+                return { fromLatLngToContainerPixel: (point: LatLng) => ({ x: point.lng() * 10, y: (90 - point.lat()) * 10 }) };
+            }
+        },
         event: {
             addListener: (target: object, event: string, callback: () => void) => {
                 if (!listeners.has(target)) listeners.set(target, new Map());

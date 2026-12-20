@@ -60,3 +60,64 @@ test('failed tracking requests remain distinct from empty results', async ({ pag
     await expect(page.locator('.toast-body')).toHaveText('Could not load tracking data.');
     await expect(draw).toBeEnabled();
 });
+
+test('delete rectangle confirms unique timestamps and preserves outside points', async ({ page, api }) => {
+    api.useScenario(scenarios.tracking);
+    const points = [10, 15, 30].map((longitude, index) => ({
+        ...tracking, longitude, timestamp: new Date(Date.parse(tracking.timestamp) + index * 1000).toISOString(),
+    }));
+    const requests: number[][] = [];
+    await page.route('**/test-api/tracking?*', route => route.fulfill({ json: points }));
+    await page.route('**/test-api/tracking', route => {
+        expect(route.request().method()).toBe('DELETE');
+        requests.push(route.request().postDataJSON());
+        return route.fulfill({ status: 200 });
+    });
+    await page.goto('/tracking');
+    await api.assertLoaded();
+    const draw = page.getByRole('button', { name: 'Draw', exact: true });
+    await draw.click();
+    await draw.click();
+    const layers = page.locator('button[aria-controls^="polyline-layer-"]');
+    await expect(layers).toHaveCount(2);
+    await page.locator('label[for="map-mode-delete"]').click();
+    const canvas = page.getByLabel('Select tracking points');
+    const select = async (x: number) => {
+        await canvas.dragTo(canvas, { sourcePosition: { x, y: 500 }, targetPosition: { x: 50, y: 400 } });
+    };
+    await select(200);
+    await expect(page.getByText('2 selected', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await select(200);
+    expect(requests).toEqual([]);
+    const confirm = page.getByRole('button', { name: 'Confirm delete' });
+    await confirm.click();
+    await expect(confirm).toBeHidden();
+    expect(requests).toEqual([points.slice(0, 2).map(point => Date.parse(point.timestamp))]);
+    await select(350);
+    await expect(page.getByText('1 selected', { exact: true })).toBeVisible();
+    await confirm.click();
+    await expect(layers).toHaveCount(0);
+});
+
+test('Show trackings shares delete dots and leaves map gestures enabled', async ({ page, api }) => {
+    api.useScenario(scenarios.tracking);
+    await page.route('**/test-api/tracking?*', route => route.fulfill({ json: [tracking] }));
+    await page.goto('/tracking');
+    await api.assertLoaded();
+    await page.getByRole('button', { name: 'Draw', exact: true }).click();
+    await page.locator('button[aria-controls^="polyline-layer-"]').click();
+    const toggle = page.locator('.form-check').filter({ hasText: 'Show trackings' }).locator('input');
+    await toggle.check();
+    const dots = page.getByLabel('Tracking points', { exact: true });
+    await expect(dots).toHaveCSS('pointer-events', 'none');
+    const pixel = (canvas: HTMLCanvasElement) => Array.from(canvas.getContext('2d')!.getImageData(160, 442, 1, 1).data);
+    await expect.poll(() => dots.evaluate(pixel)).toEqual([33, 37, 41, 255]);
+    await page.locator('label[for="map-mode-delete"]').click();
+    await expect(dots).toHaveCount(0);
+    await expect.poll(() => page.getByLabel('Select tracking points').evaluate(pixel)).toEqual([33, 37, 41, 255]);
+    await page.locator('label[for="map-mode-drag"]').click();
+    await expect(dots).toBeVisible();
+    await toggle.uncheck();
+    await expect(dots).toHaveCount(0);
+});

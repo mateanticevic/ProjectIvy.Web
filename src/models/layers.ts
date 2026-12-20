@@ -61,7 +61,7 @@ export class TrackingLayer implements Layer {
     }
 }
 
-const getSegments = (trackings: Tracking[], timezone?: string) => {
+export const getSegments = (trackings: Tracking[], timezone?: string) => {
     const segments: Segment[] = [];
 
     let startIndex = 0;

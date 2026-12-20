@@ -20,7 +20,7 @@ import ButtonWithSpinner from 'components/button-with-spinner';
 import { Geohash, Layer } from 'types/location';
 import { pointsToLatLng, trackingsToLatLng, trackingToLatLng } from 'utils/gmap-helper';
 import { MapMode, NewType } from 'consts/location';
-import { PolygonLayer, TrackingLayer } from 'models/layers';
+import { getSegments, PolygonLayer, TrackingLayer } from 'models/layers';
 import PolylineLayer from './polyline-layer';
 import GeohashInfo from './geohash-info';
 import { iconUrl } from 'utils/cdn-helper';
@@ -31,6 +31,7 @@ import { FaLocationCrosshairs } from 'react-icons/fa6';
 import NewLocationModal from './new-location-modal';
 import { CgDetailsMore } from 'react-icons/cg';
 import { DateMode, LastNDays, PolygonProps, RoutePoints, lastNDaysMapping, lastNDaysOptions, nextPolylineColor } from './constants';
+import TrackingPoints from './tracking-points';
 import GeohashCard from './geohash-card';
 import GeohashSpinner from './geohash-spinner';
 import ViewportGeohashes, { GeohashViewport } from './viewport-geohashes';
@@ -49,6 +50,7 @@ interface Props {
 interface State {
     allYearsOnDate: boolean,
     dateMode: DateMode,
+    deleting?: boolean,
     geohashesEnabled: boolean,
     filterDay?: string,
     geohashPrecision: number,
@@ -142,6 +144,7 @@ class TrackingPage extends Page<Props, State> {
         const { newLocation, newTracking, newLocationModalOpened, newTrackingModalOpened } = this.state;
 
         const isMapReady = !!last;
+        const deleteMode = mapMode === MapMode.Delete;
 
         const timezoneOptions = mtz?.tz?.names()?.map(tz => { return { value: tz, label: tz }; }) ?? [];
         const defaultTimezone = timezoneOptions.find(tz => tz.value == 'Europe/Zagreb');
@@ -246,7 +249,7 @@ class TrackingPage extends Page<Props, State> {
                     </Col>
                     <Col lg={9}>
                         <Card>
-                            <Card.Body className="padding-0 panel-large">
+                            <Card.Body className="padding-0 panel-large position-relative">
                                 {isMapReady &&
                                     <Map
                                         defaultZoom={15}
@@ -264,7 +267,6 @@ class TrackingPage extends Page<Props, State> {
                                                 options={{ strokeColor: layer.color, strokeWeight: 5 }}
                                             />
                                         )}
-                                        <this.renderPointsMemoized layers={polygonLayers} />
                                         <this.renderStopsMemoized layers={polygonLayers} />
                                         {layers.filter(layer => layer instanceof TrackingLayer).map(layer => layer as TrackingLayer).map(layer =>
                                             <Marker
@@ -309,6 +311,15 @@ class TrackingPage extends Page<Props, State> {
                                         )}
                                     </Map>
                                 }
+                                {this.map && (deleteMode || polygonLayers.some(layer => layer.showTrackings)) &&
+                                    <TrackingPoints
+                                        key={deleteMode ? 'delete' : 'display'}
+                                        map={this.map}
+                                        layers={polygonLayers}
+                                        deleting={this.state.deleting}
+                                        onConfirm={deleteMode ? this.deleteTrackings : undefined}
+                                    />
+                                }
                             </Card.Body>
                             <Card.Footer className="d-flex align-items-center flex-wrap gap-2">
                                 <ToggleButtonGroup
@@ -317,12 +328,12 @@ class TrackingPage extends Page<Props, State> {
                                     value={mapMode}
                                     onChange={mapMode => this.setState({ mapMode })}
                                 >
-                                    <ToggleButton id="map-mode-drag" value={MapMode.Drag}><RiDragMove2Fill /> Drag</ToggleButton>
-                                    <ToggleButton id="map-mode-drop" value={MapMode.Drop}><MdLocationOn /> Drop</ToggleButton>
-                                    <ToggleButton id="map-mode-select" value={MapMode.Select}><BiRectangle /> Select</ToggleButton>
-                                    <ToggleButton id="map-mode-details" value={MapMode.Details}><CgDetailsMore /> Details</ToggleButton>
-                                    <ToggleButton id="map-mode-new" value={MapMode.New}><FaPlus /> New</ToggleButton>
-                                    <ToggleButton id="map-mode-delete" value={MapMode.Delete} variant="danger"><MdDelete /> Delete</ToggleButton>
+                                    <ToggleButton disabled={this.state.deleting} id="map-mode-drag" value={MapMode.Drag}><RiDragMove2Fill /> Drag</ToggleButton>
+                                    <ToggleButton disabled={this.state.deleting} id="map-mode-drop" value={MapMode.Drop}><MdLocationOn /> Drop</ToggleButton>
+                                    <ToggleButton disabled={this.state.deleting} id="map-mode-select" value={MapMode.Select}><BiRectangle /> Select</ToggleButton>
+                                    <ToggleButton disabled={this.state.deleting} id="map-mode-details" value={MapMode.Details}><CgDetailsMore /> Details</ToggleButton>
+                                    <ToggleButton disabled={this.state.deleting} id="map-mode-new" value={MapMode.New}><FaPlus /> New</ToggleButton>
+                                    <ToggleButton disabled={this.state.deleting} id="map-mode-delete" value={MapMode.Delete} variant="danger"><MdDelete /> Delete</ToggleButton>
                                 </ToggleButtonGroup>
                                 {mapMode === MapMode.New &&
                                     <ToggleButtonGroup
@@ -586,15 +597,33 @@ class TrackingPage extends Page<Props, State> {
         }
     };
 
-    onMarkerClick = (layer: PolygonLayer, tracking: Tracking) => {
-        if (this.state.mapMode !== MapMode.Delete) {
-            return;
-        }
+    deleteTrackings = async (timestamps: Set<number>) => {
+        this.setState({ deleting: true });
+        try {
+            await api.tracking.del([...timestamps]);
+            const keep = (tracking: Tracking) => !timestamps.has(moment.utc(tracking.timestamp).valueOf());
+            this.setState(state => ({
+                polygonLayers: state.polygonLayers.flatMap(layer => {
+                    const trackings = layer.trackings.filter(keep);
+                    if (!trackings.length) return [];
+                    if (trackings.length === layer.trackings.length) return [layer];
 
-        api.tracking.del(moment.utc(tracking.timestamp).format('x'))
-            .then(() => {
-                this.onLayerUpdated(layer, { trackings: layer.trackings.filter(x => x != tracking) });
-            });
+                    return [{
+                        ...layer,
+                        trackings,
+                        segments: getSegments(trackings, layer.timezone),
+                        startTracking: trackings.includes(layer.startTracking) ? layer.startTracking : trackings[0],
+                        endTracking: trackings.includes(layer.endTracking) ? layer.endTracking : trackings[trackings.length - 1],
+                    }];
+                }),
+                layers: state.layers.filter(layer => !(layer instanceof TrackingLayer) || !layer.tracking.timestamp || keep(layer.tracking)),
+                geohashRefresh: state.geohashRefresh + 1,
+            }));
+        } catch {
+            this.props.toast('Tracking', 'Could not delete the selected points.');
+        } finally {
+            this.setState({ deleting: false });
+        }
     };
 
     onNewLocationChanged = (changed: Partial<LocationBinding>) => {
@@ -704,23 +733,6 @@ class TrackingPage extends Page<Props, State> {
         </React.Fragment>;
 
     renderStopsMemoized = React.memo(this.renderStops, areLayersEqual);
-
-    renderPoints = ({ layers }: PolygonProps) =>
-        <React.Fragment>
-            {layers.filter(layer => layer.showTrackings)
-                .map(layer => {
-                    return layer.trackings.map(tracking =>
-                        <Marker
-                            key={_.uniqueId()}
-                            icon={iconUrl('location')}
-                            position={trackingToLatLng(tracking)}
-                            onClick={() => this.onMarkerClick(layer, tracking)}
-                        />
-                    );
-                })}
-        </React.Fragment>;
-
-    renderPointsMemoized = React.memo(this.renderPoints, areLayersEqual);
 }
 
 TrackingPage.contextType = UserContext;
