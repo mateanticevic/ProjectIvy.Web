@@ -440,6 +440,10 @@ body #app {
         height: auto;
         background-size: cover;
         width: 74px;
+
+        &:first-child {
+          mask-image: linear-gradient(to right, transparent, black 50%);
+        }
       }
     }
   }
