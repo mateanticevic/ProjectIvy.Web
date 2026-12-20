@@ -1,11 +1,11 @@
 import React from 'react';
-import { Col, FormLabel, FormGroup, Container, Card, Row, ProgressBar, Button, Badge } from 'react-bootstrap';
+import { Col, FormLabel, FormGroup, Container, Modal, Card, Row, ProgressBar, Button, Badge } from 'react-bootstrap';
 import ReactSelect from 'react-select';
 import AsyncSelect from 'react-select/async';
 import { Chart } from 'react-google-charts';
 import _ from 'lodash';
 import moment from 'moment';
-import { RiPlayListAddLine } from 'react-icons/ri';
+import { RiFullscreenLine, RiPlayListAddLine } from 'react-icons/ri';
 
 import TripModal from './trip-modal';
 import StayModal from './stay-modal';
@@ -40,6 +40,7 @@ interface State {
     daysByYear: DistributionDatum[];
     filters: TripFilters;
     geohashCoverage: GeohashCoverage[] | null;
+    isMapOpen: boolean;
     isModalOpen: boolean;
     isStayModalOpen: boolean;
     lists: CountryListVisited[];
@@ -66,6 +67,7 @@ class TripsPage extends Page<unknown, State> {
             countryId: [],
         },
         geohashCoverage: null,
+        isMapOpen: false,
         isModalOpen: false,
         isStayModalOpen: false,
         lists: [],
@@ -101,6 +103,16 @@ class TripsPage extends Page<unknown, State> {
 
         const chartData = countriesVisited.map(x => [x.name]);
 
+        const renderMap = () => (
+            <Chart
+                width="100%"
+                height="100%"
+                chartType="GeoChart"
+                data={chartData}
+                options={{ backgroundColor: colorTokens.colorBackground, defaultColor: colorTokens.colorPrimary }}
+            />
+        );
+
         const tripsByYear = _.groupBy(trips.items, trip => {
             const date = moment(trip.timestampStart);
             return date > moment() ? 'Planned' : date.year();
@@ -109,37 +121,6 @@ class TripsPage extends Page<unknown, State> {
 
         return (
             <Container>
-                <Row>
-                    <Col lg={8}>
-                        <Card>
-                            <Card.Header>Map</Card.Header>
-                            <Card.Body className="panel-medium">
-                                <Chart
-                                    height="360px"
-                                    chartType="GeoChart"
-                                    data={chartData}
-                                    options={{ backgroundColor: colorTokens.colorBackground, defaultColor: colorTokens.colorPrimary }}
-                                />
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                    <Col lg={4}>
-                        <Card>
-                            <Card.Header>Countries ({countriesVisited.length})</Card.Header>
-                            <Card.Body>
-                                <div className="panel-countries">
-                                    {countriesVisited.map((country, index) => <FlagIcon
-                                        key={country.id}
-                                        code={country.id ?? ''}
-                                        country={country.name ?? ''}
-                                        className="country-flag"
-                                        title={`#${index + 1} ${country.name}`}
-                                    />)}
-                                </div>
-                            </Card.Body>
-                        </Card>
-                    </Col>
-                </Row>
                 <Row>
                     <Col lg={3}>
                         <Card>
@@ -246,6 +227,35 @@ class TripsPage extends Page<unknown, State> {
                         </Row>
                     </Col>
                     <Col lg={3}>
+                        <Card>
+                            <Card.Header>Map</Card.Header>
+                            <Card.Body className="position-relative">
+                                <div className="ratio ratio-16x9">
+                                    {renderMap()}
+                                </div>
+                                <button
+                                    type="button"
+                                    className="border-0 bg-transparent text-body position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-end p-2"
+                                    aria-label="View map fullscreen"
+                                    onClick={() => this.setState({ isMapOpen: true })}>
+                                    <RiFullscreenLine />
+                                </button>
+                            </Card.Body>
+                        </Card>
+                        <Card>
+                            <Card.Header>Countries ({countriesVisited.length})</Card.Header>
+                            <Card.Body>
+                                <div className="panel-countries">
+                                    {countriesVisited.map((country, index) => <FlagIcon
+                                        key={country.id}
+                                        code={country.id ?? ''}
+                                        country={country.name ?? ''}
+                                        className="country-flag"
+                                        title={`#${index + 1} ${country.name}`}
+                                    />)}
+                                </div>
+                            </Card.Body>
+                        </Card>
                         {lists.length > 0 &&
                             <Card>
                                 <Card.Header>Groups</Card.Header>
@@ -300,6 +310,12 @@ class TripsPage extends Page<unknown, State> {
                         />
                     </Col>
                 </Row>
+                <Modal fullscreen show={this.state.isMapOpen} onHide={() => this.setState({ isMapOpen: false })}>
+                    <Modal.Header closeButton>
+                        <Modal.Title>Map</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>{renderMap()}</Modal.Body>
+                </Modal>
                 <TripModal
                     buttonIsLoading={tripIsBeingAdded}
                     onClose={() => this.setState({ isModalOpen: false })}

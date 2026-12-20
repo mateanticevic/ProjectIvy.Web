@@ -59,7 +59,12 @@ const pages: SmokePage[] = [
     } },
     { path: '/journal', scenario: 'journal', text: 'Smoke test journal entry' },
     { path: '/trips', scenario: 'trips', text: 'Smoke Test Trip', assert: async page => {
-        await expect(page.locator('.panel-medium svg')).toBeVisible();
+        await expect(page.locator('.ratio svg')).toBeVisible();
+        await page.getByRole('button', { name: 'View map fullscreen' }).click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog.locator('.modal-body svg')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
     } },
     { path: '/trips/trip-1', scenario: 'trip', text: 'Smoke test lunch', map: true },
 ];
