@@ -8,7 +8,7 @@ export function jsonToQueryString(queryObj, nesting = '') {
         } else if (typeof val === 'object') {
             return jsonToQueryString(val, nesting + `${key}.`);
         } else {
-            return [nesting + key, val].map(escape).join('=');
+            return [nesting + key, String(val)].map(encodeURIComponent).join('=');
         }
     });
     return pairs.filter(x => x).join('&');

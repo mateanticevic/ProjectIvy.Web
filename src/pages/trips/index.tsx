@@ -1,5 +1,5 @@
 import React from 'react';
-import { Col, FormLabel, FormGroup, Container, Modal, Card, Row, ProgressBar, Button, ButtonGroup, Dropdown, Badge } from 'react-bootstrap';
+import { Col, FormControl, FormLabel, FormGroup, Container, Modal, Card, Row, ProgressBar, Button, ButtonGroup, Dropdown, Badge } from 'react-bootstrap';
 import ReactSelect from 'react-select';
 import AsyncSelect from 'react-select/async';
 import { Chart } from 'react-google-charts';
@@ -85,6 +85,19 @@ class TripsPage extends Page<unknown, State> {
         tripsAreLoading: true,
     };
 
+    searchTimeout?: number;
+
+    applySearch = (search: string) => {
+        window.clearTimeout(this.searchTimeout);
+        if (search !== (this.state.filters.search ?? '')) {
+            this.searchTimeout = window.setTimeout(() => this.onFiltersChanged({ search }), 300);
+        }
+    };
+
+    componentWillUnmount() {
+        window.clearTimeout(this.searchTimeout);
+    }
+
     componentDidMount() {
         api.country
             .getAll()
@@ -122,7 +135,7 @@ class TripsPage extends Page<unknown, State> {
                     <Col lg={3}>
                         <Card>
                             <Card.Body>
-                                <div className="form-grid">
+                                <div className="form-grid mb-3">
                                     <Dropdown as={ButtonGroup}>
                                         <Button
                                             variant="primary"
@@ -137,6 +150,13 @@ class TripsPage extends Page<unknown, State> {
                                         </Dropdown.Menu>
                                     </Dropdown>
                                 </div>
+                                <FormControl
+                                    type="search"
+                                    aria-label="Search trips"
+                                    placeholder="Search trips"
+                                    defaultValue={new URLSearchParams(window.location.search).get('search') ?? ''}
+                                    onChange={event => this.applySearch(event.target.value.trim())}
+                                />
                                 {(['from', 'to'] as const).map(key => (
                                     <FormGroup key={key}>
                                         <FormLabel htmlFor={`trip-${key}`}>{key === 'from' ? 'From' : 'To'}</FormLabel>
@@ -369,9 +389,12 @@ class TripsPage extends Page<unknown, State> {
         if (!filters.to) delete filters.to;
         if (!filterValue) {
             const query = new URLSearchParams(window.location.search);
+            filters.search = query.get('search') ?? '';
             filters.countryId = query.getAll('countryId');
             filters.cityId = query.getAll('cityId');
         }
+
+        if (!filters.search) delete filters.search;
 
         const state = { ...filters };
         delete state.page;

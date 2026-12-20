@@ -72,3 +72,26 @@ test('trip split button opens the trip and stay forms', async ({ page, api }) =>
     await page.getByText('Add Stay', { exact: true }).click();
     await expect(dialog.getByText('Add Stay', { exact: true })).toBeVisible();
 });
+
+test('trip search filters results, survives reload and clears', async ({ page, api }) => {
+    api.useScenario(scenarios.trips);
+    const term = 'Šibenik + Krka';
+    await page.route('**/test-api/country/visited?*', route => route.fulfill({ json: [country] }));
+    await page.route('**/test-api/trip?*', route => {
+        const query = new URL(route.request().url()).searchParams;
+        const items = query.has('search') ? [{ ...trip, name: query.get('search') }] : [trip];
+        return route.fulfill({ json: { count: 1, items } });
+    });
+    await page.goto('/trips');
+    const search = page.getByRole('searchbox', { name: 'Search trips' });
+    const button = await page.getByRole('button', { name: 'New trip' }).boundingBox();
+    expect((await search.boundingBox())!.y).toBeGreaterThan(button!.y + button!.height);
+    await search.fill(term);
+    await expect(page.getByText(term)).toBeVisible();
+    await page.reload();
+    await expect(search).toHaveValue(term);
+    await expect(page.getByText(term)).toBeVisible();
+    await search.clear();
+    await expect(page.getByText(trip.name)).toBeVisible();
+    expect(new URL(page.url()).searchParams.has('search')).toBe(false);
+});

@@ -8,6 +8,7 @@ export interface CountryListVisited {
 }
 
 export interface TripFilters {
+    search?: string;
     from: string;
     to: string;
     cityId: string[];
