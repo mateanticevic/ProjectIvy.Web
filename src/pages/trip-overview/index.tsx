@@ -3,7 +3,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Container, Carousel, Button } from 'react-bootstrap';
 import { FaPlus } from 'react-icons/fa';
 import { Marker, Polyline } from '@react-google-maps/api';
-import colorTokens from 'styles/color-tokens.module.scss';
+import { routeStyles, RouteLegend } from './route-styles';
 import './styles.scss';
 import { buildRoute, coordinates } from './route';
 import AsyncSelect from 'react-select/async';
@@ -27,18 +27,6 @@ type Flight = components['schemas']['Flight'];
 type Trip = components['schemas']['Trip'];
 type Stay = components['schemas']['Stay'];
 type Tracking = components['schemas']['Tracking'];
-
-const groundStyle: google.maps.PolylineOptions = { strokeColor: colorTokens.colorPrimary, strokeWeight: 4 };
-const flightStyle: google.maps.PolylineOptions = {
-    geodesic: false,
-    strokeOpacity: 0,
-    zIndex: 2,
-    icons: [{
-        icon: { path: 'M 0,-1 0,1', scale: 4, strokeColor: colorTokens.colorBusinessTrip, strokeOpacity: 1, strokeWeight: 3 },
-        offset: '0',
-        repeat: '16px',
-    }],
-};
 
 const TripOverviewPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -216,16 +204,12 @@ const TripOverview = ({ id }: { id: string }) => {
                                 {places.map(({ poi, position }) =>
                                     <Marker key={poi.id} position={position} title={poi.name} />
                                 )}
-                                {route.map(({ flight, path }, index) => path.length > 1 &&
-                                    <Polyline key={`${flight}-${index}`} path={path} options={flight ? flightStyle : groundStyle} />
+                                {route.map(({ mode, path }, index) => path.length > 1 &&
+                                    <Polyline key={`${mode}-${index}`} path={path} options={routeStyles[mode].options} />
                                 )}
                             </RouteMap>
                         </div>
-                        {route.some(segment => segment.flight) &&
-                            <div className="route-legend">
-                                <span>Ground</span>
-                                <span>Flight</span>
-                            </div>}
+                        <RouteLegend route={route} />
                         <div className="d-flex flex-wrap gap-2 mt-3">
                             {cities.map(city => editingCities ?
                                 <Button key={city.id} size="sm" variant="outline-danger"

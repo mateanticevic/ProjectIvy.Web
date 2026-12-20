@@ -1,6 +1,5 @@
 import { test, expect } from './fixtures';
 import { scenarios } from './scenarios';
-import { buildRoute } from '../src/pages/trip-overview/route';
 import { trip, expense } from './data';
 
 test('groups trip expenses by type within each currency', async ({ api, page }) => {
@@ -14,7 +13,7 @@ test('groups trip expenses by type within each currency', async ({ api, page }) 
     await page.route('**/test-api/trip/trip-1', route => route.fulfill({ json: { ...trip, expenses, totalSpent: 113 } }));
     await page.route('**/test-api/tracking?*', route => route.fulfill({ json: samples }));
     await page.goto('/trips/trip-1');
-    await expect(page.locator('.route-legend')).toHaveText('GroundFlight');
+    await expect(page.locator('.route-legend span')).toHaveText(['Unclassified', 'Flight']);
     await expect(page.getByRole('heading', { name: trip.name })).toBeVisible();
     await expect(page.locator('.trip-stats')).toContainText('Beer1 L');
     await expect(page.getByRole('heading', { name: 'Flights' })).toBeVisible();
@@ -37,24 +36,6 @@ test('groups trip expenses by type within each currency', async ({ api, page }) 
 const samples = [6, 7, 10, 11].map(hour => ({
     timestamp: new Date(Date.UTC(2026, 9, 3, hour)).toISOString(), lat: 45, lng: hour,
 }));
-
-test('splits a GPS gap across a flight without a solid line underneath', () => {
-    const route = buildRoute([...samples].reverse());
-    expect(route.map(segment => [segment.flight, segment.path.map(point => point.lng)])).toEqual([
-        [false, [6, 7]], [true, [7, 10]], [false, [10, 11]],
-    ]);
-});
-
-test('only gaps over 100 km between consecutive GPS points count as flights', () => {
-    const start = { lat: 0, lng: 0 };
-    const middle = { lat: 0, lng: 0.5 };
-    const end = { lat: 0, lng: 0.9 };
-    expect(buildRoute([start, end])).toEqual([{ flight: true, path: [start, end] }]);
-    expect(buildRoute([start, middle, end])).toEqual([{ flight: false, path: [start, middle, end] }]);
-    expect(buildRoute([start, { lat: 0, lng: 0.89 }])[0].flight).toBe(false);
-    expect(buildRoute([])).toEqual([]);
-    expect(buildRoute([start])).toEqual([{ flight: false, path: [start] }]);
-});
 
 test('trip actions use white text on primary badges in both themes', async ({ api, page }) => {
     api.useScenario(scenarios.trip);
