@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
 import { Container, Card, Table, ToggleButtonGroup, ToggleButton, InputGroup, FormControl } from 'react-bootstrap';
 
@@ -105,7 +106,7 @@ class BeerAdminPage extends Page<unknown, State> {
         return (
             <Container>
                 <Card>
-                    <Card.Header>Brands ({brands.length})</Card.Header>
+                    <Card.Header>Brands ({formatNumber(brands.length)})</Card.Header>
                     <Card.Body>
                         <Table>
                             {brands.map(brand =>
@@ -144,7 +145,7 @@ class BeerAdminPage extends Page<unknown, State> {
                     </Card.Footer>
                 </Card>
                 <Card>
-                    <Card.Header>Beers ({beers.count})</Card.Header>
+                    <Card.Header>Beers ({formatNumber(beers.count)})</Card.Header>
                     <Card.Body>
                         <Table>
                             {beers.items.map(beer =>

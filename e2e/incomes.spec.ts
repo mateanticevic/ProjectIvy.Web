@@ -87,8 +87,8 @@ test('edits existing income, refreshes salary and transaction choices, and saves
     const nextTransactions = page.waitForRequest(request => request.url().includes('/test-api/transaction?') && new URL(request.url()).searchParams.get('From') === '2026-10-26');
     await dialog.getByLabel('Date', { exact: true }).fill('2026-10-29');
     expect(new URL((await nextTransactions).url()).searchParams.get('To')).toBe('2026-11-01');
-    await expect(dialog.getByText('2000 - 2026-09-01', { exact: true })).toBeVisible();
-    for (const name of ['1200 EUR - 2026-10-29', '1000 EUR - 2026-10-30']) {
+    await expect(dialog.getByText('2,000 - 2026-09-01', { exact: true })).toBeVisible();
+    for (const name of ['1,200 EUR - 2026-10-29', '1,000 EUR - 2026-10-30']) {
         await transactions.click();
         await dialog.getByRole('option', { name, exact: true }).click();
     }

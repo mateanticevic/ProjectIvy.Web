@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
 import { Button, Col, Card, Row } from 'react-bootstrap';
 import FontAwesome from 'react-fontawesome';
@@ -29,7 +30,7 @@ type Props = PagingFilters & {
 
 const ExpensePanel = ({ defaultCurrency, expenses, isLoading, onEdit, onNewClick, onPageChange, onLink, onUnlink, page, pageSize, serverPaging, stats, footerContent }: Props) => {
 
-    const expensesHeader = `Expenses (${expenses.count})`;
+    const expensesHeader = `Expenses (${formatNumber(expenses.count)})`;
 
     const items = serverPaging ? expenses.items : expenses.items.slice((page - 1) * pageSize, page * pageSize);
 
@@ -76,7 +77,7 @@ const ExpensePanel = ({ defaultCurrency, expenses, isLoading, onEdit, onNewClick
             </Card.Body>
             {(stats || footerContent) &&
                 <Card.Footer>
-                    {stats && <div>Sum {stats.sum}{defaultCurrency.symbol} Types {stats.typeCount} Vendors {stats.vendorCount}</div>}
+                    {stats && <div>Sum {formatNumber(stats.sum)}{defaultCurrency.symbol} Types {formatNumber(stats.typeCount)} Vendors {formatNumber(stats.vendorCount)}</div>}
                     {footerContent}
                 </Card.Footer>
             }

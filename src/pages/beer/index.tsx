@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
@@ -243,7 +244,7 @@ class BeerPage extends Page<Props, State> {
                             </Card.Body>
                         </Card>
                         <Card>
-                            <Card.Header>New Beers ({this.state.newBeers.count})</Card.Header>
+                            <Card.Header>New Beers ({formatNumber(this.state.newBeers.count)})</Card.Header>
                             <Card.Body className="panel-small padding-0">
                                 <ListGroup>
                                     {this.state.newBeers.items.map(beer =>

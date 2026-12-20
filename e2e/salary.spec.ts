@@ -32,10 +32,10 @@ for (const width of [390, 1440]) {
         await expect(table.getByRole('row')).toHaveCount(2);
         await expect(table).toContainText('1 Oct 2026');
         await expect(table).toContainText('EUR');
-        await expect(table).toContainText('3.000,00');
+        await expect(table).toContainText('3,000.00');
         await expect(table.getByRole('columnheader', { name: 'Gross', exact: true })).toBeVisible();
         await expect(table.getByRole('columnheader', { name: 'Gross total', exact: true })).toBeVisible();
-        await expect(table.getByRole('row').nth(1).getByRole('cell').nth(3)).toHaveText('3.500,00');
+        await expect(table.getByRole('row').nth(1).getByRole('cell').nth(3)).toHaveText('3,500.00');
         await expect(page.locator('html')).toHaveAttribute('data-bs-theme', width === 390 ? 'dark' : 'light');
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         if (width === 390) {
@@ -234,10 +234,10 @@ test('shows full amounts with all returned decimal places', async ({ page }) => 
     } }));
     await page.goto('/salary');
     const cells = page.getByRole('table').getByRole('row').nth(1).getByRole('cell');
-    await expect(cells.nth(2)).toHaveText('1.234.567,89123');
-    await expect(cells.nth(3)).toHaveText('3.500,00');
-    await expect(cells.nth(4)).toHaveText('−12.345,67');
-    await expect(cells.nth(5)).toHaveText('0,00');
+    await expect(cells.nth(2)).toHaveText('1,234,567.89123');
+    await expect(cells.nth(3)).toHaveText('3,500.00');
+    await expect(cells.nth(4)).toHaveText('-12,345.67');
+    await expect(cells.nth(5)).toHaveText('0.00');
 });
 
 test('ignores an older list response after filters change', async ({ page }) => {
@@ -257,11 +257,11 @@ test('ignores an older list response after filters change', async ({ page }) => 
     await expect(page.getByRole('status')).toContainText('Loading salaries');
     await page.getByLabel('From', { exact: true }).fill('2026-01-01');
     const gross = page.getByRole('table', { name: 'Salaries' }).getByRole('row').nth(1).getByRole('cell').nth(2);
-    await expect(gross).toHaveText('999,00');
+    await expect(gross).toHaveText('999.00');
     const oldResponse = page.waitForResponse(response => response.url().includes('/test-api/salary?') && !new URL(response.url()).searchParams.has('From'));
     release();
     await oldResponse;
-    await expect(gross).toHaveText('999,00');
+    await expect(gross).toHaveText('999.00');
 });
 
 

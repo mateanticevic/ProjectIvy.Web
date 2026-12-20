@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
 import { Pie, PieChart, PieLabelRenderProps, ResponsiveContainer } from 'recharts';
 
@@ -29,7 +30,7 @@ export const SumByServingChart = ({ data }: Props) => {
 
         return (
             <text x={x} y={y} fill="black" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central">
-                {`${name} ${Math.ceil(value / 1000)}L`}
+                {`${name} ${formatNumber(Math.ceil(value / 1000))}L`}
             </text>
         );
     };

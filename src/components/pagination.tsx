@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import _ from 'lodash';
 import React from 'react';
 import BootstrapPagination from 'react-bootstrap/Pagination';
@@ -24,7 +25,7 @@ const Pagination = ({ showPages, page, pages, onPageChange }: Props) => {
                     key={_.uniqueId('pagination_item_')}
                     active={item == page}
                     onClick={() => onPageChange(item)}>
-                    {item}
+                    {formatNumber(item)}
                 </BootstrapPagination.Item>,
             )}
         </BootstrapPagination>

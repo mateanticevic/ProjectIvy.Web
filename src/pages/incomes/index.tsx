@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
 import { Badge, Button, Card, Col, Container, FormGroup, FormLabel, Row, Table, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import moment from 'moment';
@@ -182,7 +183,7 @@ class IncomesPage extends Page<unknown, State> {
                     </Col>
                     <Col lg={6}>
                         <Card>
-                            <Card.Header>Incomes ({incomes.count})</Card.Header>
+                            <Card.Header>Incomes ({formatNumber(incomes.count)})</Card.Header>
                             <Card.Body>
                                 <Table responsive>
                                     <tbody>

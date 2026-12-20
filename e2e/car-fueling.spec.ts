@@ -33,14 +33,14 @@ test('defaults to yearly totals and switches to the API calendar-month totals', 
     await expect(page.getByText('Test Car', { exact: true })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Yearly', exact: true })).toBeChecked();
     await expect(page.locator('.recharts-bar-rectangle')).toHaveCount(2);
-    await expectBar(page, 0, '2025', '40,00 L');
-    await expectBar(page, 1, '2026', '110,00 L');
-    await expect(page.locator('.recharts-yAxis-tick-labels')).toContainText('0,00 L');
+    await expectBar(page, 0, '2025', '40.00 L');
+    await expectBar(page, 1, '2026', '110.00 L');
+    await expect(page.locator('.recharts-yAxis-tick-labels')).toContainText('0.00 L');
     const rows = page.getByRole('table', { name: 'Fueling history' }).getByRole('row');
-    await expect(rows).toHaveText(['DateFuel volume', '3 Oct 202650,00 L', '3 Jan 202660,00 L', '3 Jan 202540,00 L']);
+    await expect(rows).toHaveText(['DateFuel volume', '3 Oct 202650.00 L', '3 Jan 202660.00 L', '3 Jan 202540.00 L']);
     await page.locator('label[for="fueling-month"]').click();
-    await expectBar(page, 0, 'January', '100,00 L');
-    await expectBar(page, 1, 'October', '50,00 L');
+    await expectBar(page, 0, 'January', '100.00 L');
+    await expectBar(page, 1, 'October', '50.00 L');
     await expect(page.getByRole('table')).toHaveCount(1);
     await expect(page.getByRole('radio', { name: 'Monthly', exact: true })).toBeChecked();
     await expect(page.locator('label[for="fueling-month"]')).toHaveCSS('background-color', 'rgb(77, 24, 56)');
@@ -104,12 +104,12 @@ test('adds fueling once and refreshes history and both aggregate views', async (
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('.toast')).toContainText('Success');
     await expect(page.locator('.toast')).toContainText('Fueling added.');
-    await expect(page.getByText('175,50 L', { exact: true })).toBeVisible();
+    await expect(page.getByText('175.50 L', { exact: true })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Fueling history' }).getByRole('row')).toHaveCount(5);
-    await expect(page.getByRole('table', { name: 'Fueling history' }).getByRole('cell', { name: '25,50 L', exact: true })).toBeVisible();
-    await expectBar(page, 1, '2026', '135,50 L');
+    await expect(page.getByRole('table', { name: 'Fueling history' }).getByRole('cell', { name: '25.50 L', exact: true })).toBeVisible();
+    await expectBar(page, 1, '2026', '135.50 L');
     await page.locator('label[for="fueling-month"]').click();
-    await expectBar(page, 1, 'October', '75,50 L');
+    await expectBar(page, 1, 'October', '75.50 L');
     expect(requests).toBe(1);
 });
 
@@ -146,7 +146,7 @@ test('shows an empty state on phones and supports adding the first fueling', asy
     api.useScenario(mocks.map(mock => mock.resource.includes('/fuel') ? { ...mock, body: [] } : mock));
     await page.goto('/car/car-1/fueling');
     await api.assertLoaded();
-    await expect(page.getByText('0,00 L', { exact: true })).toBeVisible();
+    await expect(page.getByText('0.00 L', { exact: true })).toBeVisible();
     await expect(page.getByText('No fuelings recorded yet. Add your first fueling to get started.')).toBeVisible();
     await page.getByRole('button', { name: 'Add fueling', exact: true }).click();
     const dialog = page.getByRole('dialog');

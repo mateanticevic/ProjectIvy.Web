@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React, { useEffect, useState } from 'react';
 import { Card, Container, Form, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
@@ -196,15 +197,15 @@ export const CalendarYearPage = () => {
                         if (value < 1000) {
                             label = Math.ceil(value).toString();
                         } else if (value < 10000) {
-                            label = (Math.round(value / 100) / 10).toString() + 'k';
+                            label = formatNumber(Math.round(value / 100) / 10) + 'k';
                         } else {
-                            label = Math.round(value / 1000).toString() + 'k';
+                            label = formatNumber(Math.round(value / 1000)) + 'k';
                         }
                     }
                     results.push({
                         date: date.clone(),
                         label,
-                        description: value > 0 ? value.toString() : ''
+                        description: value > 0 ? formatNumber(value) : ''
                     });
                 }
                 setCalendarDates(results.reverse());

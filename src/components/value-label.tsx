@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 
 const ValueLabel = ({ label, round, unit, value }: Props) => {
 
-    const formattedValue = round ? Math.ceil(value) : value;
+    const formattedValue = formatNumber(round ? Math.ceil(value) : value);
 
     return (
         <div>

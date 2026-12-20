@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React, { useEffect, useState } from 'react';
 import moment from 'moment';
 import { Alert, Button, FormGroup, FormLabel } from 'react-bootstrap';
@@ -18,7 +19,7 @@ interface Props {
 
 const toOption = (transaction: Transaction, id: string): Option => {
     const created = transaction.created && moment(transaction.created);
-    const amount = [transaction.amount, transaction.account?.currency?.code].join(' ').trim();
+    const amount = [transaction.amount == null ? undefined : formatNumber(transaction.amount), transaction.account?.currency?.code].join(' ').trim();
     const label = [created && created.isValid() && created.format('YYYY-MM-DD'), amount,
         transaction.description, transaction.account?.name].filter(Boolean).join(' · ');
 

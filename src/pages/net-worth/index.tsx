@@ -1,3 +1,4 @@
+import { formatNumber, formatRounded } from 'utils/format-helper';
 import React, { useContext, useEffect, useState } from 'react';
 import { Alert, Button, Card, Col, Container, Row, Spinner } from 'react-bootstrap';
 import moment from 'moment';
@@ -83,7 +84,7 @@ export default function NetWorthPage() {
         };
     }, [from, to, isValidRange, defaultCurrency?.id, retry]);
 
-    const formatAmount = (value: number) => `${value.toLocaleString('hr-HR', { maximumFractionDigits: 2 })}${defaultCurrency?.code ? ` ${defaultCurrency.code}` : ''}`;
+    const formatAmount = (value: number) => `${formatRounded(value)}${defaultCurrency?.code ? ` ${defaultCurrency.code}` : ''}`;
 
     return (
         <Container>
@@ -128,7 +129,7 @@ export default function NetWorthPage() {
                                         <BarChart data={data} margin={{ top: 16, right: 8, bottom: 8, left: 8 }}>
                                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--bs-border-color)" />
                                             <XAxis dataKey="month" stroke="var(--bs-secondary-color)" minTickGap={8} />
-                                            <YAxis width={80} stroke="var(--bs-secondary-color)" tickFormatter={value => value.toLocaleString('hr-HR')} />
+                                            <YAxis width={80} stroke="var(--bs-secondary-color)" tickFormatter={formatNumber} />
                                             <Tooltip
                                                 formatter={value => formatAmount(Number(value))}
                                                 contentStyle={{ backgroundColor: 'var(--bs-body-bg)', borderColor: 'var(--bs-border-color)', color: 'var(--bs-body-color)' }}

@@ -7,7 +7,7 @@ import { MdToday } from 'react-icons/md';
 import { ImSigma } from 'react-icons/im';
 
 import { Geohash } from 'types/location';
-import { number } from 'utils/format-helper';
+import { number, formatNumber } from 'utils/format-helper';
 
 interface Props {
     geohash: Geohash,
@@ -46,7 +46,7 @@ const GeohashInfo = ({ geohash, onDelete, onRemove }: Props) => {
                                 <div className="small text-muted fw-normal">Days</div>
                                 <div className="fw-semibold text-nowrap">
                                     <MdToday className="me-1" aria-hidden />
-                                    {geohash.dayCount}
+                                    {formatNumber(geohash.dayCount)}
                                 </div>
                             </div>
                             <div className="flex-shrink-0">
@@ -95,7 +95,7 @@ const GeohashInfo = ({ geohash, onDelete, onRemove }: Props) => {
                             </div>
                         </div>
                         <Button variant="danger" size="sm" onClick={onDelete}>
-                            Delete {geohash.totalCount} trackings
+                            Delete {formatNumber(geohash.totalCount)} trackings
                         </Button>
                     </Card.Body>
                 </div>

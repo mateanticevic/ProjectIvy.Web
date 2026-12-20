@@ -18,7 +18,7 @@ import TransactionModal, { type TransactionForm } from './transaction-modal';
 import { components, paths } from 'types/ivy-types';
 import moment from 'moment';
 import { useReactSelectStyles } from 'utils/react-select-dark-theme';
-import { formatAmount } from 'utils/format-helper';
+import { formatAmount, formatNumber } from 'utils/format-helper';
 
 const bankLoader = async (search: string) => {
     const banks = await api.bank.get({ Search: search });
@@ -228,9 +228,9 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
         try {
             const { linkedCount, unlinkedCount, totalTransactionCount } = await api.account.postLinkTransactions(id);
             const counts = [
-                linkedCount == null ? '' : `${linkedCount} linked`,
-                unlinkedCount == null ? '' : `${unlinkedCount} unlinked`,
-                totalTransactionCount == null ? '' : `${totalTransactionCount} total`,
+                linkedCount == null ? '' : `${formatNumber(linkedCount)} linked`,
+                unlinkedCount == null ? '' : `${formatNumber(unlinkedCount)} unlinked`,
+                totalTransactionCount == null ? '' : `${formatNumber(totalTransactionCount)} total`,
             ].filter(Boolean).join(', ');
             toast('Success', `Transactions re-linked for ${name}.${counts ? ` ${counts}.` : ''}`);
             await loadTransactions(id).catch(() => toast('Failed', 'Could not refresh transactions.'));

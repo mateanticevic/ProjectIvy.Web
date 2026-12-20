@@ -1,3 +1,4 @@
+import type { components } from './ivy-types';
 import { Country } from './common';
 
 export interface CountryListVisited {
@@ -8,6 +9,7 @@ export interface CountryListVisited {
 }
 
 export interface TripFilters {
+    orderBy?: components['schemas']['TripSort'];
     search?: string;
     from: string;
     to: string;

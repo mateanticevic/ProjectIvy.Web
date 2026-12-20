@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
 import { Alert, Badge, Button, Card, Col, Collapse, Form, ListGroup, Modal, Row, Stack } from 'react-bootstrap';
 import moment from 'moment';
@@ -155,7 +156,7 @@ const PolylineLayer = ({ layer, timezone, onClip, onColorChange, onRemove, onEnd
             const b = trackingToLatLng(layer.trackings[i + 1]);
             distance += geometry.computeDistanceBetween(a, b);
         }
-        return distance > 1000 ? `${Math.round(distance / 1000)}km` : `${Math.round(distance)}m`;
+        return distance > 1000 ? `${formatNumber(Math.round(distance / 1000))}km` : `${formatNumber(Math.round(distance))}m`;
     };
 
     const distanceFormatted = getDistanceBetweenTrackings(0, layer.trackings.length);
@@ -210,7 +211,7 @@ const PolylineLayer = ({ layer, timezone, onClip, onColorChange, onRemove, onEnd
                                 <div className="small text-muted fw-normal">Points</div>
                                 <div className="fw-semibold text-nowrap">
                                     <FaHashtag className="me-1" aria-hidden />
-                                    {layer.trackings.length}
+                                    {formatNumber(layer.trackings.length)}
                                 </div>
                             </div>
                             <FaChevronDown
@@ -359,7 +360,7 @@ const PolylineLayer = ({ layer, timezone, onClip, onColorChange, onRemove, onEnd
                             </div>
                             <ListGroup>
                                 {layer.segments.map((segment, i) => {
-                                    const durationMinutes = moment.duration(segment.end.diff(segment.start)).asMinutes().toFixed(0);
+                                    const durationMinutes = formatNumber(Math.round(moment.duration(segment.end.diff(segment.start)).asMinutes()));
                                     const altitude = layer.trackings[segment.endIndex]?.altitude;
                                     const roundedAltitude = altitude != null ? Math.round(altitude) : null;
 
@@ -374,7 +375,7 @@ const PolylineLayer = ({ layer, timezone, onClip, onColorChange, onRemove, onEnd
                                                     </Badge>
                                                     <Badge bg="secondary">
                                                         <FaMountain className="me-1" />
-                                                        {roundedAltitude != null ? `${roundedAltitude} m` : '-'}
+                                                        {roundedAltitude != null ? `${formatNumber(roundedAltitude)} m` : '-'}
                                                     </Badge>
                                                     <Badge bg="secondary">
                                                         <FaHashtag className="me-1" />

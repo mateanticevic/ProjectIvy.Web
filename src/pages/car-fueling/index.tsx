@@ -1,3 +1,4 @@
+import { formatAmount, formatNumber } from 'utils/format-helper';
 import React, { useEffect, useState } from 'react';
 import moment from 'moment';
 import { Alert, Button, Card, Col, Container, Row, Spinner, Table, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
@@ -17,7 +18,7 @@ interface FuelingData {
     monthly: CarFuelTotal[];
 }
 
-const formatLiters = (value: number) => `${value.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} L`;
+const formatLiters = (value: number) => `${formatAmount(value)} L`;
 
 interface Props {
     toast: (title: string, message: string) => void;
@@ -89,7 +90,7 @@ export default function CarFuelingPage({ toast }: Props) {
                         <Card><Card.Body><div className="text-body-secondary">Total fuel</div><div className="fs-3 fw-semibold">{formatLiters(total)}</div></Card.Body></Card>
                     </Col>
                     <Col xs={6}>
-                        <Card><Card.Body><div className="text-body-secondary">Fuelings</div><div className="fs-3 fw-semibold">{data.history.length}</div></Card.Body></Card>
+                        <Card><Card.Body><div className="text-body-secondary">Fuelings</div><div className="fs-3 fw-semibold">{formatNumber(data.history.length)}</div></Card.Body></Card>
                     </Col>
                 </Row>
                 <Row>

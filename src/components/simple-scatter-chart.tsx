@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import moment from 'moment';
 import React from 'react';
 import { ScatterChart, Scatter, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -12,7 +13,7 @@ export const SimpleScatterChart = ({ data, unit }: { data: { timestamp: number; 
                 tickFormatter={unixTime => moment(unixTime).format('YYYY MMM')}
                 type='number'
             />
-            <YAxis
+            <YAxis tickFormatter={formatNumber}
                 dataKey='odometer'
                 name='Value'
                 unit={unit ?? ''}
@@ -26,7 +27,7 @@ export const SimpleScatterChart = ({ data, unit }: { data: { timestamp: number; 
                 lineType="joint"
                 name='Values'
             />
-            <Tooltip />
+            <Tooltip formatter={(value, name) => name === 'Time' ? moment(Number(value)).format('YYYY-MM-DD') : formatNumber(Number(value))} />
 
         </ScatterChart>
     </ResponsiveContainer>;

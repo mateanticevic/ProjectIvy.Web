@@ -1,3 +1,4 @@
+import { formatNumber, formatRounded } from 'utils/format-helper';
 import React, { useState, useEffect } from 'react';
 import { Button, Card, Col, Container, Form, Row } from 'react-bootstrap';
 import api from 'api/main';
@@ -22,8 +23,6 @@ const statsRows: { key: keyof FlightStats; label: string; unit?: string }[] = [
     { key: 'hoursTravelled', label: 'Time in flight', unit: 'h' },
 ];
 
-const statsFormatter = new Intl.NumberFormat('hr-HR', { maximumFractionDigits: 2 });
-const distanceFormatter = new Intl.NumberFormat('en-US');
 
 interface FlightRequest {
     filters: FlightFilters;
@@ -293,12 +292,12 @@ const FlightsPage: React.FC = () => {
                                     {statsRows.map(({ key, label, unit }) => {
                                         const value = stats[key];
                                         const displayValue = key === 'hoursTravelled' && value !== undefined ? Math.ceil(value) : value;
-                                        const formatter = key === 'distanceTravelled' ? distanceFormatter : statsFormatter;
+                                        const formatter = key === 'distanceTravelled' ? formatNumber : formatRounded;
                                         return (
                                             <div key={key} className="d-flex justify-content-between gap-2">
                                                 <dt className="fw-normal">{label}</dt>
                                                 <dd className="mb-0 text-nowrap">
-                                                    {displayValue === undefined ? '—' : `${formatter.format(displayValue)}${unit ? ` ${unit}` : ''}`}
+                                                    {displayValue === undefined ? '—' : `${formatter(displayValue)}${unit ? ` ${unit}` : ''}`}
                                                 </dd>
                                             </div>
                                         );

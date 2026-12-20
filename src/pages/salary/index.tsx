@@ -1,3 +1,4 @@
+import { formatNumber, formatPreciseAmount } from 'utils/format-helper';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import moment from 'moment';
 import { useSearchParams } from 'react-router-dom';
@@ -14,7 +15,6 @@ type SalaryBinding = components['schemas']['SalaryBinding'];
 type Company = components['schemas']['Company'];
 type Currency = components['schemas']['Currency'];
 interface Props { toast: (title: string, message: string) => void; }
-const amountFormatter = new Intl.NumberFormat('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 20 });
 const validDate = (value: string | null) => value && moment(value, 'YYYY-MM-DD', true).isValid() ? value : '';
 
 export default function SalaryPage({ toast }: Props) {
@@ -206,10 +206,10 @@ export default function SalaryPage({ toast }: Props) {
                                     <tr key={salary.id}>
                                         <td className="text-nowrap">{moment(salary.date).format('D MMM YYYY')}</td>
                                         <td>{salary.currency?.code}</td>
-                                        <td className="text-end">{amountFormatter.format(salary.gross ?? 0)}</td>
-                                        <td className="text-end">{amountFormatter.format(salary.grossTotal ?? 0)}</td>
-                                        <td className="text-end">{amountFormatter.format(salary.net ?? 0)}</td>
-                                        <td className="text-end">{amountFormatter.format(salary.netTotal ?? 0)}</td>
+                                        <td className="text-end">{formatPreciseAmount(salary.gross ?? 0)}</td>
+                                        <td className="text-end">{formatPreciseAmount(salary.grossTotal ?? 0)}</td>
+                                        <td className="text-end">{formatPreciseAmount(salary.net ?? 0)}</td>
+                                        <td className="text-end">{formatPreciseAmount(salary.netTotal ?? 0)}</td>
                                         <td>{salary.files?.map(file => <FileLink key={file.id} file={file} />)}</td>
                                         <td><div className="d-flex gap-2">
                                             <Button size="sm" disabled={actionsDisabled || !salary.id} onClick={() => edit(salary)}>{editingId === salary.id ? 'Loading...' : 'Edit'}</Button>
@@ -221,7 +221,7 @@ export default function SalaryPage({ toast }: Props) {
                         </Table>
                     )}
                     <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <span>Page {page} of {Math.max(1, Math.ceil(count / 25))} · {count} salaries</span>
+                        <span>Page {formatNumber(page)} of {formatNumber(Math.max(1, Math.ceil(count / 25)))} · {formatNumber(count)} salaries</span>
                         <div className="d-flex gap-2">
                             <Button variant="outline-primary" disabled={page <= 1 || busy} onClick={() => updateQuery('page', String(page - 1))}>Previous</Button>
                             <Button variant="outline-primary" disabled={page * 25 >= count || busy} onClick={() => updateQuery('page', String(page + 1))}>Next</Button>

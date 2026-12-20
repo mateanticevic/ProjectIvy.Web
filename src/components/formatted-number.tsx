@@ -10,7 +10,7 @@ export const FormattedNumber = ({ number }: Props) => {
     const formatted = formatHelper.number(number);
 
     return (
-        <span title={number.toString()}>
+        <span title={formatHelper.formatNumber(number)}>
             {`${formatted.number}${formatted.exponent}`}
         </span>
     );

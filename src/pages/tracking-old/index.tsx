@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import * as _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
@@ -145,7 +146,7 @@ class TrackingOldPage extends Page<unknown, State> {
                         }
                         {datesInsideRectangle.length > 0 &&
                             <Card>
-                                <Card.Header>Dates inside rectangle ({datesInsideRectangle.length})</Card.Header>
+                                <Card.Header>Dates inside rectangle ({formatNumber(datesInsideRectangle.length)})</Card.Header>
                                 <Card.Body>
                                     <CalendarGrid
                                         dates={datesInsideRectangle}

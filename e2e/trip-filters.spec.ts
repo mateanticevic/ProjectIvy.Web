@@ -95,3 +95,25 @@ test('trip search filters results, survives reload and clears', async ({ page, a
     await expect(page.getByText(trip.name)).toBeVisible();
     expect(new URL(page.url()).searchParams.has('search')).toBe(false);
 });
+
+test('trips default to newest first and can be sorted across years by duration', async ({ page, api }) => {
+    api.useScenario(scenarios.trips);
+    const longer = { ...trip, id: 'long', name: 'Long trip', timestampStart: '2024-01-01', timestampEnd: '2024-02-01' };
+    await page.route('**/test-api/trip?*', route => {
+        const query = new URL(route.request().url()).searchParams;
+        const items = query.get('orderBy') === 'duration' ? [longer, trip] : [trip, longer];
+        return route.fulfill({ json: { count: 2, items } });
+    });
+    await page.goto('/trips');
+    const sort = page.getByLabel('Sort by');
+    const names = page.locator('.trip-item h5');
+    await expect(names).toHaveText([trip.name, longer.name]);
+    await sort.selectOption('duration');
+    await expect(names).toHaveText([longer.name, trip.name]);
+    await expect(page.locator('.trip-item').first()).toContainText('2024');
+    await page.reload();
+    await expect(sort).toHaveValue('duration');
+    await expect(names).toHaveText([longer.name, trip.name]);
+    await sort.selectOption('date');
+    await expect(names).toHaveText([trip.name, longer.name]);
+});

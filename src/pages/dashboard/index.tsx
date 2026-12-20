@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useContext, useEffect, useState } from 'react';
@@ -255,7 +256,7 @@ const DashboardPage: React.FC = () => {
                                 <ListGroup>
                                     {expenses?.map(expense =>
                                         <ListGroupItem key={_.uniqueId('list_item_')}>
-                                            {dayOfWeek(expense.date)} <ExpenseTypeLabel type={expense.expenseType} /><span className="pull-right">{expense.amount} {expense!.currency!.symbol}</span>
+                                            {dayOfWeek(expense.date)} <ExpenseTypeLabel type={expense.expenseType} /><span className="pull-right">{expense.amount != null && formatNumber(expense.amount)} {expense!.currency!.symbol}</span>
                                         </ListGroupItem>
                                     )}
                                 </ListGroup>
@@ -273,7 +274,7 @@ const DashboardPage: React.FC = () => {
                                         <ListGroup.Item key={_.uniqueId('list_item_')}>
                                             {dayOfWeek(consumation.date)} {consumation!.beer!.name}
                                             <OverlayTrigger placement="top" overlay={<Tooltip id={_.uniqueId('tooltip_')}>{consumation.serving}</Tooltip>}>
-                                                <span className="pull-right"><Badge variant="primary">{consumation.volume! / 1000}L</Badge></span>
+                                                <span className="pull-right"><Badge variant="primary">{formatNumber(consumation.volume! / 1000)}L</Badge></span>
                                             </OverlayTrigger>
                                         </ListGroup.Item>)}
                                 </ListGroup>
@@ -304,7 +305,7 @@ const DashboardPage: React.FC = () => {
                             <Card.Img variant="top" src={carUrl(user.defaultCar?.model?.id)} />
                             <Card.Body>
                                 <Card.Title>{user.defaultCar?.model?.name}</Card.Title>
-                                <Card.Text>{carOdometer} km</Card.Text>
+                                <Card.Text>{formatNumber(carOdometer)} km</Card.Text>
                             </Card.Body>
                             <Card.Body>
                                 <Card.Link href={`/car/${user.defaultCar.id}`}>History</Card.Link>

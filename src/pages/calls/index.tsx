@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
 import { Col, FormLabel, FormControl, FormGroup, Container, Card, Row, Table } from 'react-bootstrap';
 import moment from 'moment';
@@ -71,7 +72,7 @@ export default class CallsPage extends Page<unknown, State> {
                     </Col>
                     <Col lg={9}>
                         <Card>
-                            <Card.Header>Calls ({calls.count})</Card.Header>
+                            <Card.Header>Calls ({formatNumber(calls.count)})</Card.Header>
                             <Card.Body>
                                 <Table responsive>
                                     <tbody>

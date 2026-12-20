@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React, { useEffect, useState } from 'react';
 import { Card, Col, Container, Row, Modal, Form, Button } from 'react-bootstrap';
 import { FaPlus } from 'react-icons/fa';
@@ -244,7 +245,7 @@ const ExpenseTypesPage: React.FC = () => {
                         <Card.Header>
                             <div className="fw-semibold">Expense Types</div>
                             <small className="text-muted">
-                                {totalCount} {totalCount === 1 ? 'type' : 'types'} in hierarchy
+                                {formatNumber(totalCount)} {totalCount === 1 ? 'type' : 'types'} in hierarchy
                             </small>
                         </Card.Header>
                         <Card.Body className="p-0">

@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 import CalendarHeatmap from 'react-calendar-heatmap';
@@ -55,7 +56,7 @@ const ConsumationModal = ({ dates, isOpen, onClose }: Props) => {
                         };
                     })}
                     classForValue={valueToClass}
-                    titleForValue={value => value ? `On ${value.date.toDateString()}, drank ${value.count}L` : undefined}
+                    titleForValue={value => value ? `On ${value.date.toDateString()}, drank ${formatNumber(value.count)}L` : undefined}
                     showMonthLabels={false}
                 />
             </Modal.Body>

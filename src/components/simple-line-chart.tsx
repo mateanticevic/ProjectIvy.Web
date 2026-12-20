@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import moment from 'moment';
 import React from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -30,9 +31,9 @@ export const SimpleLineChart = ({ data, name, tickFormat, timeScale = false, uni
                     tickFormatter={time => moment(time).format(axisFormat)}
                     tick={{ fill: axisTickColor }}
                 />
-                <YAxis domain={['auto', 'auto']} tick={{ fill: axisTickColor }} />
+                <YAxis tickFormatter={formatNumber} domain={['auto', 'auto']} tick={{ fill: axisTickColor }} />
                 <CartesianGrid strokeDasharray="3 3" />
-                <Tooltip labelFormatter={timeScale || tickFormat ? time => moment(time).format(axisFormat) : undefined} />
+                <Tooltip formatter={value => typeof value === 'number' ? formatNumber(value) : value} labelFormatter={timeScale || tickFormat ? time => moment(time).format(axisFormat) : undefined} />
                 <Legend formatter={legendFormatter} />
                 <Line
                     type="monotone"

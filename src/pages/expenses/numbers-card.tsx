@@ -1,3 +1,4 @@
+import { formatAmount, formatNumber } from 'utils/format-helper';
 import { UserContext } from 'contexts/user-context';
 import React, { useContext } from 'react';
 import { Badge, Card, ListGroup, ListGroupItem } from 'react-bootstrap';
@@ -23,19 +24,19 @@ const NumbersCard = ({ expenseCount, typeCount, vendorCount, sum, sumByCurrency 
                 <ListGroup>
                     <ListGroupItem>
                         Count
-                        <span className="pull-right">{expenseCount}</span>
+                        <span className="pull-right">{formatNumber(expenseCount)}</span>
                     </ListGroupItem>
                     <ListGroupItem>
                         Types
-                        <span className="pull-right">{typeCount}</span>
+                        <span className="pull-right">{formatNumber(typeCount)}</span>
                     </ListGroupItem>
                     <ListGroupItem>
                         Vendors
-                        <span className="pull-right">{vendorCount}</span>
+                        <span className="pull-right">{formatNumber(vendorCount)}</span>
                     </ListGroupItem>
                     <ListGroupItem>
                         Total
-                        <span className="pull-right">{sum.toFixed(2)} <Badge bg="primary">{user.defaultCurrency.code}</Badge></span>
+                        <span className="pull-right">{formatAmount(sum)} <Badge bg="primary">{user.defaultCurrency.code}</Badge></span>
                     </ListGroupItem>
                 </ListGroup>
                 <br />
@@ -43,7 +44,7 @@ const NumbersCard = ({ expenseCount, typeCount, vendorCount, sum, sumByCurrency 
                     {sumByCurrency.map(item =>
                         <ListGroupItem key={item.key.id}>
                             {item.key.name}
-                            <span className="pull-right">{item.value.toFixed(2)} <Badge bg="primary">{item.key.id}</Badge></span>
+                            <span className="pull-right">{formatAmount(item.value)} <Badge bg="primary">{item.key.id}</Badge></span>
                         </ListGroupItem>
                     )}
                 </ListGroup>

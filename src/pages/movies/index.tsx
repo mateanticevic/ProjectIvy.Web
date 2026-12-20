@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React, { useState, useEffect, useCallback } from 'react';
 import moment from 'moment';
 import { Badge, Card, Col, Container, Row, Table } from 'react-bootstrap';
@@ -114,7 +115,7 @@ const MoviesPage: React.FC = () => {
                 </Col>
                 <Col lg={9}>
                     <Card>
-                        <Card.Header>Movies ({movies.count})</Card.Header>
+                        <Card.Header>Movies ({formatNumber(movies.count)})</Card.Header>
                         <Card.Body>
                             <Table responsive>
                                 <tbody>

@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React, { useEffect, useRef } from 'react';
 import moment from 'moment';
 import '../styles/timeline.scss';
@@ -28,7 +29,8 @@ const defaultFormatValue = (value: Date | number, valueType: TimelineValueType, 
     if (valueType === 'date') {
         return moment(value).format('MMM D, YYYY');
     }
-    return unit ? `${value} ${unit}` : String(value);
+    const formatted = formatNumber(Number(value));
+    return unit ? `${formatted} ${unit}` : formatted;
 };
 
 export const Timeline = <T,>({

@@ -1,3 +1,4 @@
+import { formatAmount } from 'utils/format-helper';
 import React, { useRef, useState } from 'react';
 import { Alert, Button, Form, Modal, Spinner } from 'react-bootstrap';
 import { FaPlus, FaSave } from 'react-icons/fa';
@@ -42,7 +43,7 @@ const ExpenseSplitModal = ({ expense, types, onClose, onSaved }: Props) => {
     const total = amounts.reduce<number>((sum, amount) => sum + (amount ?? 0), 0);
     const validAmounts = amounts.every(amount => amount !== undefined && amount !== 0 && Math.sign(amount) === Math.sign(original));
     const isValid = rows.length >= 2 && validAmounts && total === original && !!expense.id;
-    const formatAmount = (amount: number) => `${(amount / 100).toFixed(2)} ${expense.currency?.code ?? ''}`;
+    const formatSplitAmount = (amount: number) => `${formatAmount(amount / 100)} ${expense.currency?.code ?? ''}`;
 
     const save = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -74,7 +75,7 @@ const ExpenseSplitModal = ({ expense, types, onClose, onSaved }: Props) => {
             </Modal.Header>
             <Form onSubmit={save} className="d-flex flex-column overflow-hidden">
                 <Modal.Body>
-                    <p>Original amount: <strong>{formatAmount(original)}</strong></p>
+                    <p>Original amount: <strong>{formatSplitAmount(original)}</strong></p>
                     {error && <Alert variant="danger">{error}</Alert>}
                     <fieldset disabled={isSaving}>
                         {rows.map((row, index) => (
@@ -94,8 +95,8 @@ const ExpenseSplitModal = ({ expense, types, onClose, onSaved }: Props) => {
                         }}><FaPlus aria-hidden="true" /> Add item</Button>
                     </fieldset>
                     <div className="mt-3" aria-live="polite">
-                        <div>Total: {formatAmount(total)}</div>
-                        <div>Remaining: {formatAmount(original - total)}</div>
+                        <div>Total: {formatSplitAmount(total)}</div>
+                        <div>Remaining: {formatSplitAmount(original - total)}</div>
                     </div>
                     <Form.Text>Enter nonzero amounts with up to two decimal places and the same sign as the original. The total must match the original amount.</Form.Text>
                 </Modal.Body>

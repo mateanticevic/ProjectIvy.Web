@@ -11,7 +11,7 @@ interface SmokePage {
 }
 
 const pages: SmokePage[] = [
-    { path: '/', scenario: 'dashboard', text: '42000 km', map: true },
+    { path: '/', scenario: 'dashboard', text: '42,000 km', map: true },
     { path: '/accounts', scenario: 'accounts', assert: async page => {
         await expect(page.getByText('Test Current Account (EUR)', { exact: false })).toBeVisible();
     } },

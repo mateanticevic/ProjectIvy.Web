@@ -9,9 +9,10 @@ type Trip = components['schemas']['Trip'];
 
 interface Props {
     trip: Trip;
+    showYear?: boolean;
 }
 
-const TripItem = ({ trip }: Props) => {
+const TripItem = ({ trip, showYear }: Props) => {
 
     const navigate = useNavigate();
     const start = moment(trip.timestampStart ?? null).startOf('day');
@@ -25,7 +26,7 @@ const TripItem = ({ trip }: Props) => {
                     <h5 className="fs-6 fw-medium mb-0">{trip.name}</h5>
                     {start.isValid() && (
                         <small className="text-body-secondary">
-                            {start.format('MMMM')}
+                            {start.format(showYear ? 'MMMM YYYY' : 'MMMM')}
                             {days > 0 && ` · ${days} ${days === 1 ? 'day' : 'days'}`}
                         </small>
                     )}

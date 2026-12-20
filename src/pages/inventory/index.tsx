@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Badge, Button, Card, Col, Container, Form, FormControl, InputGroup, Row, Table } from 'react-bootstrap';
 
@@ -138,7 +139,7 @@ const InventoryPage: React.FC = () => {
                         <Card.Header className="d-flex justify-content-between align-items-center">
                             <div>
                                 <div className="fw-semibold">Inventory</div>
-                                <small className="text-muted">{count} items</small>
+                                <small className="text-muted">{formatNumber(count)} items</small>
                             </div>
                             <Button onClick={openNewModal}>New item</Button>
                         </Card.Header>

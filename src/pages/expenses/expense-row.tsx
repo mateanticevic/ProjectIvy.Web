@@ -1,3 +1,4 @@
+import { formatAmount } from 'utils/format-helper';
 import { FaUniversity, FaCreditCard, FaMoneyBill, FaFile, FaPen, FaLink, FaShoppingCart, FaExclamation } from 'react-icons/fa';
 import moment from 'moment';
 import React from 'react';
@@ -61,7 +62,7 @@ const ExpenseRow = ({ expense, onEdit, onLink, onUnlink }: Props) => {
                 <VendorLabel expense={expense!} />
             </td>
             <td className="cell-no-overflow-100" title={expense.comment!}>{expense.comment}</td>
-            <td><span className="pull-right">{expense.amount!.toFixed(2)}</span></td>
+            <td><span className="pull-right">{formatAmount(expense.amount!)}</span></td>
             <td>{expense.currency!.symbol}</td>
             <td>
                 {renderPaymentTypeIcon(expense.paymentType!)}

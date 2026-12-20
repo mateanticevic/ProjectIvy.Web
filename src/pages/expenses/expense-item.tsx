@@ -1,3 +1,4 @@
+import { splitAmount } from 'utils/format-helper';
 import React from 'react';
 import { Badge, Card, Dropdown } from 'react-bootstrap';
 import { FaUniversity, FaCreditCard, FaMoneyBill, FaFile, FaLink, FaShoppingCart } from 'react-icons/fa';
@@ -10,7 +11,6 @@ import { Name } from 'types/common';
 import { PaymentType } from 'consts/service';
 import { components } from 'types/ivy-types';
 import { vendorUrl } from 'utils/cdn-helper';
-import { formatAmount } from 'utils/format-helper';
 
 type Expense = components['schemas']['Expense'];
 
@@ -38,9 +38,7 @@ const renderPaymentTypeIcon = (name: Name) => {
 };
 
 const ExpenseItem = ({ expense, onClick, onSplit }: Props) => {
-    const amountFormatted = formatAmount(expense!.amount!);
-    const amountWholePart = amountFormatted.substring(0, amountFormatted.indexOf('.'));
-    const amountDecimalPart = amountFormatted.substring(amountFormatted.indexOf('.'));
+    const [amountWholePart, amountDecimalPart] = splitAmount(expense!.amount!);
     return (
         <Card className={expense.needsReview ? 'bg-warning-subtle' : undefined} onClick={() => onClick(expense)}>
             <Card.Body className="expense-item">

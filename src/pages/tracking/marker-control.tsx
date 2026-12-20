@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import moment from 'moment';
 import React from 'react';
 import { Button } from 'react-bootstrap';
@@ -60,7 +61,7 @@ const MarkerControl = ({ timezone, tracking, onNext, onPrevious, onStep, previou
                 <FaStepForward />
             </Button>
             &nbsp;
-            {timestamp.format('MMM DD HH:mm:ss.SSS')} | {speed ? `${speed} km/h` : 'n/a'} | {Math.round(tracking.altitude)}m
+            {timestamp.format('MMM DD HH:mm:ss.SSS')} | {speed ? `${speed} km/h` : 'n/a'} | {tracking.altitude == null ? 'n/a' : `${formatNumber(Math.round(tracking.altitude))}m`}
         </React.Fragment>
     );
 };

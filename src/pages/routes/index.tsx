@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Card, Col, Container, FormGroup, FormLabel, ProgressBar, Row, ToggleButton, ToggleButtonGroup } from 'react-bootstrap';
 import AsyncSelect from 'react-select/async';
@@ -301,7 +302,7 @@ const RoutesPage: React.FC = () => {
                                 <Col xs={6} md={3}>
                                     <Card>
                                         <Card.Body className="text-center">
-                                            <h2 className="mb-0">{summary?.count}</h2>
+                                            <h2 className="mb-0">{summary?.count != null && formatNumber(summary?.count)}</h2>
                                             <p className="mb-0 text-muted">Trips</p>
                                         </Card.Body>
                                     </Card>

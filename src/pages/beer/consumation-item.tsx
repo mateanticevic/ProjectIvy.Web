@@ -1,3 +1,4 @@
+import { splitAmount } from 'utils/format-helper';
 import React from 'react';
 import _ from 'lodash';
 import { Card } from 'react-bootstrap';
@@ -15,9 +16,7 @@ interface Props {
 const ConsumationItem = ({ consumations }: Props) => {
     const beer = consumations[0].beer;
     const sum = _.sum(consumations.map(x => x.volume));
-    const amountFormatted = (sum / 1000).toFixed(2).toString();
-    const amountWholePart = amountFormatted.substring(0, amountFormatted.indexOf('.'));
-    const amountDecimalPart = amountFormatted.substring(amountFormatted.indexOf('.'));
+    const [amountWholePart, amountDecimalPart] = splitAmount(sum / 1000);
 
     const name = beer!.name?.includes(beer!.brand!.name!) ? beer!.name : `${beer!.name} (${beer!.brand!.name})`;
 

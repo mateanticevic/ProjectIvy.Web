@@ -1,5 +1,6 @@
+import { formatNumber } from 'utils/format-helper';
 import React from 'react';
-import { Col, FormControl, FormLabel, FormGroup, Container, Modal, Card, Row, ProgressBar, Button, ButtonGroup, Dropdown, Badge } from 'react-bootstrap';
+import { Col, FormSelect, FormControl, FormLabel, FormGroup, Container, Modal, Card, Row, ProgressBar, Button, ButtonGroup, Dropdown, Badge } from 'react-bootstrap';
 import ReactSelect from 'react-select';
 import AsyncSelect from 'react-select/async';
 import { Chart } from 'react-google-charts';
@@ -9,6 +10,7 @@ import { RiFullscreenLine, RiPlayListAddLine } from 'react-icons/ri';
 
 import TripModal from './trip-modal';
 import StayModal from './stay-modal';
+import TripItem from './trip-item';
 import YearTrips from './year-trips';
 import type { DistributionDatum } from 'components/distribution-card';
 import Spinner from 'components/spinner';
@@ -187,6 +189,17 @@ class TripsPage extends Page<unknown, State> {
                                         styles={this.reactSelectStyles}
                                     />
                                 </FormGroup>
+                                <FormGroup>
+                                    <FormLabel htmlFor="trip-sort">Sort by</FormLabel>
+                                    <FormSelect
+                                        id="trip-sort"
+                                        value={filters.orderBy ?? 'date'}
+                                        onChange={event => this.onFiltersChanged({ orderBy: event.target.value === 'duration' ? 'duration' : 'date' })}
+                                    >
+                                        <option value="date">Time (newest first)</option>
+                                        <option value="duration">Duration (longest first)</option>
+                                    </FormSelect>
+                                </FormGroup>
                             </Card.Body>
                         </Card>
                     </Col>
@@ -196,7 +209,7 @@ class TripsPage extends Page<unknown, State> {
                                 {/*                                 <Card>
                                     <Card.Header>
                                         <Row>
-                                            <Col xs={10}>Trips ({trips.count})</Col>
+                                            <Col xs={10}>Trips ({formatNumber(trips.count)})</Col>
                                             <Col xs={2}>
                                                 <Button
                                                     className="pull-right"
@@ -234,7 +247,9 @@ class TripsPage extends Page<unknown, State> {
                                     isLoading={this.state.tripsAreLoading}
                                     onLoadMore={this.getNextPage}
                                 >
-                                    {years.map(year =>
+                                    {filters.orderBy === 'duration' ? trips.items.map(trip =>
+                                        <TripItem key={trip.id} trip={trip} showYear />
+                                    ) : years.map(year =>
                                         <YearTrips
                                             key={year}
                                             year={year}
@@ -321,7 +336,7 @@ class TripsPage extends Page<unknown, State> {
                                         {geohashCoverage.filter(({ precision }) => precision >= 3).map(({ precision, visited }) =>
                                             <div key={precision} className="d-inline-flex flex-column align-items-center">
                                                 <small>P{precision}</small>
-                                                <Badge bg="primary">{visited.toLocaleString()}</Badge>
+                                                <Badge bg="primary">{formatNumber(visited)}</Badge>
                                             </div>
                                         )}
                                     </div>
@@ -394,6 +409,7 @@ class TripsPage extends Page<unknown, State> {
             filters.cityId = query.getAll('cityId');
         }
 
+        if (filters.orderBy !== 'duration') delete filters.orderBy;
         if (!filters.search) delete filters.search;
 
         const state = { ...filters };
@@ -416,8 +432,9 @@ class TripsPage extends Page<unknown, State> {
                 tripsAreLoading: false,
             } : null));
 
+        const { orderBy, ...countryFilters } = filters;
         api.country
-            .getVisited(filters)
+            .getVisited(countryFilters)
             .then(countriesVisited => this.setState(current => current.filters === filters ? { countriesVisited } : null));
     };
 

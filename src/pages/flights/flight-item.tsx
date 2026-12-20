@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import moment from 'moment';
 import React from 'react';
 import { Card } from 'react-bootstrap';
@@ -26,7 +27,7 @@ const FlightItem = ({ flight, onClick }: Props) => {
                     <h5>{moment(flight.departureLocal).format('MMMM Do YYYY')}</h5>
                 </div>
                 <div className="flight-item-distance">
-                    <h5>{flight.distanceInKm} km</h5>
+                    <h5>{flight.distanceInKm != null && formatNumber(flight.distanceInKm)} km</h5>
                 </div>                
             </Card.Body>
         </Card>

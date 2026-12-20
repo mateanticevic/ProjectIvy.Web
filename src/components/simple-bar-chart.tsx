@@ -42,7 +42,7 @@ const SimpleBarChart = ({ data, name, stacked, unit, value, valueLabel, onClick 
             >
                 <XAxis dataKey={name} />
                 <YAxis tickFormatter={tickFormatter} />
-                <Tooltip labelStyle={{ color: '#000' }} />
+                <Tooltip formatter={value => typeof value === 'number' ? formatHelper.formatNumber(value) : value} labelStyle={{ color: '#000' }} />
                 <Legend formatter={legendFormatter} />
                 {stacked && [...new Set(data?.flatMap(row => Object.keys(row)))].filter(x => x !== 'key').map((x, i) =>
                     <Bar

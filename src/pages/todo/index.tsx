@@ -1,3 +1,4 @@
+import { formatNumber } from 'utils/format-helper';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncCreatableSelect from 'react-select/async-creatable';
 import AsyncSelect from 'react-select/async';
@@ -39,10 +40,10 @@ const formatEstimatedPrice = (item: ToDo) => {
     const symbol = item.currency?.symbol?.trim();
 
     if (symbol) {
-        return `${amount}${symbol}`;
+        return `${formatNumber(amount)}${symbol}`;
     }
 
-    return `${amount}`;
+    return `${formatNumber(amount)}`;
 };
 
 const formatTagSum = (value?: CurrencyDecimalKeyValuePair[] | null) => {
@@ -55,10 +56,10 @@ const formatTagSum = (value?: CurrencyDecimalKeyValuePair[] | null) => {
 
     const symbol = firstValue?.key?.symbol?.trim();
     if (symbol) {
-        return `${symbol}${amount}`;
+        return `${symbol}${formatNumber(amount)}`;
     }
 
-    return `${amount}€`;
+    return `${formatNumber(amount)}€`;
 };
 
 const formatDueDate = (dueDate?: string | null) => {
@@ -800,7 +801,7 @@ const TodoPage: React.FC = () => {
                     <Card>
                         <Card.Header>
                             <div className="fw-semibold">Todo</div>
-                            <small className="text-muted">{activeItemCount} items</small>
+                            <small className="text-muted">{formatNumber(activeItemCount)} items</small>
                         </Card.Header>
                         <Card.Body className="d-flex flex-column gap-3">
                             <div className="d-grid">
