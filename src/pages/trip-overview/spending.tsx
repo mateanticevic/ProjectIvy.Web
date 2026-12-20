@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import moment from 'moment';
+import { formatNumber, money } from './numbers';
 import { Button } from 'react-bootstrap';
 import { components } from 'types/ivy-types';
 
@@ -7,9 +8,6 @@ type Expense = components['schemas']['Expense'];
 const category = (item: Expense) => item.expenseType?.name || 'Uncategorized';
 const currency = (item: Expense) => item.currency?.code || item.currency?.id || item.currency?.symbol || 'Unknown currency';
 const colors = ['#109983', '#ed9654', '#6089de', '#a77ad4', '#d96378', '#93ac53'];
-
-export const money = (amount: number, unit: string) =>
-    amount.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + unit;
 
 export function Spending({ expenses }: { expenses: Expense[] }) {
     const groups = new Map<string, Map<string, number>>();
@@ -24,7 +22,7 @@ export function Spending({ expenses }: { expenses: Expense[] }) {
     return <section>
         <div className="d-flex justify-content-between align-items-baseline">
             <h2>Spending by type</h2>
-            <a className="btn btn-primary trip-action" href="#expenses">{expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'} ↓</a>
+            <a className="btn btn-primary trip-action" href="#expenses">{formatNumber(expenses.length)} {expenses.length === 1 ? 'expense' : 'expenses'} ↓</a>
         </div>
         {!expenses.length && <p>No expenses linked yet.</p>}
         {[...groups].map(([unit, types]) => {
@@ -67,7 +65,7 @@ export function Ledger({ expenses, unlink }: { expenses: Expense[], unlink: (id:
                     <strong>{item.comment || item.vendor?.name || category(item)}</strong>
                     <small className="d-block">{[
                         moment(item.date).format('D MMM YYYY'), category(item), item.vendor?.name, item.poi?.name,
-                        item.paymentType?.name, item.files?.length ? item.files.length + ' files' : '',
+                        item.paymentType?.name, item.files?.length ? formatNumber(item.files.length) + ' files' : '',
                         item.needsReview && 'Needs review', item.parentCurrency && 'Parent currency ' + item.parentCurrency.code,
                     ].filter(Boolean).join(' · ')}</small>
                 </div>

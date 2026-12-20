@@ -12,7 +12,8 @@ import { useParams } from 'react-router';
 import api from 'api/main';
 import { Map as RouteMap } from 'components';
 import { StayItem } from 'components/stay-item';
-import { Ledger, Spending, money } from './spending';
+import { Ledger, Spending } from './spending';
+import { formatNumber, money } from './numbers';
 import { getStayTimeline } from '../trip-details/stay-timeline';
 import StayModal from '../trips/stay-modal';
 import { cityLoader, expenseLoader } from 'utils/select-loaders';
@@ -151,11 +152,11 @@ const TripOverview = ({ id }: { id: string }) => {
     const expenses = trip.expenses ?? [];
     const unit = user.defaultCurrency.symbol;
     const stats = [
-        ['Days', days],
-        ['Distance', Math.round((trip.distance ?? 0) / 1000).toLocaleString('hr-HR') + ' km'],
-        ['Cities', cities.length],
-        ['Countries', countries.length],
-        ['Beer', beerSum == null ? '—' : Math.ceil(beerSum / 1000).toLocaleString('hr-HR') + ' L'],
+        ['Days', formatNumber(days)],
+        ['Distance', formatNumber(Math.round((trip.distance ?? 0) / 1000)) + ' km'],
+        ['Cities', formatNumber(cities.length)],
+        ['Countries', formatNumber(countries.length)],
+        ['Beer', beerSum == null ? '—' : formatNumber(Math.ceil(beerSum / 1000)) + ' L'],
         ['Per day', money((trip.totalSpent ?? 0) / days, unit)],
     ];
 
@@ -178,7 +179,7 @@ const TripOverview = ({ id }: { id: string }) => {
                             <h1>{trip.name}</h1>
                             {start.format('D MMM YYYY')} – {end.format('D MMM YYYY')}
                         </div>
-                        <div>Total spent<div className="fs-2 fw-semibold">{money(trip.totalSpent ?? 0, unit)}</div></div>
+                        <div>Total spent<div className="fs-2 fw-semibold">{formatNumber(Math.ceil(trip.totalSpent ?? 0))} {unit}</div></div>
                     </div>
                 </div>
                 <div className="trip-stats">
@@ -276,7 +277,7 @@ const TripOverview = ({ id }: { id: string }) => {
             />
             <section id="expenses">
                 <div className="d-flex justify-content-between">
-                    <h2>Expenses ({expenses.length})</h2>
+                    <h2>Expenses ({formatNumber(expenses.length)})</h2>
                     <Button variant="primary" className="trip-action" onClick={() => setIsExpenseSelectOpen(!isExpenseSelectOpen)}>
                         {isExpenseSelectOpen ? 'Cancel' : '+ Link expense'}
                     </Button>

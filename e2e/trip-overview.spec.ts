@@ -8,20 +8,24 @@ test('groups trip expenses by type within each currency', async ({ api, page }) 
         expense,
         { ...expense, id: '2', amount: 17.5, comment: 'Dinner' },
         { ...expense, id: '3', amount: 70, expenseType: { name: 'Transport' }, comment: 'Train' },
-        { ...expense, id: '4', amount: 15, currency: { code: 'USD' }, comment: 'Breakfast' },
+        { ...expense, id: '4', amount: 1015.25, currency: { code: 'USD' }, comment: 'Breakfast' },
     ];
-    await page.route('**/test-api/trip/trip-1', route => route.fulfill({ json: { ...trip, expenses, totalSpent: 113 } }));
+    await page.route('**/test-api/trip/trip-1', route => route.fulfill({ json: { ...trip, expenses, distance: 1234000, totalSpent: 1113.1 } }));
     await page.route('**/test-api/tracking?*', route => route.fulfill({ json: samples }));
     await page.goto('/trips/trip-1');
     await expect(page.locator('.route-legend span')).toHaveText(['Unclassified', 'Flight']);
     await expect(page.getByRole('heading', { name: trip.name })).toBeVisible();
+    await expect(page.locator('.trip-title')).toContainText('Total spent1,114 €');
+    await expect(page.locator('.trip-stats')).toContainText('Per day556.55 €');
     await expect(page.locator('.trip-stats')).toContainText('Beer1 L');
+    await expect(page.locator('.trip-stats')).toContainText('Distance1,234 km');
+    await expect(page.locator('#expenses')).toContainText('1,015.25 USD');
     await expect(page.getByRole('heading', { name: 'Flights' })).toBeVisible();
     await expect(page.getByText('ZAG → SPU')).toBeVisible();
     await expect(page.locator('.timeline')).toHaveCount(0);
     const groups = page.locator('.expense-types');
-    await expect(groups.first()).toContainText('Food30%30,00 EUR');
-    await expect(groups.last()).toContainText('Food100%15,00 USD');
+    await expect(groups.first()).toContainText('Food30%30.00 EUR');
+    await expect(groups.last()).toContainText('Food100%1,015.25 USD');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByText('4 expenses ↓').click();
     await expect(page.getByText('Dinner')).toBeVisible();
@@ -75,5 +79,5 @@ test('shows the nine largest spending types and combines the rest into Other', a
     await expect(rows).toHaveCount(10);
     await expect(rows.first()).toContainText('Type 12');
     await expect(rows.nth(8)).toContainText('Type 4');
-    await expect(rows.last()).toContainText('Other8%6,00 EUR');
+    await expect(rows.last()).toContainText('Other8%6.00 EUR');
 });
