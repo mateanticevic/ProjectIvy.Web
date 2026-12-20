@@ -78,7 +78,7 @@ const TripOverview = ({ id }: { id: string }) => {
         return () => { active = false; };
     }, [id]);
 
-    const route = React.useMemo(() => buildRoute(trackings, flights), [trackings, flights]);
+    const route = React.useMemo(() => buildRoute(trackings), [trackings]);
     const places = React.useMemo(() => (trip?.pois ?? []).flatMap(poi => {
         const position = coordinates(poi.location ?? poi);
         return position ? [{ poi, position }] : [];
@@ -240,15 +240,16 @@ const TripOverview = ({ id }: { id: string }) => {
                         />}
                         {!!trip.pois?.length && <p className="mt-2 mb-0">Places · {trip.pois.map(poi => poi.name).join(', ')}</p>}
                     </section>
-                    <section>
-                        <h2>Flights</h2>
-                        {!flights.length && <p className="text-muted mb-0">No flights recorded for this trip.</p>}
-                        {flights.map(flight => <div key={flight.id} className="trip-entry">
-                            <strong>{flight.origin?.iata} → {flight.destination?.iata}</strong>
-                            {flight.airline?.name} {flight.number}
-                            <small>{moment(flight.departure).format('D MMM HH:mm')} – {moment(flight.arrival).format('D MMM HH:mm')}</small>
-                        </div>)}
-                    </section>
+                    {flights.length > 0 && (
+                        <section>
+                            <h2>Flights</h2>
+                            {flights.map(flight => <div key={flight.id} className="trip-entry">
+                                <strong>{flight.origin?.iata} → {flight.destination?.iata}</strong>
+                                {flight.airline?.name} {flight.number}
+                                <small>{moment(flight.departure).format('D MMM HH:mm')} – {moment(flight.arrival).format('D MMM HH:mm')}</small>
+                            </div>)}
+                        </section>
+                    )}
                 </div>
             </div>
             <section>

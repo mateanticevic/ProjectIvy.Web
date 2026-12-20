@@ -28,7 +28,13 @@ export function Spending({ expenses }: { expenses: Expense[] }) {
         </div>
         {!expenses.length && <p>No expenses linked yet.</p>}
         {[...groups].map(([unit, types]) => {
-            const rows = [...types].sort((a, b) => b[1] - a[1]);
+            const ranked = [...types].sort((a, b) => b[1] - a[1]);
+            const rows = ranked.slice(0, 9);
+            if (ranked.length > rows.length) {
+                const remaining = ranked.slice(rows.length).reduce((sum, [, amount]) => sum + amount, 0);
+                const label = rows.some(([name]) => name === 'Other') ? 'Remaining types' : 'Other';
+                rows.push([label, remaining]);
+            }
             const total = rows.reduce((sum, [, amount]) => sum + amount, 0);
             const hasRefund = rows.some(([, amount]) => amount < 0);
             const scale = hasRefund ? Math.max(...rows.map(([, amount]) => Math.abs(amount))) : total;

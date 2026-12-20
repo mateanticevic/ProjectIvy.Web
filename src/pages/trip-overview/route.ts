@@ -1,4 +1,4 @@
-import moment from 'moment';
+import { computeDistanceBetween } from 'spherical-geometry-js';
 import type { components } from 'types/ivy-types';
 
 type Schema = components['schemas'];
@@ -11,44 +11,32 @@ export function coordinates(location?: Schema['Tracking']): Point | undefined {
     if (lat != null && lng != null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
 }
 
-export function buildRoute(trackings: Schema['Tracking'][], flights: Schema['Flight'][]): Segment[] {
-    const legs = flights.map(flight => ({
-        departure: moment.utc(flight.departure ?? null).valueOf(),
-        arrival: moment.utc(flight.arrival ?? null).valueOf(),
-        origin: coordinates(flight.origin?.poi?.location),
-        destination: coordinates(flight.destination?.poi?.location),
-    })).filter(leg => leg.departure < leg.arrival).sort((a, b) => a.departure - b.departure);
+const flightGapMeters = 100_000;
 
-    const points = trackings.flatMap(item => {
+export function buildRoute(trackings: Schema['Tracking'][]): Segment[] {
+    const samples = trackings.flatMap(item => {
         const point = coordinates(item);
-        return point ? [{ point, time: moment.utc(item.timestamp ?? null).valueOf() }] : [];
+        return point ? [{ point, time: Date.parse(item.timestamp ?? '') }] : [];
     });
-    const timed = points.filter(item => Number.isFinite(item.time)).sort((a, b) => a.time - b.time);
-    if (!legs.length || (!timed.length && points.length)) {
-        return points.length ? [{ flight: false, path: points.map(item => item.point) }] : [];
+    if (!samples.length) return [];
+
+    // Keep API order when timestamps are incomplete so we don't lose intermediate points.
+    if (samples.every(sample => Number.isFinite(sample.time))) {
+        samples.sort((a, b) => a.time - b.time);
     }
 
     const segments: Segment[] = [];
-    let ground: Point[] = [];
-    let cursor = 0;
-    for (const leg of legs) {
-        while (cursor < timed.length && timed[cursor].time <= leg.departure) {
-            ground.push(timed[cursor++].point);
+    let previous = samples[0].point;
+    for (let i = 1; i < samples.length; i++) {
+        const current = samples[i].point;
+        const flight = computeDistanceBetween(previous, current) > flightGapMeters;
+        const last = segments.at(-1);
+        if (last?.flight === flight) {
+            last.path.push(current);
+        } else {
+            segments.push({ flight, path: [previous, current] });
         }
-
-        // GPS can be silent for the entire flight. Never join the two sides with a ground line.
-        const first = cursor;
-        while (cursor < timed.length && timed[cursor].time < leg.arrival) cursor++;
-        const origin = leg.origin ?? ground.at(-1) ?? (first < cursor ? timed[first].point : undefined);
-        const destination = leg.destination ?? timed[cursor]?.point ?? (first < cursor ? timed[cursor - 1].point : undefined);
-        if (leg.origin && ground.length) ground.push(leg.origin);
-        if (ground.length > 1) segments.push({ flight: false, path: ground });
-        if (origin && destination && origin !== destination) {
-            segments.push({ flight: true, path: [origin, destination] });
-        }
-        ground = leg.destination ? [leg.destination] : [];
+        previous = current;
     }
-    for (; cursor < timed.length; cursor++) ground.push(timed[cursor].point);
-    if (ground.length > 1) segments.push({ flight: false, path: ground });
-    return segments;
+    return segments.length ? segments : [{ flight: false, path: [previous] }];
 }

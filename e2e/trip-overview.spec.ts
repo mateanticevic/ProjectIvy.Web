@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 import { scenarios } from './scenarios';
 import { buildRoute } from '../src/pages/trip-overview/route';
-import { trip, expense, flight } from './data';
+import { trip, expense } from './data';
 
 test('groups trip expenses by type within each currency', async ({ api, page }) => {
     api.useScenario(scenarios.trip);
@@ -39,20 +39,21 @@ const samples = [6, 7, 10, 11].map(hour => ({
 }));
 
 test('splits a GPS gap across a flight without a solid line underneath', () => {
-    const route = buildRoute([...samples].reverse(), [flight]);
+    const route = buildRoute([...samples].reverse());
     expect(route.map(segment => [segment.flight, segment.path.map(point => point.lng)])).toEqual([
         [false, [6, 7]], [true, [7, 10]], [false, [10, 11]],
     ]);
 });
 
-test('uses airport positions even with in-flight samples or no GPS', () => {
-    const airport = (longitude: number) => ({ poi: { location: { latitude: 45, longitude } } });
-    const leg = { ...flight, origin: airport(8), destination: airport(9) };
-    const midway = { timestamp: '2026-10-03T08:30:00Z', lat: 46, lng: 8.5 };
-    const route = buildRoute([...samples, midway], [leg]);
-    expect(route.map(segment => segment.path.map(point => point.lng))).toEqual([[6, 7, 8], [8, 9], [9, 10, 11]]);
-    expect(buildRoute([], [leg])).toEqual([route[1]]);
-    expect(buildRoute(samples, [])).toEqual([{ flight: false, path: samples.map(({ lat, lng }) => ({ lat, lng })) }]);
+test('only gaps over 100 km between consecutive GPS points count as flights', () => {
+    const start = { lat: 0, lng: 0 };
+    const middle = { lat: 0, lng: 0.5 };
+    const end = { lat: 0, lng: 0.9 };
+    expect(buildRoute([start, end])).toEqual([{ flight: true, path: [start, end] }]);
+    expect(buildRoute([start, middle, end])).toEqual([{ flight: false, path: [start, middle, end] }]);
+    expect(buildRoute([start, { lat: 0, lng: 0.89 }])[0].flight).toBe(false);
+    expect(buildRoute([])).toEqual([]);
+    expect(buildRoute([start])).toEqual([{ flight: false, path: [start] }]);
 });
 
 test('trip actions use white text on primary badges in both themes', async ({ api, page }) => {
@@ -70,4 +71,28 @@ test('trip actions use white text on primary badges in both themes', async ({ ap
             await expect(action).toHaveCSS('background-color', 'rgb(89, 8, 57)');
         }
     }
+});
+
+test('hides the Flights card for trips without flights', async ({ api, page }) => {
+    api.useScenario(scenarios.trip.map(response => response.resource === 'flight'
+        ? { ...response, body: { items: [], count: 0 } }
+        : response));
+    await page.goto('/trips/trip-1');
+    await api.assertLoaded();
+    await expect(page.getByRole('heading', { name: 'Route' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Flights' })).toHaveCount(0);
+});
+
+test('shows the nine largest spending types and combines the rest into Other', async ({ api, page }) => {
+    api.useScenario(scenarios.trip);
+    const expenses = Array.from({ length: 12 }, (_, i) => ({
+        ...expense, id: String(i), amount: i + 1, expenseType: { name: `Type ${i + 1}` },
+    }));
+    await page.route('**/test-api/trip/trip-1', route => route.fulfill({ json: { ...trip, expenses } }));
+    await page.goto('/trips/trip-1');
+    const rows = page.locator('.expense-types > div');
+    await expect(rows).toHaveCount(10);
+    await expect(rows.first()).toContainText('Type 12');
+    await expect(rows.nth(8)).toContainText('Type 4');
+    await expect(rows.last()).toContainText('Other8%6,00 EUR');
 });
