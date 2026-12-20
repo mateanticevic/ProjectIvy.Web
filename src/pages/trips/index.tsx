@@ -243,17 +243,23 @@ class TripsPage extends Page<unknown, State> {
                             </Card.Body>
                         </Card>
                         <Card>
-                            <Card.Header>Countries ({countriesVisited.length})</Card.Header>
+                            <Card.Header>Countries</Card.Header>
                             <Card.Body>
-                                <div className="panel-countries">
-                                    {countriesVisited.map((country, index) => <FlagIcon
-                                        key={country.id}
-                                        code={country.id ?? ''}
-                                        country={country.name ?? ''}
-                                        className="country-flag"
-                                        title={`#${index + 1} ${country.name}`}
-                                    />)}
-                                </div>
+                                <ol reversed className="panel-countries overflow-auto mb-0 list-unstyled">
+                                    {countriesVisited.slice().reverse().map((country, index) => (
+                                        <li key={country.id} className="d-flex align-items-center gap-2 py-1">
+                                            <span className="flex-shrink-0 text-end" style={{ width: '2.5rem' }}>
+                                                {countriesVisited.length - index}.
+                                            </span>
+                                            <FlagIcon
+                                                code={country.id ?? ''}
+                                                country={country.name ?? ''}
+                                                className="flex-shrink-0"
+                                            />
+                                            {country.name}
+                                        </li>
+                                    ))}
+                                </ol>
                             </Card.Body>
                         </Card>
                         {lists.length > 0 &&
