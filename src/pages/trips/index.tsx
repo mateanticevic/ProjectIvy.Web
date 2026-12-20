@@ -303,8 +303,13 @@ class TripsPage extends Page<unknown, State> {
                                     {lists.map(list =>
                                         <ProgressBar
                                             key={list.id}
+                                            className="position-relative bg-secondary"
                                             now={list.countriesVisited.length * 100 / (list.countriesVisited.length + list.countriesNotVisited.length)}
-                                            label={`${list.name} (${list.countriesVisited.length}/${list.countriesVisited.length + list.countriesNotVisited.length})`}
+                                            label={
+                                                <span className="position-absolute start-0 w-100 text-center text-truncate">
+                                                    {list.name} ({list.countriesVisited.length}/{list.countriesVisited.length + list.countriesNotVisited.length})
+                                                </span>
+                                            }
                                         />
                                     )}
                                 </Card.Body>
