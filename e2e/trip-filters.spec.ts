@@ -28,3 +28,15 @@ test('country filtering replaces accumulated trips and survives reload', async (
     await expect(page.getByText(other.name)).toBeVisible();
     await expect(page.getByText(trip.name)).toHaveCount(0);
 });
+
+test('trip cards count both calendar dates even for short overnight trips', async ({ page, api }) => {
+    api.useScenario(scenarios.trips);
+    const overnight = { ...trip, timestampStart: '2026-10-31T23:00:00', timestampEnd: '2026-11-01T01:00:00' };
+    const sameDay = { ...trip, id: 'day', name: 'Day trip', timestampEnd: trip.timestampStart };
+    await page.route('**/test-api/trip?*', route => route.fulfill({ json: { count: 2, items: [overnight, sameDay] } }));
+    await page.goto('/trips');
+    await expect(page.getByRole('heading', { level: 2, name: /^(Planned|[0-9]{4})$/ })).toHaveText(['2026']);
+    await expect(page.locator('.trip-item').first()).toHaveCSS('cursor', 'pointer');
+    await expect(page.locator('.trip-item').filter({ hasText: overnight.name })).toContainText(/(October|listopad) · 2 days/i);
+    await expect(page.locator('.trip-item').filter({ hasText: sameDay.name }).locator('small')).toHaveText(/ · 1 day$/);
+});

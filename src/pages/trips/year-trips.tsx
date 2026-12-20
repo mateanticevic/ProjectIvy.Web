@@ -14,7 +14,7 @@ const YearTrips = ({ trips, year }: Props) => {
     return (
         <React.Fragment>
             <div>
-                <h2>{year}</h2>
+                <h2 className="fs-4">{year}</h2>
             </div>
             {trips.map(trip =>
                 <TripItem

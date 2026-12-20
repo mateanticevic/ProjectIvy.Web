@@ -1,4 +1,5 @@
 import React from 'react';
+import moment from 'moment';
 import { Card } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 
@@ -13,13 +14,22 @@ interface Props {
 const TripItem = ({ trip }: Props) => {
 
     const navigate = useNavigate();
+    const start = moment(trip.timestampStart ?? null).startOf('day');
+    const end = moment(trip.timestampEnd ?? null).startOf('day');
+    const days = end.diff(start, 'days') + 1;
 
     return (
-        <Card className="overflow-hidden" onClick={() => navigate(`/trips/${trip.id}`)}>
+        <Card className="overflow-hidden cursor-pointer" onClick={() => navigate(`/trips/${trip.id}`)}>
             <Card.Body className="trip-item p-0">
-                <h5 className="p-3 mb-0 align-self-center">
-                    {trip.name}
-                </h5>
+                <div className="px-3 py-2 align-self-center">
+                    <h5 className="fs-6 fw-medium mb-0">{trip.name}</h5>
+                    {start.isValid() && (
+                        <small className="text-body-secondary">
+                            {start.format('MMMM')}
+                            {days > 0 && ` · ${days} ${days === 1 ? 'day' : 'days'}`}
+                        </small>
+                    )}
+                </div>
                 <div className="trip-item-flags">
                     {trip.countries?.slice(0, 4).map(country =>
                         <span

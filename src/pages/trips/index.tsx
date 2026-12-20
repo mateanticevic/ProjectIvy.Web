@@ -113,10 +113,7 @@ class TripsPage extends Page<unknown, State> {
             />
         );
 
-        const tripsByYear = _.groupBy(trips.items, trip => {
-            const date = moment(trip.timestampStart);
-            return date > moment() ? 'Planned' : date.year();
-        });
+        const tripsByYear = _.groupBy(trips.items, trip => moment(trip.timestampStart).year());
         const years = Object.keys(tripsByYear).sort().reverse();
 
         return (
