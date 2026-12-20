@@ -1,5 +1,5 @@
 import React from 'react';
-import { Col, FormLabel, FormGroup, Container, Modal, Card, Row, ProgressBar, Button, Badge } from 'react-bootstrap';
+import { Col, FormLabel, FormGroup, Container, Modal, Card, Row, ProgressBar, Button, ButtonGroup, Dropdown, Badge } from 'react-bootstrap';
 import ReactSelect from 'react-select';
 import AsyncSelect from 'react-select/async';
 import { Chart } from 'react-google-charts';
@@ -14,7 +14,7 @@ import type { DistributionDatum } from 'components/distribution-card';
 import Spinner from 'components/spinner';
 import api from 'api/main';
 import { CountryListVisited, TripFilters } from 'types/trips';
-import { DateFormElement, DistributionCard, FlagIcon, SmartScroll } from 'components';
+import { DatetimeInput, DistributionCard, FlagIcon, SmartScroll } from 'components';
 import { Page } from '../page';
 import { PagedList } from 'types/common';
 import { cityLoader } from 'utils/select-loaders';
@@ -123,28 +123,30 @@ class TripsPage extends Page<unknown, State> {
                         <Card>
                             <Card.Body>
                                 <div className="form-grid">
-                                    <Button
-                                        variant="primary"
-                                        onClick={() => this.setState({ isModalOpen: true })}>
-                                        <RiPlayListAddLine /> New
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="secondary"
-                                        onClick={() => this.setState({ isStayModalOpen: true })}>
-                                        Add Stay
-                                    </Button>
+                                    <Dropdown as={ButtonGroup}>
+                                        <Button
+                                            variant="primary"
+                                            onClick={() => this.setState({ isModalOpen: true })}>
+                                            <RiPlayListAddLine /> New trip
+                                        </Button>
+                                        <Dropdown.Toggle split id="trip-actions" aria-label="More trip actions" />
+                                        <Dropdown.Menu>
+                                            <Dropdown.Item onClick={() => this.setState({ isStayModalOpen: true })}>
+                                                Add Stay
+                                            </Dropdown.Item>
+                                        </Dropdown.Menu>
+                                    </Dropdown>
                                 </div>
-                                <DateFormElement
-                                    label="From"
-                                    onChange={date => this.onFiltersChanged({ from: date })}
-                                    value={filters.from}
-                                />
-                                <DateFormElement
-                                    label="To"
-                                    onChange={date => this.onFiltersChanged({ to: date })}
-                                    value={filters.to}
-                                />
+                                {(['from', 'to'] as const).map(key => (
+                                    <FormGroup key={key}>
+                                        <FormLabel htmlFor={`trip-${key}`}>{key === 'from' ? 'From' : 'To'}</FormLabel>
+                                        <DatetimeInput
+                                            inputProps={{ id: `trip-${key}`, placeholder: 'YYYY-MM-DD' }}
+                                            value={filters[key]}
+                                            onChange={date => this.onFiltersChanged({ [key]: date })}
+                                        />
+                                    </FormGroup>
+                                ))}
                                 <FormGroup>
                                     <FormLabel>Country</FormLabel>
                                     <ReactSelect
@@ -363,6 +365,8 @@ class TripsPage extends Page<unknown, State> {
     onFiltersChanged = (filterValue?: Partial<TripFilters>) => {
         const filters: TripFilters = this.resolveFilters(this.state.filters, filterValue);
         filters.page = filterValue?.page ?? 1;
+        if (!filters.from) delete filters.from;
+        if (!filters.to) delete filters.to;
         if (!filterValue) {
             const query = new URLSearchParams(window.location.search);
             filters.countryId = query.getAll('countryId');

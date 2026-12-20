@@ -40,3 +40,35 @@ test('trip cards count both calendar dates even for short overnight trips', asyn
     await expect(page.locator('.trip-item').filter({ hasText: overnight.name })).toContainText(/(October|listopad) · 2 days/i);
     await expect(page.locator('.trip-item').filter({ hasText: sameDay.name }).locator('small')).toHaveText(/ · 1 day$/);
 });
+
+test('trip date filters send the selected range and omit cleared dates', async ({ page, api }) => {
+    api.useScenario(scenarios.trips);
+    await page.route('**/test-api/country/visited?*', route => route.fulfill({ json: [country] }));
+    await page.route('**/test-api/trip?*', route => route.fulfill({ json: { count: 1, items: [trip] } }));
+    await page.goto('/trips');
+    await expect(page.getByText(trip.name)).toBeVisible();
+    const changeDate = async (label: string, value: string) => {
+        const request = page.waitForRequest('**/test-api/trip?*');
+        await page.getByLabel(label, { exact: true }).fill(value);
+        return new URL((await request).url()).searchParams;
+    };
+    expect((await changeDate('From', '2026-10-01')).get('from')).toBe('2026-10-01');
+    const range = await changeDate('To', '2026-10-31');
+    expect(range.get('from')).toBe('2026-10-01');
+    expect(range.get('to')).toBe('2026-10-31');
+    expect((await changeDate('From', '')).has('from')).toBe(false);
+    expect((await changeDate('To', '')).has('to')).toBe(false);
+});
+
+test('trip split button opens the trip and stay forms', async ({ page, api }) => {
+    api.useScenario(scenarios.trips);
+    await page.goto('/trips');
+    await page.getByRole('button', { name: 'New trip' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('New trip')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await page.getByRole('button', { name: 'More trip actions' }).click();
+    await page.getByText('Add Stay', { exact: true }).click();
+    await expect(dialog.getByText('Add Stay', { exact: true })).toBeVisible();
+});
