@@ -105,7 +105,7 @@ export const scenarios: Record<string, MockResponse[]> = {
         ...[1, 2, 3, 4, 5, 6, 7].map(precision => ({ ...get('geohash/unique/count', 1, ['precision']), query: { precision: String(precision) } })),
     ],
     trip: [
-        trip, expenses, get('city', data.paged(data.city)), get('consumation/sum', 500), flights,
-        get('ride', []), get('tracking', [data.tracking]),
+        trip, { ...expenses, minimumCalls: 0 }, { ...get('city', data.paged(data.city)), minimumCalls: 0 },
+        get('consumation/sum', 500), flights, get('tracking', [data.tracking]),
     ],
 };

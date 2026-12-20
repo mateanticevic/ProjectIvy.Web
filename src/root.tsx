@@ -32,7 +32,7 @@ import SalaryPage from 'pages/salary';
 import TodoPage from 'pages/todo';
 import TrackingOldPage from './pages/tracking-old';
 import TrackingPage from 'pages/tracking';
-import TripDetailsPage from './pages/trip-details';
+import TripOverviewPage from './pages/trip-overview';
 import TripsPage from './pages/trips';
 import { CalendarYearPage } from 'pages/calendar-year';
 import { UserContext } from './contexts/user-context';
@@ -181,7 +181,7 @@ export default class Root extends React.Component<unknown, State> {
                                     <Route path="/todo" element={<TodoPage />} />
                                     <Route path="/journal" element={<JournalPage />} />
                                     <Route path="/trips" element={<TripsPage />} />
-                                    <Route path="/trips/:id" element={<TripDetailsPage />} />
+                                    <Route path="/trips/:id" element={<TripOverviewPage />} />
                                 </Routes>
                             </main>
                             <Toast
