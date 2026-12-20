@@ -174,3 +174,15 @@ for (const width of [992, 1440]) {
         await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
     });
 }
+
+test('calendar advances beyond the current year', async ({ page, api }) => {
+    api.useScenario(scenarios.calendarYear);
+    await page.goto('/calendar');
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('2026');
+    for (const year of [2027, 2028]) {
+        await heading.locator('svg').last().click();
+        await expect(heading).toHaveText(String(year));
+        await expect(page).toHaveURL(new RegExp(`/calendar/${year}$`));
+    }
+});

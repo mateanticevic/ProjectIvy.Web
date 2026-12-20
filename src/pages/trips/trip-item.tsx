@@ -15,19 +15,18 @@ const TripItem = ({ trip }: Props) => {
     const navigate = useNavigate();
 
     return (
-        <Card onClick={() => navigate(`/trips/${trip.id}`)}>
-            <Card.Body className="trip-item">
-                <h5>
+        <Card className="overflow-hidden" onClick={() => navigate(`/trips/${trip.id}`)}>
+            <Card.Body className="trip-item p-0">
+                <h5 className="p-3 mb-0 align-self-center">
                     {trip.name}
                 </h5>
                 <div className="trip-item-flags">
-                    {trip.countries?.map(country =>
+                    {trip.countries?.slice(0, 4).map(country =>
                         <span
                             key={country.id}
                             title={country.name}
-                        >
-                            <span className={`flag-icon flag-icon-${country.id?.toLowerCase()}`} />&nbsp;
-                        </span>
+                            className={`flag-icon flag-icon-${country.id?.toLowerCase()}`}
+                        />
                     )}
                 </div>
             </Card.Body>

@@ -267,9 +267,7 @@ export const CalendarYearPage = () => {
                     <h1>
                         <IoMdArrowDropleft onClick={() => setYear(year - 1)} />
                         {year}
-                        {year !== moment().year() &&
-                            <IoMdArrowDropright onClick={() => setYear(year + 1)} />
-                        }
+                        <IoMdArrowDropright onClick={() => setYear(year + 1)} />
                     </h1>
                     <ToggleButtonGroup
                         className="calendar-mode-toggle"

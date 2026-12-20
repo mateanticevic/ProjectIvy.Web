@@ -427,12 +427,18 @@ body #app {
     display: flex;
 
     .trip-item-flags {
-      flex-grow: 1;
-      text-align: right;
+      display: flex;
+      min-width: 0;
+      justify-content: flex-end;
+      margin-left: auto;
+      margin-right: -12px;
+      opacity: 0.4;
 
       .flag-icon {
-        height: 30px;
-        width: 40px;
+        min-width: 0;
+        height: auto;
+        background-size: cover;
+        width: 74px;
       }
     }
   }
