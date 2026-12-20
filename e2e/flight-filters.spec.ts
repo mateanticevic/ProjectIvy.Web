@@ -33,7 +33,7 @@ test('filters flights by airports and departure dates across pages', async ({ ap
 
     await page.setViewportSize({ width: 800, height: 900 });
     await page.goto('/flights');
-    const unfilteredFlight = page.getByText('ZAG - SPU', { exact: true });
+    const unfilteredFlight = page.getByText('ZAG → SPU', { exact: true });
     await expect(unfilteredFlight).toBeVisible();
 
     const form = page.getByRole('group', { name: 'Flight filters' });
@@ -47,7 +47,7 @@ test('filters flights by airports and departure dates across pages', async ({ ap
     await form.getByLabel('Departure from').click();
     await form.locator('.rdtPicker:visible .rdtDay:not(.rdtOld):not(.rdtNew)').filter({ hasText: /^1$/ }).click();
     await expect(form.getByLabel('Departure from')).toHaveValue('2026-10-01');
-    const filteredFlight = page.getByText('SPU - ZAG', { exact: true });
+    const filteredFlight = page.getByText('SPU → ZAG', { exact: true });
     await expect(filteredFlight).toHaveCount(10);
     await expect(unfilteredFlight).toHaveCount(0);
     await expect(page.getByText('10,730 km', { exact: true })).toBeVisible();

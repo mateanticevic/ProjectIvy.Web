@@ -16,19 +16,22 @@ interface Props {
 const FlightItem = ({ flight, onClick }: Props) => {
     const { airline } = flight;
     return (
-        <Card onClick={onClick}>
-            <Card.Body className="flight-item">
-                <img src={vendorUrl(airline!.id!)} />
-
-                <div className="flight-origin-destination">
-                    <h3>{flight!.origin!.iata} - {flight!.destination!.iata}</h3>
+        <Card className="overflow-hidden cursor-pointer" onClick={onClick}>
+            <Card.Body className="flight-item p-0">
+                <div className="px-3 py-2 overflow-hidden">
+                    <h5 className="fs-6 fw-medium mb-0 text-truncate">
+                        {flight.origin?.iata} → {flight.destination?.iata}
+                    </h5>
+                    <small className="d-block text-body-secondary text-truncate">
+                        {moment(flight.departureLocal).format('MMMM Do YYYY')}
+                        {flight.distanceInKm != null && (
+                            <> · <span className="flight-item-distance">{formatNumber(flight.distanceInKm)} km</span></>
+                        )}
+                    </small>
                 </div>
-                <div className="flight-item-date">
-                    <h5>{moment(flight.departureLocal).format('MMMM Do YYYY')}</h5>
-                </div>
-                <div className="flight-item-distance">
-                    <h5>{flight.distanceInKm != null && formatNumber(flight.distanceInKm)} km</h5>
-                </div>                
+                {airline?.id && (
+                    <img className="position-absolute end-0 top-0" src={vendorUrl(airline.id)} alt={airline.name ?? ''} />
+                )}
             </Card.Body>
         </Card>
     );

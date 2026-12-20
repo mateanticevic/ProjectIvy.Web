@@ -394,34 +394,15 @@ body #app {
   }
 
   .flight-item {
-    display: flex;
+    margin-right: 74px;
+  }
 
-    img {
-      width: 60px;
-    }
-
-    .flight-origin-destination {
-      margin-left: 20px;
-
-      h3 {
-        margin-bottom: 0px;
-      }
-    }
-
-    .flight-item-date {
-      flex-grow: 1;
-      text-align: right;
-    }
-
-    .flight-item-distance {
-      h5 {
-        font-size: 18px;
-        font-weight: 600;
-        color: $color-text-primary;
-        margin-left: 10px;
-      }
-    }
-
+  .flight-item img {
+    width: 74px;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.4;
+    mask-image: linear-gradient(to right, transparent, black 50%);
   }
 
   .trip-item {

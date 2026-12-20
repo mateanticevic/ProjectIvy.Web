@@ -3,7 +3,7 @@ import { scenarios } from './scenarios';
 
 const destinations = [
     { menu: 'Finance', link: 'Accounts', path: '/accounts', scenario: 'accounts', content: 'Test Current Account' },
-    { menu: 'Travel', link: 'Flights', path: '/flights', scenario: 'flights', content: 'ZAG - SPU' },
+    { menu: 'Travel', link: 'Flights', path: '/flights', scenario: 'flights', content: 'ZAG → SPU' },
     { menu: 'Other', link: 'Todo', path: '/todo', scenario: 'todo', content: 'Smoke Test Task' },
     { menu: 'Admin', link: 'Expense Types', path: '/expense-types', scenario: 'expenseTypes', content: 'Food' },
 ];
