@@ -22,11 +22,11 @@ const TripItem = ({ trip, showYear }: Props) => {
     return (
         <Card className="overflow-hidden cursor-pointer" onClick={() => navigate(`/trips/${trip.id}`)}>
             <Card.Body className="trip-item p-0">
-                <div className="px-3 py-2 align-self-center">
-                    <h5 className="fs-6 fw-medium mb-0">{trip.name}</h5>
+                <div className="px-3 py-2 align-self-center overflow-hidden">
+                    <h5 className="fs-6 fw-medium mb-0 text-truncate">{trip.name}</h5>
                     {start.isValid() && (
-                        <small className="text-body-secondary">
-                            {start.format(showYear ? 'MMMM YYYY' : 'MMMM')}
+                        <small className="d-block text-body-secondary text-truncate">
+                            {start.format(showYear ? 'MMM YYYY' : 'MMM')}
                             {days > 0 && ` · ${days} ${days === 1 ? 'day' : 'days'}`}
                         </small>
                     )}
