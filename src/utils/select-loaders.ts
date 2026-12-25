@@ -11,7 +11,9 @@ export const airportLoader = (value, callback) => genericApi(api.airport.get, va
 
 export const airlineLoader = (value, callback) => genericLoader(api.common.getAirlines, value, callback);
 
-export const beerLoader = (value, callback) => genericPagedLoader(api.beer.get, value, callback);
+export const beerLoader = (value, callback) => {
+    genericPagedLoader(api.beer.get, value, callback).catch(() => callback([]));
+};
 
 export const brandLoader = (value, callback) => genericPagedLoader(api.brand.get, value, callback);
 

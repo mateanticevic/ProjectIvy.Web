@@ -30,6 +30,7 @@ type BeerBrand = components['schemas']['BeerBrand'];
 type BeerServing = components['schemas']['BeerServing'];
 type BeerStyle = components['schemas']['BeerStyle'];
 type Consumation = components['schemas']['Consumation'];
+type ConsumationBinding = components['schemas']['ConsumationBinding'];
 
 type BrandBinding = components['schemas']['BrandBinding'];
 
@@ -52,7 +53,7 @@ interface State {
     callOngoing: boolean;
     chartCountData: DistributionDatum[];
     consumationModalOpen: boolean;
-    consumation: Consumation;
+    consumation: ConsumationBinding;
     consumations: {
         count: number,
         items: Consumation[],
@@ -174,7 +175,10 @@ class BeerPage extends Page<Props, State> {
                                     <Dropdown as={ButtonGroup}>
                                         <Button
                                             variant="primary"
-                                            onClick={() => this.setState({ consumationModalOpen: true })}>
+                                            onClick={() => this.setState({
+                                                consumationModalOpen: true,
+                                                consumation: { ...this.state.consumation, beerId: undefined },
+                                            })}>
                                             <RiPlayListAddLine /> New consumation
                                         </Button>
 
@@ -379,7 +383,7 @@ class BeerPage extends Page<Props, State> {
         });
     };
 
-    onConsumationChange = (consumationValue: Partial<Consumation>) => {
+    onConsumationChange = (consumationValue: Partial<ConsumationBinding>) => {
         this.setState({
             consumation: {
                 ...this.state.consumation,

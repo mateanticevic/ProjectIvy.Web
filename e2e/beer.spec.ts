@@ -1,3 +1,4 @@
+import { beer, consumation, paged } from './data';
 import { test, expect } from './fixtures';
 import { scenarios } from './scenarios';
 
@@ -34,4 +35,31 @@ test('shows yearly daily averages below Sum without date filters', async ({ page
         expect(query.has('to')).toBe(false);
         expect(query.get('brandid')).toBe('brand-1');
     }
+});
+
+test('shows a first-time notice only for beers with no history', async ({ page, api }) => {
+    const newBeer = { ...beer, id: 'beer-2', name: 'New IPA' };
+    const allowedQuery = ['beerid', 'pagesize'];
+    api.useScenario([
+        ...scenarios.beer.map(response => response.resource === 'beer'
+            ? { ...response, body: paged(beer, newBeer) }
+            : response),
+        { resource: 'consumation', allowedQuery, query: { beerid: newBeer.id, pagesize: '1' }, body: paged() },
+        { resource: 'consumation', allowedQuery, query: { beerid: beer.id, pagesize: '1' }, body: paged(consumation) },
+    ]);
+
+    await page.goto('/beer?from=2026-01-01&to=2026-10-03');
+    const open = page.getByRole('button', { name: 'New consumation' });
+    await open.click();
+    const modal = page.getByRole('dialog');
+    const notice = modal.getByText('This is the first time you’re drinking this beer.');
+    const select = modal.getByRole('combobox').first();
+    await expect(notice).toBeHidden();
+    await select.click();
+    await modal.getByRole('option', { name: newBeer.name }).click();
+    await expect(notice).toBeVisible();
+    await select.click();
+    await modal.getByRole('option', { name: beer.name }).click();
+    await api.assertLoaded();
+    await expect(notice).toBeHidden();
 });

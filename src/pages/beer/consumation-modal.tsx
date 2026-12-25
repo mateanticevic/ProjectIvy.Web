@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { FormLabel, FormControl, FormGroup, InputGroup, Modal } from 'react-bootstrap';
+import React, { useEffect, useState } from 'react';
+import { Alert, FormLabel, FormControl, FormGroup, InputGroup, Modal } from 'react-bootstrap';
 import FontAwesome from 'react-fontawesome';
 import AsyncSelect from 'react-select/async';
 import { FaCalendar } from 'react-icons/fa';
 
+import api from 'api/main';
 import { DatetimeInput } from 'components';
 import Select from 'components/select';
 import { beerLoader } from 'utils/select-loaders';
@@ -15,16 +16,16 @@ import { useReactSelectStyles } from 'utils/react-select-dark-theme';
 type Beer = components['schemas']['Beer'];
 type BeerBrand = components['schemas']['BeerBrand'];
 type BeerServing = components['schemas']['BeerServing'];
-type Consumation = components['schemas']['Consumation'];
+type ConsumationBinding = components['schemas']['ConsumationBinding'];
 
 interface Props {
     beers: Beer[];
     brands: BeerBrand[];
-    consumation: Consumation;
+    consumation: ConsumationBinding;
     disabled: boolean;
     isOpen: boolean;
     servings: BeerServing[];
-    onChange(beerValue: Partial<Consumation>): void;
+    onChange(beerValue: Partial<ConsumationBinding>): void;
     onClose(): void;
     onSave(): void;
 }
@@ -58,6 +59,20 @@ const convertToMl = (volume: number, selectedUnit: Unit) => {
     case Unit.UsPint:
         return volume * 473.176;
     }
+};
+
+const FirstBeerNotice = ({ beerId }: { beerId: string }) => {
+    const [isFirstTime, setIsFirstTime] = useState(false);
+
+    useEffect(() => {
+        api.consumation.get({ BeerId: beerId, PageSize: 1 })
+            .then(history => setIsFirstTime(history.count === 0))
+            .catch(() => setIsFirstTime(false));
+    }, [beerId]);
+
+    return isFirstTime ? (
+        <Alert variant="info">This is the first time you’re drinking this beer.</Alert>
+    ) : null;
 };
 
 const ConsumationModal = ({ consumation, disabled, isOpen, onChange, onClose, onSave, servings }: Props) => {
@@ -101,6 +116,7 @@ const ConsumationModal = ({ consumation, disabled, isOpen, onChange, onClose, on
                 <Modal.Title>New consumation</Modal.Title>
             </Modal.Header>
             <Modal.Body>
+                {consumation.beerId && <FirstBeerNotice key={consumation.beerId} beerId={consumation.beerId} />}
                 <FormGroup>
                     <FormLabel>Date</FormLabel>
                     <InputGroup>
