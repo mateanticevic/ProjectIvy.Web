@@ -116,10 +116,10 @@ export function post(resource: string, json?: object, parameters?: string | obje
     return fetch(apiPath(resource, parameters), init).then(handleResponse);
 }
 
-export function postFile(resource: string, file: File, parameters?: object) {
+export function postFile(resource: string, file: File | FormData, parameters?: object) {
 
     const headers = new Headers();
-    headers.append(httpHeader.CONTENT_TYPE, file.type);
+    if (file instanceof File) headers.append(httpHeader.CONTENT_TYPE, file.type);
 
     const init: FetchOptions = {
         body: file,

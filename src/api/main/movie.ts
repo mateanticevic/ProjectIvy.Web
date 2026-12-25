@@ -6,6 +6,12 @@ type MoviePagedView = components['schemas']['MoviePagedView'];
 
 const get = (filters: MovieFilters): Promise<MoviePagedView> => api.get('movie', filters);
 
+const importMovies = (file: File): Promise<void> => {
+    const form = new FormData();
+    form.append('file', file);
+    return api.postFile('movie/import', form);
+};
+
 const getCountByDay = (filters: MovieFilters) => api.get('movie/count/byDay', filters);
 
 const getCountByDayOfWeek = (filters: MovieFilters) => api.get('movie/count/byDayOfWeek', filters);
@@ -30,6 +36,7 @@ const getRatingAverageByYear = (filters: MovieFilters) => api.get('movie/rating/
 
 const movie = {
     get,
+    importMovies,
     getCountByDay,
     getCountByDayOfWeek,
     getCountByMonth,

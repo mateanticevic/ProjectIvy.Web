@@ -1,7 +1,9 @@
 import { formatNumber } from 'utils/format-helper';
 import React, { useState, useEffect, useCallback } from 'react';
+import { useDropzone } from 'react-dropzone';
+import { getFilesFromEvent } from 'utils/dropzone-helper';
 import moment from 'moment';
-import { Badge, Card, Col, Container, Row, Table } from 'react-bootstrap';
+import { Badge, Button, Card, Col, Container, Row, Table } from 'react-bootstrap';
 import 'rc-slider/assets/index.css';
 import { FaImdb } from 'react-icons/fa';
 import { SiPlex } from 'react-icons/si';
@@ -46,17 +48,46 @@ const maps = {
     [MovieGroupBy.ByRuntime]: api.movie.getCountByRuntime,
 };
 
-const MoviesPage: React.FC = () => {
+const MoviesPage: React.FC<{ toast: (title: string, message: string) => void }> = ({ toast }) => {
+    const [isImporting, setIsImporting] = useState(false);
+    const [importVersion, setImportVersion] = useState(0);
+    const { getRootProps, getInputProps, open } = useDropzone({
+        getFilesFromEvent,
+        accept: { 'text/csv': ['.csv'] },
+        multiple: false,
+        noClick: true,
+        noKeyboard: true,
+        disabled: isImporting,
+        onDrop: async ([file], rejections) => {
+            if (rejections.length) {
+                toast('Failed', 'Please select a single CSV file.');
+                return;
+            }
+            if (!file) return;
+
+            setIsImporting(true);
+            try {
+                await api.movie.importMovies(file);
+                setImportVersion(version => version + 1);
+            } catch {
+                toast('Failed', 'Failed to import movies.');
+            } finally {
+                setIsImporting(false);
+            }
+        },
+    });
+
     const [countByDay, setCountByDay] = useState<KeyValuePair<number>[]>([]);
     const [countChartData, setCountChartData] = useState<DistributionDatum[]>([]);
-    const [filters, setFilters] = useState<MovieFilters>({
+    const [filters, setFilters] = useState<MovieFilters>(() => ({
         page: 1,
         pageSize: 10,
         ratingHigher: 1,
         ratingLower: 10,
         runtimeLonger: 1,
         runtimeShorter: 300,
-    });
+        ...urlHelper.queryStringToJson(window.location.search),
+    }));
     const [movieGroupBy, setMovieGroupBy] = useState<MovieGroupBy>(MovieGroupBy.ByYear);
     const [movies, setMovies] = useState<PagedList<Movie>>({
         count: 0,
@@ -69,40 +100,29 @@ const MoviesPage: React.FC = () => {
         window.history.pushState(null, null, state);
     };
 
-    const resolveFilters = (currentFilters: MovieFilters, filterValue?: Partial<MovieFilters>): MovieFilters => {
-        return filterValue ? {
-            ...currentFilters,
-            ...filterValue
-        } : {
-            ...currentFilters,
-            ...(urlHelper.queryStringToJson(window.location.search))
-        };
-    };
-
-    const onCountGroupByChange = useCallback((newMovieGroupBy: MovieGroupBy) => {
-        setMovieGroupBy(newMovieGroupBy);
-        maps[newMovieGroupBy](filters).then(data => setCountChartData(data));
-    }, [filters]);
-
-    const onFiltersChanged = useCallback((changedFilters?: Partial<MovieFilters>) => {
-        const newFilters = resolveFilters(filters, changedFilters);
+    const onFiltersChanged = useCallback((changedFilters: Partial<MovieFilters>) => {
+        const newFilters = { ...filters, ...changedFilters };
         pushHistoryState(newFilters);
         setFilters(newFilters);
+    }, [filters]);
 
-        maps[movieGroupBy](newFilters).then(data => setCountChartData(data));
-
-        api.movie
-            .get(newFilters)
-            .then(moviesData => setMovies(moviesData));
-
-        api.movie
-            .getCountByDay(newFilters)
-            .then(data => setCountByDay(data));
+    useEffect(() => {
+        maps[movieGroupBy](filters).then(data => setCountChartData(data));
     }, [filters, movieGroupBy]);
 
     useEffect(() => {
-        onFiltersChanged();
-    }, []);
+        api.movie.getCountByDay(filters).then(data => setCountByDay(data));
+    }, [filters]);
+
+    useEffect(() => {
+        let active = true;
+        api.movie.get(filters).then(data => {
+            if (active) setMovies(data);
+        }).catch(() => {
+            if (active) toast('Failed', 'Could not load movies.');
+        });
+        return () => { active = false; };
+    }, [filters, importVersion]);
 
     return (
         <Container>
@@ -138,6 +158,14 @@ const MoviesPage: React.FC = () => {
                                 />
                             </Table>
                         </Card.Body>
+                        <Card.Footer className="d-flex justify-content-end">
+                            <div {...getRootProps()}>
+                                <input {...getInputProps()} />
+                                <Button onClick={open} disabled={isImporting}>
+                                    {isImporting ? 'Importing...' : 'Import CSV'}
+                                </Button>
+                            </div>
+                        </Card.Footer>
                     </Card>
                 </Col>
             </Row>
@@ -147,7 +175,7 @@ const MoviesPage: React.FC = () => {
                         countByOptions={countByOptions}
                         data={countChartData}
                         name="Count"
-                        onGroupByChange={onCountGroupByChange}
+                        onGroupByChange={setMovieGroupBy}
                     />
                 </Col>
             </Row>
