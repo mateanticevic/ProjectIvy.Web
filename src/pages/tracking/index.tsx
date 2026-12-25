@@ -8,6 +8,7 @@ import { Ri24HoursFill, RiDragMove2Fill } from 'react-icons/ri';
 import moment from 'moment';
 import mtz from 'moment-timezone';
 import _ from 'lodash';
+import * as geometry from 'spherical-geometry-js';
 import ReactSelect from 'react-select';
 
 import { Page } from 'pages/page';
@@ -68,6 +69,7 @@ interface State {
     newTracking: TrackingBinding,
     newType: NewType,
     polygonLayers: PolygonLayer[],
+    routePopup?: { layerId: string, position: google.maps.LatLng, timestamp: string },
     requestActive: boolean,
     routes: Route[],
     routePoints: RoutePoints[],
@@ -140,9 +142,10 @@ class TrackingPage extends Page<Props, State> {
     };
 
     render() {
-        const { allYearsOnDate, dateMode, geohashesEnabled, filterDay, last, layers, geohashPrecision, mapMode, locationTypes, polygonLayers, requestActive, selectedGeohashes, selectedGeohashItems, timezone } = this.state;
+        const { allYearsOnDate, dateMode, geohashesEnabled, filterDay, last, layers, geohashPrecision, mapMode, locationTypes, polygonLayers, requestActive, routePopup, selectedGeohashes, selectedGeohashItems, timezone } = this.state;
         const { newLocation, newTracking, newLocationModalOpened, newTrackingModalOpened } = this.state;
 
+        const routeDate = routePopup && (timezone ? mtz.utc(routePopup.timestamp).tz(timezone) : moment(routePopup.timestamp));
         const isMapReady = !!last;
         const deleteMode = mapMode === MapMode.Delete;
 
@@ -264,9 +267,15 @@ class TrackingPage extends Page<Props, State> {
                                             <Polyline
                                                 key={layer.id}
                                                 path={trackingsToLatLng(layer.trackings)}
-                                                options={{ strokeColor: layer.color, strokeWeight: 5 }}
+                                                options={{ strokeColor: layer.color, strokeWeight: 5, clickable: mapMode === MapMode.Drag || mapMode === MapMode.Details }}
+                                                onClick={event => this.onPolylineClick(layer, event.latLng)}
                                             />
                                         )}
+                                        {routePopup && routeDate &&
+                                            <InfoWindow position={routePopup.position} onCloseClick={this.closeRoutePopup}>
+                                                <strong className="text-dark">{routeDate.format('dddd, D MMMM YYYY')}</strong>
+                                            </InfoWindow>
+                                        }
                                         <this.renderStopsMemoized layers={polygonLayers} />
                                         {layers.filter(layer => layer instanceof TrackingLayer).map(layer => layer as TrackingLayer).map(layer =>
                                             <Marker
@@ -326,7 +335,7 @@ class TrackingPage extends Page<Props, State> {
                                     type="radio"
                                     name="options"
                                     value={mapMode}
-                                    onChange={mapMode => this.setState({ mapMode })}
+                                    onChange={mapMode => this.setState({ mapMode, routePopup: undefined })}
                                 >
                                     <ToggleButton disabled={this.state.deleting} id="map-mode-drag" value={MapMode.Drag}><RiDragMove2Fill /> Drag</ToggleButton>
                                     <ToggleButton disabled={this.state.deleting} id="map-mode-drop" value={MapMode.Drop}><MdLocationOn /> Drop</ToggleButton>
@@ -560,7 +569,19 @@ class TrackingPage extends Page<Props, State> {
         this.setState({ polygonLayers });
     };
 
+    onPolylineClick = (layer: PolygonLayer, position: google.maps.LatLng) => {
+        if (!position) return;
+
+        const nearest = _.minBy(layer.trackings, tracking => geometry.computeDistanceBetween(position, trackingToLatLng(tracking)));
+        if (nearest) {
+            this.setState({ routePopup: { layerId: layer.id, position, timestamp: nearest.timestamp } });
+        }
+    };
+
+    closeRoutePopup = () => this.setState({ routePopup: undefined });
+
     onMapClick = (event: google.maps.MapMouseEvent | google.maps.IconMouseEvent) => {
+        if (this.state.routePopup) this.closeRoutePopup();
         const { mapMode, newType } = this.state;
 
         api.country.getSingle(event.latLng.lat(), event.latLng.lng())
@@ -666,6 +687,7 @@ class TrackingPage extends Page<Props, State> {
     onRemoveLayer = (layer: PolygonLayer) => {
         const updatedLayers = this.state.polygonLayers.filter(x => x.id != layer.id);
         this.setState({
+            routePopup: this.state.routePopup?.layerId === layer.id ? undefined : this.state.routePopup,
             polygonLayers: updatedLayers
         });
     };

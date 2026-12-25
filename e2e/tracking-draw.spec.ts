@@ -121,3 +121,27 @@ test('Show trackings shares delete dots and leaves map gestures enabled', async 
     await toggle.uncheck();
     await expect(dots).toHaveCount(0);
 });
+
+test('clicking a tracking line shows the local day nearest the click', async ({ page, api }) => {
+    api.useScenario(scenarios.tracking);
+    let timestamp = '2026-10-03T11:00:00Z';
+    await page.route('**/test-api/tracking?*', route => route.fulfill({ json: [
+        tracking, { ...tracking, longitude: 16, timestamp },
+    ] }));
+    await page.goto('/tracking');
+    await api.assertLoaded();
+    const draw = page.getByRole('button', { name: 'Draw', exact: true });
+    const lines = page.getByRole('button', { name: 'Polyline', exact: true });
+    await draw.click();
+    await expect(lines).toHaveCount(1);
+    timestamp = '2026-10-03T23:00:00Z';
+    await draw.click();
+    await expect(lines).toHaveCount(2);
+    const popup = page.getByRole('region', { name: 'Map' }).getByRole('dialog');
+    await lines.first().click();
+    await expect(popup).toHaveText(/, 3 .* 2026/);
+    await lines.last().click();
+    await expect(popup).toHaveText(/, 4 .* 2026/);
+    await page.locator('label[for="map-mode-drop"]').click();
+    await expect(popup).toBeHidden();
+});

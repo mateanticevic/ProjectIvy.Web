@@ -31,8 +31,8 @@ export function installMockMaps() {
         }
     }
 
-    const listeners = new Map<object, Map<string, Set<() => void>>>();
-    const emit = (target: object, event: string) => listeners.get(target)?.get(event)?.forEach(callback => callback());
+    const listeners = new Map<object, Map<string, Set<(data?: object) => void>>>();
+    const emit = (target: object, event: string, data?: object) => listeners.get(target)?.get(event)?.forEach(callback => callback(data));
 
     class MockMap {
         private center = new LatLng(0, 0);
@@ -140,7 +140,33 @@ export function installMockMaps() {
                 if (this.map) this.map.container.dataset.pin = title;
             }
         },
-        Polyline: Overlay,
+        Polyline: class extends Overlay {
+            private button = document.createElement('button');
+            constructor({ map }: { map?: MockMap }) {
+                super();
+                this.button.textContent = 'Polyline';
+                this.setMap(map);
+            }
+            setMap(map?: MockMap) {
+                this.button.remove();
+                map?.container.appendChild(this.button);
+            }
+            setPath(path: LatLng[] = []) {
+                this.button.onclick = () => emit(this, 'click', { latLng: path[path.length - 1] });
+            }
+        },
+        InfoWindow: class extends Overlay {
+            private position?: LatLng;
+            private content!: HTMLElement;
+            setPosition(position?: LatLng) { this.position = position; }
+            getPosition() { return this.position; }
+            setContent(content: HTMLElement) { this.content = content; }
+            open(map: MockMap) {
+                this.content.setAttribute('role', 'dialog');
+                map.container.appendChild(this.content);
+            }
+            close() { this.content.remove(); }
+        },
         Rectangle,
         Polygon: Overlay,
         OverlayView: class {
@@ -160,7 +186,7 @@ export function installMockMaps() {
                 events.get(event)!.add(callback);
                 return { remove: () => events.get(event)?.delete(callback) };
             },
-            removeListener() {},
+            removeListener(listener: { remove: () => void }) { listener.remove(); },
         },
     };
 
