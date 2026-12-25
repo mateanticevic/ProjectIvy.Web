@@ -94,6 +94,7 @@ const FiltersMore = (props: Props) => {
                     <FormGroup>
                         <FormLabel>Has linked files</FormLabel>
                         <ToggleButtonGroup
+                            className="z-0"
                             type="radio"
                             name="options"
                             defaultValue={null}
@@ -108,6 +109,7 @@ const FiltersMore = (props: Props) => {
                     <FormGroup>
                         <FormLabel>Has transactions</FormLabel>
                         <ToggleButtonGroup
+                            className="z-0"
                             type="radio"
                             name="hasTransactions"
                             value={props.filters.hasTransactions ?? ''}
@@ -122,6 +124,7 @@ const FiltersMore = (props: Props) => {
                     <FormGroup>
                         <FormLabel>Has poi</FormLabel>
                         <ToggleButtonGroup
+                            className="z-0"
                             type="radio"
                             name="options"
                             defaultValue={null}
