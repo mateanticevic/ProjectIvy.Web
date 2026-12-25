@@ -6,8 +6,7 @@ interface InputProps {
     id?: string;
     className?: string;
     disabled?: boolean;
-    placeholder?: string;
-    value?: string;
+    'aria-label'?: string;
 }
 
 interface Props {
@@ -15,8 +14,9 @@ interface Props {
     inputProps?: InputProps;
     locale?: string;
     timeFormat?: string | false;
-    value?: string | Date | moment.Moment;
-    onChange: (value: string) => void;
+    value?: string | null | Date | moment.Moment;
+    onValidityChange?: (valid: boolean) => void;
+    onChange: (value: string | null) => void;
 }
 
 const defaultDateFormat = 'YYYY-MM-DD';
@@ -47,9 +47,12 @@ const DatetimeInput = ({
     inputProps,
     locale,
     onChange,
+    onValidityChange,
     timeFormat = false,
-    value,
+    ...props
 }: Props) => {
+    const [internalValue, setInternalValue] = useState<string | null>(null);
+    const value = 'value' in props ? props.value : internalValue;
     const format = outputFormat(dateFormat, timeFormat);
     const [draft, setDraft] = useState<string | null>(null);
     const committed = committedValue(value, format);
@@ -59,34 +62,23 @@ const DatetimeInput = ({
     }, [committed]);
 
     const handleChange = (next: string | moment.Moment) => {
-        if (typeof next === 'string') {
-            if (next === '') {
-                setDraft(null);
-                onChange('');
-                return;
-            }
-
-            const parsed = moment(next, format, true);
-            if (!parsed.isValid()) {
-                setDraft(next);
-                return;
-            }
-
-            setDraft(null);
-            onChange(parsed.format(format));
+        const empty = next === '';
+        const valid = empty || (moment.isMoment(next) && next.isValid());
+        onValidityChange?.(!empty && valid);
+        if (!valid) {
+            setDraft(String(next));
             return;
         }
 
-        if (!moment.isMoment(next) || !next.isValid()) {
-            return;
-        }
-
+        const date = empty ? null : next.format(format);
         setDraft(null);
-        onChange(next.format(format));
+        setInternalValue(date);
+        onChange(date);
     };
 
     return (
         <Datetime
+            strictParsing
             dateFormat={dateFormat}
             timeFormat={timeFormat}
             locale={locale}
@@ -94,7 +86,8 @@ const DatetimeInput = ({
             value={committed}
             inputProps={{
                 ...inputProps,
-                ...(draft !== null ? { value: draft } : {}),
+                placeholder: format,
+                value: draft ?? committed,
             }}
         />
     );

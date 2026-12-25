@@ -449,7 +449,7 @@ const AccountsPage: React.FC<{ toast: (title: string, message: string) => void }
                                     <FormGroup key={key}>
                                         <FormLabel htmlFor={`transaction-${key}`}>{key}</FormLabel>
                                         <DatetimeInput
-                                            inputProps={{ id: `transaction-${key}`, placeholder: 'YYYY-MM-DD' }}
+                                            inputProps={{ id: `transaction-${key}` }}
                                             value={transactionFilters[key]}
                                             onChange={date => onTransactionFilterChange(key, date || undefined)}
                                         />

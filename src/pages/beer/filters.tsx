@@ -29,12 +29,12 @@ export const Filters = ({ brands, countries, filters, onChange, servings, styles
     return <React.Fragment>
         <DateFormElement
             label="From"
-            onChange={date => onChange({ from: date })}
+            onChange={date => onChange({ from: date ?? undefined })}
             value={filters.from}
         />
         <DateFormElement
             label="To"
-            onChange={date => onChange({ to: date })}
+            onChange={date => onChange({ to: date ?? undefined })}
             value={filters.to}
         />
         <YearNavigator

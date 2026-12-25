@@ -47,6 +47,16 @@ test('trip date filters send the selected range and omit cleared dates', async (
     await page.route('**/test-api/trip?*', route => route.fulfill({ json: { count: 1, items: [trip] } }));
     await page.goto('/trips');
     await expect(page.getByText(trip.name)).toBeVisible();
+    const from = page.getByLabel('From', { exact: true });
+    await expect(from).toHaveAttribute('placeholder', 'YYYY-MM-DD');
+    const requests: string[] = [];
+    page.on('request', request => {
+        if (request.url().includes('/test-api/trip?')) requests.push(request.url());
+    });
+    await from.pressSequentially('2026-02-30');
+    await expect(from).toHaveValue('2026-02-30');
+    expect(requests).toEqual([]);
+
     const changeDate = async (label: string, value: string) => {
         const request = page.waitForRequest('**/test-api/trip?*');
         await page.getByLabel(label, { exact: true }).fill(value);
@@ -66,6 +76,7 @@ test('trip split button opens the trip and stay forms', async ({ page, api }) =>
     await page.getByRole('button', { name: 'New trip' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('New trip')).toBeVisible();
+    await expect(dialog.getByPlaceholder('YYYY-MM-DD HH:mm')).toHaveCount(2);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await page.getByRole('button', { name: 'More trip actions' }).click();

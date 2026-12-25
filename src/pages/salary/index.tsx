@@ -170,8 +170,8 @@ export default function SalaryPage({ toast }: Props) {
             {currencyError && <Alert variant="danger">Could not load currencies. <Button variant="outline-danger" onClick={() => setCurrencyRevision(value => value + 1)}>Retry currencies</Button></Alert>}
             {companyError && <Alert variant="danger">Could not load companies. <Button variant="outline-danger" onClick={() => setCompanyRevision(value => value + 1)}>Retry companies</Button></Alert>}
             <Row className="g-3 mb-3">
-                <Col sm={6} lg={3}><Form.Group controlId="salary-from"><Form.Label>From</Form.Label><DatetimeInput inputProps={{ id: 'salary-from' }} value={from} onChange={value => updateQuery('from', value)} /></Form.Group></Col>
-                <Col sm={6} lg={3}><Form.Group controlId="salary-to"><Form.Label>To</Form.Label><DatetimeInput inputProps={{ id: 'salary-to' }} value={to} onChange={value => updateQuery('to', value)} /></Form.Group></Col>
+                <Col sm={6} lg={3}><Form.Group controlId="salary-from"><Form.Label>From</Form.Label><DatetimeInput inputProps={{ id: 'salary-from' }} value={from} onChange={value => updateQuery('from', value ?? '')} /></Form.Group></Col>
+                <Col sm={6} lg={3}><Form.Group controlId="salary-to"><Form.Label>To</Form.Label><DatetimeInput inputProps={{ id: 'salary-to' }} value={to} onChange={value => updateQuery('to', value ?? '')} /></Form.Group></Col>
                 <Col sm={6} lg={3}>
                     <Form.Group controlId="salary-currency-filter">
                         <Form.Label>Currency</Form.Label>

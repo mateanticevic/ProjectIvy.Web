@@ -106,7 +106,7 @@ const ConsumationModal = ({ consumation, disabled, isOpen, onChange, onClose, on
                     <InputGroup>
                         <DatetimeInput
                             value={consumation.date}
-                            onChange={date => onChange({ date })}
+                            onChange={date => onChange({ date: date ?? '' })}
                         />
                         <InputGroup.Text>
                             <FaCalendar />

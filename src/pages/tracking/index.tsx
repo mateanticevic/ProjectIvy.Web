@@ -163,7 +163,7 @@ class TrackingPage extends Page<Props, State> {
                                 <FormGroup>
                                     <FormLabel>Time</FormLabel>
                                     {dateMode == DateMode.Day &&
-                                        <DateFormElement value={filterDay} onChange={filterDay => this.setState({ filterDay })} />
+                                        <DateFormElement value={filterDay} onChange={filterDay => this.setState({ filterDay: filterDay ?? '' })} />
                                     }
                                     {dateMode == DateMode.Last &&
                                         <FormGroup>

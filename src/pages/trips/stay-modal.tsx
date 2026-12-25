@@ -35,12 +35,12 @@ const StayModal: React.FC<Props> = ({ buttonIsLoading, error, isOpen, stay, onCl
                 <DateFormElement
                     label="From"
                     value={moment(stay?.from).format('YYYY-MM-DD')}
-                    onChange={from => onChange({ from })}
+                    onChange={from => onChange({ from: from ?? '' })}
                 />
                 <DateFormElement
                     label="To"
                     value={(stay?.to ? moment(stay.to) : moment().add(1, 'days')).format('YYYY-MM-DD')}
-                    onChange={to => onChange({ to })}
+                    onChange={to => onChange({ to: to ?? '' })}
                 />
                 <FormGroup>
                     <FormLabel>Country</FormLabel>

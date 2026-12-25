@@ -24,7 +24,7 @@ export const ServiceModal = ({ isOpen, types, onChange, onClose, onSave }: Props
             <Modal.Body>
                 <DateFormElement
                     label="Date"
-                    onChange={date => onChange({ date })}
+                    onChange={date => onChange({ date: date ?? '' })}
                 />
                 <FormGroup>
                     <FormLabel>Type</FormLabel>

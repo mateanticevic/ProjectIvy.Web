@@ -813,7 +813,7 @@ const TodoPage: React.FC = () => {
                                 <Form.Group controlId="todo-filter-from">
                                     <Form.Label>From</Form.Label>
                                     <DatetimeInput
-                                        inputProps={{ id: 'todo-filter-from', placeholder: 'YYYY-MM-DD' }}
+                                        inputProps={{ id: 'todo-filter-from' }}
                                         value={from ?? ''}
                                         onChange={value => setFrom(value || null)}
                                     />
@@ -821,7 +821,7 @@ const TodoPage: React.FC = () => {
                                 <Form.Group controlId="todo-filter-to">
                                     <Form.Label>To</Form.Label>
                                     <DatetimeInput
-                                        inputProps={{ id: 'todo-filter-to', placeholder: 'YYYY-MM-DD' }}
+                                        inputProps={{ id: 'todo-filter-to' }}
                                         value={to ?? ''}
                                         onChange={value => setTo(value || null)}
                                     />
@@ -973,8 +973,8 @@ const TodoPage: React.FC = () => {
                         <Form.Label>Due date</Form.Label>
                         <DatetimeInput
                             value={editDueDate}
-                            inputProps={{ placeholder: 'Due date' }}
-                            onChange={setEditDueDate}
+                            inputProps={{ 'aria-label': 'Due date' }}
+                            onChange={date => setEditDueDate(date ?? '')}
                         />
                     </Form.Group>
                 </Modal.Body>

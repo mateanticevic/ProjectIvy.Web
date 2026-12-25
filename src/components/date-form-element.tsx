@@ -1,14 +1,13 @@
 import moment from 'moment';
 import React from 'react';
-import { FormLabel, FormGroup, InputGroup } from 'react-bootstrap';
-import { FaCalendar } from 'react-icons/fa';
+import { FormLabel, FormGroup } from 'react-bootstrap';
 
 import DatetimeInput from './datetime-input';
 
 interface Props {
     label?: string;
-    value?: string | Date | moment.Moment;
-    onChange: (date: string) => void;
+    value?: string | null | Date | moment.Moment;
+    onChange: (date: string | null) => void;
 }
 
 const DateFormElement = ({ label, onChange, value }: Props) => {
@@ -19,17 +18,7 @@ const DateFormElement = ({ label, onChange, value }: Props) => {
                     {label}
                 </FormLabel>
             }
-            <InputGroup>
-                <DatetimeInput
-                    inputProps={{ className: 'form-control' }}
-                    locale={moment.locale('hr')}
-                    value={value}
-                    onChange={onChange}
-                />
-                <InputGroup.Text>
-                    <FaCalendar />
-                </InputGroup.Text>
-            </InputGroup>
+            <DatetimeInput value={value} onChange={onChange} />
         </FormGroup>
     );
 };

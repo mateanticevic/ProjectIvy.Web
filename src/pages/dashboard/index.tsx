@@ -342,7 +342,7 @@ const DashboardPage: React.FC = () => {
                         <FormLabel>Date</FormLabel>
                         <DatetimeInput
                             value={newWeightDate}
-                            onChange={setNewWeightDate}
+                            onChange={date => setNewWeightDate(date ?? '')}
                         />
                     </FormGroup>
                     <FormGroup>

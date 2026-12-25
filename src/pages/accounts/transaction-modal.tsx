@@ -51,7 +51,7 @@ const TransactionModal = ({ transaction, isOpen, onChange, onClose, onSave }: Pr
                         <InputGroup>
                             <DatetimeInput
                                 value={transaction.date}
-                                onChange={date => onChange({ date })}
+                                onChange={date => onChange({ date: date ?? '' })}
                             />
                             <InputGroup.Text>
                                 <FaCalendar />

@@ -71,14 +71,14 @@ const ExpenseForm = ({ cards, currencies, descriptionSuggestions, expense, fileT
                     <Col className="mb-3" lg={4}>
                         <DateFormElement
                             label="Date"
-                            onChange={date => onChange({ date })}
+                            onChange={date => onChange({ date: date ?? '' })}
                             value={expense.date}
                         />
                     </Col>
                     <Col className="mb-3" lg={4}>
                         <DateFormElement
                             label="Date paid"
-                            onChange={datePaid => onChange({ datePaid })}
+                            onChange={datePaid => onChange({ datePaid: datePaid ?? '' })}
                             value={expense.datePaid}
                         />
                     </Col>
@@ -90,8 +90,6 @@ const ExpenseForm = ({ cards, currencies, descriptionSuggestions, expense, fileT
                                     inputProps={{
                                         id: 'expense-exact-time',
                                         className: 'form-control',
-                                        placeholder: 'YYYY-MM-DD HH:mm:ss',
-                                        ...(!expense.exactTime && { value: '' }),
                                     }}
                                     timeFormat="HH:mm:ss"
                                     value={expense.exactTime ? moment.utc(expense.exactTime) : ''}

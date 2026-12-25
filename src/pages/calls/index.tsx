@@ -51,12 +51,12 @@ export default class CallsPage extends Page<unknown, State> {
                             <Card.Body>
                                 <DateFormElement
                                     label="From"
-                                    onChange={date => this.onFiltersChange({ from: date })}
+                                    onChange={date => this.onFiltersChange({ from: date ?? undefined })}
                                     value={filters.from}
                                 />
                                 <DateFormElement
                                     label="To"
-                                    onChange={date => this.onFiltersChange({ to: date })}
+                                    onChange={date => this.onFiltersChange({ to: date ?? undefined })}
                                     value={filters.to}
                                 />
                                 <FormGroup>

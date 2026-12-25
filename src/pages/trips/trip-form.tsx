@@ -20,9 +20,9 @@ const TripForm = ({ onChange }: Props) => {
             <FormLabel>Name</FormLabel>
             <FormControl type="text" onChange={(x) => onChange({ name: x.target.value })} />
             <FormLabel>Start</FormLabel>
-            <DatetimeInput timeFormat="HH:mm" onChange={timestampStart => onChange({ timestampStart })} />
+            <DatetimeInput timeFormat="HH:mm" onChange={timestampStart => onChange({ timestampStart: timestampStart ?? '' })} />
             <FormLabel>End</FormLabel>
-            <DatetimeInput timeFormat="HH:mm" onChange={timestampEnd => onChange({ timestampEnd })} />
+            <DatetimeInput timeFormat="HH:mm" onChange={timestampEnd => onChange({ timestampEnd: timestampEnd ?? '' })} />
             <FormLabel>Cities</FormLabel>
             <AsyncSelect
                 loadOptions={cityLoader}

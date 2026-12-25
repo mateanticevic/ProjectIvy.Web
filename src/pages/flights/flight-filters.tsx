@@ -87,11 +87,11 @@ const FlightFilterForm = ({ onChange }: Props) => {
             </Form.Group>
             <Form.Group controlId="flight-from-filter">
                 <Form.Label>Departure from</Form.Label>
-                <DatetimeInput inputProps={{ id: 'flight-from-filter' }} value={fields.from} onChange={from => updateFields({ from })} />
+                <DatetimeInput inputProps={{ id: 'flight-from-filter' }} value={fields.from} onChange={from => updateFields({ from: from ?? '' })} />
             </Form.Group>
             <Form.Group controlId="flight-to-filter">
                 <Form.Label>Departure to</Form.Label>
-                <DatetimeInput inputProps={{ id: 'flight-to-filter' }} value={fields.to} onChange={to => updateFields({ to })} />
+                <DatetimeInput inputProps={{ id: 'flight-to-filter' }} value={fields.to} onChange={to => updateFields({ to: to ?? '' })} />
             </Form.Group>
             {isInvalidRange(fields) && <div className="text-danger" role="alert">Departure from must be on or before Departure to.</div>}
         </fieldset>

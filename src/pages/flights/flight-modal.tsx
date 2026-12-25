@@ -66,7 +66,7 @@ const FlightModal = ({ flight, flightBinding, isOpen, onChange, onClose, onSave 
                 <DatetimeInput
                     timeFormat="HH:mm"
                     value={flightBinding.departure}
-                    onChange={departure => onChange({ departure })}
+                    onChange={departure => onChange({ departure: departure ?? '' })}
                 />
             </FormGroup>
             <FormGroup>
@@ -74,7 +74,7 @@ const FlightModal = ({ flight, flightBinding, isOpen, onChange, onClose, onSave 
                 <DatetimeInput
                     timeFormat="HH:mm"
                     value={flightBinding.departureLocal}
-                    onChange={departureLocal => onChange({ departureLocal })}
+                    onChange={departureLocal => onChange({ departureLocal: departureLocal ?? '' })}
                 />
             </FormGroup>
             <FormGroup>
@@ -82,7 +82,7 @@ const FlightModal = ({ flight, flightBinding, isOpen, onChange, onClose, onSave 
                 <DatetimeInput
                     timeFormat="HH:mm"
                     value={flightBinding.arrival}
-                    onChange={arrival => onChange({ arrival })}
+                    onChange={arrival => onChange({ arrival: arrival ?? '' })}
                 />
             </FormGroup>
             <FormGroup>
@@ -90,7 +90,7 @@ const FlightModal = ({ flight, flightBinding, isOpen, onChange, onClose, onSave 
                 <DatetimeInput
                     timeFormat="HH:mm"
                     value={flightBinding.arrivalLocal}
-                    onChange={arrivalLocal => onChange({ arrivalLocal })}
+                    onChange={arrivalLocal => onChange({ arrivalLocal: arrivalLocal ?? '' })}
                 />
             </FormGroup>
             <FormGroup>

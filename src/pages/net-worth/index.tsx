@@ -94,8 +94,8 @@ export default function NetWorthPage() {
                         <Card.Header>Filters</Card.Header>
                         <Card.Body>
                             <div className="d-grid gap-3">
-                                <DateFormElement label="From" value={from} onChange={setFrom} />
-                                <DateFormElement label="To" value={to} onChange={setTo} />
+                                <DateFormElement label="From" value={from} onChange={date => setFrom(date ?? '')} />
+                                <DateFormElement label="To" value={to} onChange={date => setTo(date ?? '')} />
                                 {!isValidRange && (
                                     <Alert variant="warning" className="mb-0">Enter valid dates with From on or before To.</Alert>
                                 )}

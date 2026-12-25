@@ -163,7 +163,7 @@ class TripsPage extends Page<unknown, State> {
                                     <FormGroup key={key}>
                                         <FormLabel htmlFor={`trip-${key}`}>{key === 'from' ? 'From' : 'To'}</FormLabel>
                                         <DatetimeInput
-                                            inputProps={{ id: `trip-${key}`, placeholder: 'YYYY-MM-DD' }}
+                                            inputProps={{ id: `trip-${key}` }}
                                             value={filters[key]}
                                             onChange={date => this.onFiltersChanged({ [key]: date })}
                                         />

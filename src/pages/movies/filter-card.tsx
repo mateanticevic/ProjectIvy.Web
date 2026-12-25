@@ -24,14 +24,14 @@ export const FilterCard = ({ filters, onFiltersChanged }: Props) =>
                 <FormLabel>From</FormLabel>
                 <DatetimeInput
                     value={filters.from}
-                    onChange={from => onFiltersChanged({ from })}
+                    onChange={from => onFiltersChanged({ from: from ?? '' })}
                 />
             </FormGroup>
             <FormGroup>
                 <FormLabel>To</FormLabel>
                 <DatetimeInput
                     value={filters.to}
-                    onChange={to => onFiltersChanged({ to })}
+                    onChange={to => onFiltersChanged({ to: to ?? '' })}
                 />
             </FormGroup>
             <FormGroup className="margin-bottom-30">

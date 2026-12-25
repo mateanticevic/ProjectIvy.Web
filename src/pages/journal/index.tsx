@@ -143,8 +143,8 @@ const JournalPage: React.FC = () => {
                         <Form.Label>Date</Form.Label>
                         <DatetimeInput
                             value={binding.date ?? ''}
-                            inputProps={{ placeholder: 'Date', disabled: !!selectedEntry || isSaving }}
-                            onChange={date => setBinding(prev => ({ ...prev, date }))}
+                            inputProps={{ 'aria-label': 'Date', disabled: !!selectedEntry || isSaving }}
+                            onChange={date => setBinding(prev => ({ ...prev, date: date ?? '' }))}
                         />
                     </Form.Group>
                     <Form.Group className="mb-3">

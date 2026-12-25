@@ -31,7 +31,7 @@ const NewTrackingModal = ({ isOpen, tracking, onChange, onClose, onSave }: Props
                     <FormLabel>Departure</FormLabel>
                     <DatetimeInput
                         timeFormat="HH:mm:ss"
-                        onChange={timestamp => onChange({ timestamp })}
+                        onChange={timestamp => onChange({ timestamp: timestamp ?? '' })}
                     />
                 </FormGroup>
                 <FloatingLabel label="Latitude">

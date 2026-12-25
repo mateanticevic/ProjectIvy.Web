@@ -91,9 +91,9 @@ const LinkTransactionModal = ({ transaction, onClose, onLinked }: Props) => {
                         <Col key={key} xs={6}>
                             <FormLabel htmlFor={`link-transaction-${key}`}>{key}</FormLabel>
                             <DatetimeInput
-                                inputProps={{ id: `link-transaction-${key}`, placeholder: 'YYYY-MM-DD', disabled: saving }}
+                                inputProps={{ id: `link-transaction-${key}`, disabled: saving }}
                                 value={range[key]}
-                                onChange={date => changeDate(key, date)}
+                                onChange={date => changeDate(key, date ?? '')}
                             />
                         </Col>
                     ))}

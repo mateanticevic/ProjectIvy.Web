@@ -86,10 +86,8 @@ export default function SalaryModal({ salary, currencies, companies, defaultCurr
                                     <DatetimeInput
                                         value={date}
                                         inputProps={{ id: 'salary-date', disabled: saving }}
-                                        onChange={value => {
-                                            setDate(value);
-                                            setIsDateValid(moment(value, 'YYYY-MM-DD', true).isValid());
-                                        }}
+                                        onValidityChange={setIsDateValid}
+                                        onChange={value => setDate(value ?? '')}
                                     />
                                 </Form.Group>
                             </Col>

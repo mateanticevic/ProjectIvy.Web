@@ -28,7 +28,7 @@ const Filters = ({ currencies, filters, onChange, types }: Props) => {
                         <FormLabel>From</FormLabel>
                         <DatetimeInput
                             value={filters.from}
-                            onChange={from => onChange({ from })}
+                            onChange={from => onChange({ from: from ?? '' })}
                         />
                     </FormGroup>
                 </Col>
@@ -37,7 +37,7 @@ const Filters = ({ currencies, filters, onChange, types }: Props) => {
                         <FormLabel>To</FormLabel>
                         <DatetimeInput
                             value={filters.to}
-                            onChange={to => onChange({ to })}
+                            onChange={to => onChange({ to: to ?? '' })}
                         />
                     </FormGroup>
                 </Col>

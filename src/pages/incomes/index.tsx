@@ -167,14 +167,14 @@ class IncomesPage extends Page<unknown, State> {
                                 <FormGroup>
                                     <DateFormElement
                                         label="From"
-                                        onChange={date => this.onFiltersChanged({ from: date })}
+                                        onChange={date => this.onFiltersChanged({ from: date ?? undefined })}
                                         value={filters.from}
                                     />
                                 </FormGroup>
                                 <FormGroup>
                                     <DateFormElement
                                         label="To"
-                                        onChange={date => this.onFiltersChanged({ to: date })}
+                                        onChange={date => this.onFiltersChanged({ to: date ?? undefined })}
                                         value={filters.to}
                                     />
                                 </FormGroup>

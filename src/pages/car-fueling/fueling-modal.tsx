@@ -52,10 +52,8 @@ export default function FuelingModal({ carId, onClose, onSaved, toast }: Props) 
                             <DatetimeInput
                                 value={date}
                                 inputProps={{ id: 'fueling-date', disabled: isSaving }}
-                                onChange={value => {
-                                    setDate(value);
-                                    setIsDateValid(moment(value, 'YYYY-MM-DD', true).isValid());
-                                }}
+                                onValidityChange={setIsDateValid}
+                                onChange={value => setDate(value ?? '')}
                             />
                         </Form.Group>
                         <Form.Group controlId="fueling-liters">

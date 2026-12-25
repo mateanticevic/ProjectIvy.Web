@@ -102,7 +102,7 @@ const IncomeModal = ({ onClose, onChange, onSave, currencies, income, isOpen, is
                     <FormGroup controlId="income-date">
                         <FormLabel>Date</FormLabel>
                         <InputGroup>
-                            <DatetimeInput inputProps={{ id: 'income-date', disabled: saving }} value={income.date} onChange={date => onChange({ date })} />
+                            <DatetimeInput inputProps={{ id: 'income-date', disabled: saving }} value={income.date} onChange={date => onChange({ date: date ?? '' })} />
                             <InputGroup.Text>
                                 <FaCalendar />
                             </InputGroup.Text>
