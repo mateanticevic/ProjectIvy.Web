@@ -62,7 +62,9 @@ const TripOverview = ({ id }: { id: string }) => {
             const filters = { from: data.timestampStart, to: data.timestampEnd };
             api.consumation.getSum(filters).then(sum => active && setBeerSum(sum)).catch(failed);
             api.flight.get({ ...filters, PageAll: true }).then(result => active && setFlights(result.items ?? [])).catch(failed);
-            api.tracking.get(filters).then(result => active && setTrackings(result)).catch(failed);
+            if (moment(data.timestampStart).isSameOrBefore()) {
+                api.tracking.get(filters).then(result => active && setTrackings(result)).catch(failed);
+            }
         }).catch(failed);
         return () => { active = false; };
     }, [id]);
@@ -196,21 +198,23 @@ const TripOverview = ({ id }: { id: string }) => {
                                 {editingCities ? 'Done' : 'Edit cities'}
                             </Button>
                         </div>
-                        <div className="trip-map">
-                            <RouteMap onLoad={setMap}>
-                                {cities.map(city =>
-                                    <Marker key={city.id} icon={iconUrl('location-small')}
-                                        position={{ lat: city.lat, lng: city.lng }} title={city.name} />
-                                )}
-                                {places.map(({ poi, position }) =>
-                                    <Marker key={poi.id} position={position} title={poi.name} />
-                                )}
-                                {route.map(({ mode, path }, index) => path.length > 1 &&
-                                    <Polyline key={`${mode}-${index}`} path={path} options={routeStyles[mode].options} />
-                                )}
-                            </RouteMap>
-                        </div>
-                        <RouteLegend route={route} />
+                        {start.isSameOrBefore() && <>
+                            <div className="trip-map">
+                                <RouteMap onLoad={setMap}>
+                                    {cities.map(city =>
+                                        <Marker key={city.id} icon={iconUrl('location-small')}
+                                            position={{ lat: city.lat, lng: city.lng }} title={city.name} />
+                                    )}
+                                    {places.map(({ poi, position }) =>
+                                        <Marker key={poi.id} position={position} title={poi.name} />
+                                    )}
+                                    {route.map(({ mode, path }, index) => path.length > 1 &&
+                                        <Polyline key={`${mode}-${index}`} path={path} options={routeStyles[mode].options} />
+                                    )}
+                                </RouteMap>
+                            </div>
+                            <RouteLegend route={route} />
+                        </>}
                         <div className="d-flex flex-wrap gap-2 mt-3">
                             {cities.map(city => editingCities ?
                                 <Button key={city.id} size="sm" variant="outline-danger"

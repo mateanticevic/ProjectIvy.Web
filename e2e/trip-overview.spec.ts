@@ -81,3 +81,12 @@ test('shows the nine largest spending types and combines the rest into Other', a
     await expect(rows.nth(8)).toContainText('Type 4');
     await expect(rows.last()).toContainText('Other8%6.00 EUR');
 });
+
+test('skips the map and tracking request before the trip starts', async ({ api, page }) => {
+    api.useScenario(scenarios.trip.filter(response => response.resource !== 'tracking'));
+    await page.clock.setFixedTime(new Date('2026-10-02T12:00:00+02:00'));
+    await page.goto('/trips/trip-1');
+    await api.assertLoaded();
+    await expect(page.getByRole('button', { name: 'Edit cities' })).toBeVisible();
+    await expect(page.locator('.trip-map')).toHaveCount(0);
+});
