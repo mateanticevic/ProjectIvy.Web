@@ -37,3 +37,25 @@ for (const mode of ['create', 'edit']) {
         await expect(parentCurrency).toHaveValue(usd.id);
     });
 }
+
+test('keeps the default currency total visible when toggling spending by currency', async ({ page, api }) => {
+    api.useScenario(scenarios.expenses.map(mock => mock.resource === 'expense/sum/bycurrency'
+        ? { ...mock, body: [{ key: currency, value: 8 }, { key: usd, value: 5 }] }
+        : mock));
+    await page.goto('/expenses');
+    await api.assertLoaded();
+
+    const total = page.locator('.list-group-item').filter({ hasText: /^Total.*EUR/ });
+    const toggle = page.getByText('Spending by currency');
+    const breakdown = page.locator('details').filter({ has: toggle }).locator('.list-group-item');
+    await expect(toggle).toBeVisible();
+    await expect(total).toBeVisible();
+    await expect(breakdown.first()).toBeHidden();
+    await toggle.click();
+    await expect(total).toBeVisible();
+    await expect(breakdown).toContainText(['EUR', 'USD']);
+    await expect(breakdown.last()).toBeVisible();
+    await toggle.click();
+    await expect(breakdown.last()).toBeHidden();
+    await expect(total).toBeVisible();
+});
