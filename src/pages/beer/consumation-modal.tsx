@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, FormLabel, FormControl, FormGroup, InputGroup, Modal } from 'react-bootstrap';
 import FontAwesome from 'react-fontawesome';
+import moment from 'moment';
 import AsyncSelect from 'react-select/async';
 import { FaCalendar } from 'react-icons/fa';
 
@@ -61,17 +62,22 @@ const convertToMl = (volume: number, selectedUnit: Unit) => {
     }
 };
 
-const FirstBeerNotice = ({ beerId }: { beerId: string }) => {
-    const [isFirstTime, setIsFirstTime] = useState(false);
+const BeerHistoryNotice = ({ beerId }: { beerId: string }) => {
+    const [history, setHistory] = useState<components['schemas']['ConsumationPagedView']>();
 
     useEffect(() => {
-        api.consumation.get({ BeerId: beerId, PageSize: 1 })
-            .then(history => setIsFirstTime(history.count === 0))
-            .catch(() => setIsFirstTime(false));
+        api.consumation.get({ BeerId: beerId, PageSize: 1, OrderAscending: false })
+            .then(setHistory)
+            .catch(() => setHistory(undefined));
     }, [beerId]);
 
-    return isFirstTime ? (
-        <Alert variant="info">This is the first time you’re drinking this beer.</Alert>
+    if (history?.count === 0) {
+        return <Alert variant="info">This is the first time you’re drinking this beer.</Alert>;
+    }
+
+    const lastDate = history?.items?.[0]?.date;
+    return lastDate ? (
+        <Alert variant="info">You last drank this beer on {moment(lastDate).format('D.M.YYYY')}.</Alert>
     ) : null;
 };
 
@@ -116,7 +122,7 @@ const ConsumationModal = ({ consumation, disabled, isOpen, onChange, onClose, on
                 <Modal.Title>New consumation</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-                {consumation.beerId && <FirstBeerNotice key={consumation.beerId} beerId={consumation.beerId} />}
+                {consumation.beerId && <BeerHistoryNotice key={consumation.beerId} beerId={consumation.beerId} />}
                 <FormGroup>
                     <FormLabel>Date</FormLabel>
                     <InputGroup>

@@ -37,15 +37,15 @@ test('shows yearly daily averages below Sum without date filters', async ({ page
     }
 });
 
-test('shows a first-time notice only for beers with no history', async ({ page, api }) => {
+test('shows the first-time notice or last consumption date for the selected beer', async ({ page, api }) => {
     const newBeer = { ...beer, id: 'beer-2', name: 'New IPA' };
-    const allowedQuery = ['beerid', 'pagesize'];
+    const allowedQuery = ['beerid', 'pagesize', 'orderascending'];
     api.useScenario([
         ...scenarios.beer.map(response => response.resource === 'beer'
             ? { ...response, body: paged(beer, newBeer) }
             : response),
-        { resource: 'consumation', allowedQuery, query: { beerid: newBeer.id, pagesize: '1' }, body: paged() },
-        { resource: 'consumation', allowedQuery, query: { beerid: beer.id, pagesize: '1' }, body: paged(consumation) },
+        { resource: 'consumation', allowedQuery, query: { beerid: newBeer.id, pagesize: '1', orderascending: 'false' }, body: paged() },
+        { resource: 'consumation', allowedQuery, query: { beerid: beer.id, pagesize: '1', orderascending: 'false' }, body: paged(consumation) },
     ]);
 
     await page.goto('/beer?from=2026-01-01&to=2026-10-03');
@@ -61,5 +61,6 @@ test('shows a first-time notice only for beers with no history', async ({ page, 
     await select.click();
     await modal.getByRole('option', { name: beer.name }).click();
     await api.assertLoaded();
+    await expect(modal.getByText('You last drank this beer on 3.10.2026.')).toBeVisible();
     await expect(notice).toBeHidden();
 });
